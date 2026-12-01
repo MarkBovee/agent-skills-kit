@@ -132,10 +132,32 @@ function isSafeGlob(glob) {
   return !folder.split("/").includes("..") && !/[*?]/.test(folder) && normalized.endsWith(".md")
 }
 
-// Turn the file-name part of a glob into an anchored regular expression (`*` and `?` only).
-function fileNamePattern(glob) {
-  const escaped = path.posix.basename(glob).replace(/[.+^${}()|[\]\\]/g, "\\$&")
-  return new RegExp(`^${escaped.replace(/\*/g, ".*").replace(/\?/g, ".")}$`, "i")
+// Match a file name against a pattern with `*` and `?`, ignoring case. Greedy with a single backtrack point instead of a
+// regular expression: the pattern comes from a repo file, and stacked wildcards would backtrack exponentially.
+function matchesFileName(pattern, name) {
+  const glob = pattern.toLowerCase()
+  const text = name.toLowerCase()
+  let globIndex = 0
+  let textIndex = 0
+  let starIndex = -1
+  let resumeIndex = 0
+  while (textIndex < text.length) {
+    if (glob[globIndex] === "*") {
+      starIndex = globIndex++
+      resumeIndex = textIndex
+    } else if (glob[globIndex] === "?" || glob[globIndex] === text[textIndex]) {
+      globIndex++
+      textIndex++
+    } else if (starIndex >= 0) {
+      // Let the last star take one more character.
+      globIndex = starIndex + 1
+      textIndex = ++resumeIndex
+    } else {
+      return false
+    }
+  }
+  while (glob[globIndex] === "*") globIndex++
+  return globIndex === glob.length
 }
 
 // List the files one glob matches as repo-relative forward-slash paths; a missing folder yields none.
