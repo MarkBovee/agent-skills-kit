@@ -1,5 +1,5 @@
 // Plan status mod (Claude Code only): runs scripts/plan-status.js --json and shows the focused plan as a status line,
-// an /ask-status pane with collapsible slices, and a Markdown viewer pane. Other hosts use the /status text command.
+// a pane with collapsible slices that opens by itself once a plan is active (or on /ask-status), and a Markdown viewer pane. Other hosts use the /status text command.
 import { atom, read, update } from 'claude-code'
 import type { Color, EngineInterface, Register } from 'claude-code'
 
@@ -21,10 +21,14 @@ const focusPath = atom({ plugin: 'agent-skills-kit', key: 'focusPath' } as const
 const isShowingAll = atom({ plugin: 'agent-skills-kit', key: 'isShowingAll' } as const, false)
 // Slices opened to show their items, as `<plan path>#<heading>`.
 const expandedSlices = atom({ plugin: 'agent-skills-kit', key: 'expandedSlices' } as const, [] as string[])
+// Whether the pane already opened by itself in this session; kept across reloads, so a pane the person closed stays closed.
+const hasAutoOpened = atom({ plugin: 'agent-skills-kit', key: 'hasAutoOpened' } as const, false)
 // The plan file the viewer pane shows; empty until a plan is selected.
 const viewer = atom({ plugin: 'agent-skills-kit', key: 'viewer' } as const, { path: '', text: '' })
-// Only files directly under plans/ may be focused or archived; the path comes from the script, but a move must never leave that folder.
+// Only files directly under plans/ may be archived; the path comes from the script, but a move must never leave that folder.
 const PLAN_PATH = /^plans\/[^/]+\.md$/
+// Any repo-relative Markdown path (plans/ or a location set in .ask.json) may be viewed, never one that climbs out or is absolute.
+const VIEWABLE_PLAN_PATH = /^(?!.*(^|\/)\.\.(\/|$))[\w.-][\w./-]*\.md$/
 
 // Coalescing state: module variables, so a reload simply starts idle again.
 let isRunning = false
@@ -121,13 +125,24 @@ async function loadSnapshot($: EngineInterface): Promise<PlanSnapshot> {
 
 // Read a plan file for the viewer, without its frontmatter; a missing file reads as a one-line note.
 async function loadViewer($: EngineInterface, path: string): Promise<PlanViewer> {
-  if (!PLAN_PATH.test(path)) return { path: '', text: '' }
+  if (!VIEWABLE_PLAN_PATH.test(path)) return { path: '', text: '' }
   const cwd = await $.session.cwd()
   try {
     const raw = await $.fs.read(`${cwd}/${path}`)
     return { path, text: raw.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---\r?\n?/, '') }
   } catch {
     return { path, text: `_${path} is no longer there._` }
+  }
+}
+
+// Open the pane without being asked, once per session, as soon as a plan is active; a host that cannot place it never breaks the refresh.
+async function autoOpen($: EngineInterface, plans: PlanSummary[]): Promise<void> {
+  if (activePlans(plans).length === 0 || (await read($, hasAutoOpened))) return
+  await update($, hasAutoOpened, () => true)
+  try {
+    await $.ui.open({ id: PANE, title: 'Plan status' })
+  } catch {
+    // The status line and /ask-status still show the plan.
   }
 }
 
@@ -152,6 +167,7 @@ async function refresh($: EngineInterface): Promise<void> {
         await update($, viewer, () => fresh)
       }
       $.ui.status(next.error ? undefined : statusText(next.plans, focus))
+      await autoOpen($, next.plans)
     } while (isPending)
   } finally {
     isRunning = false
@@ -236,8 +252,8 @@ export const register: Register = on => {
 
   // Register the command and draw the first status line when the session starts.
   on('session.start', async ($, e, next) => {
-    await $.command.register({ name: COMMAND, description: 'Show the progress of the plans in plans/' })
-    await refresh($)
+    await $.command.register({ name: COMMAND, description: 'Show the progress of the plans in plans/ or the .ask.json locations' })
+    await safeRefresh($)
     return next(e)
   })
 
@@ -352,7 +368,7 @@ export const register: Register = on => {
     return (
       <Box flexDirection="column">
         {error && <Text color="error">Plan status unavailable: {error}. Run /status for the text overview.</Text>}
-        {!error && !focus && <Text color="subtle">No active plan. Plans in plans/ with status: active show here.</Text>}
+        {!error && !focus && <Text color="subtle">No active plan. Plans with status: active in plans/ (or the .ask.json locations) show here.</Text>}
         {focus && planBlock(focus)}
         {plans.length > 1 && (
           <Box flexDirection="column" marginTop={1}>
@@ -362,7 +378,7 @@ export const register: Register = on => {
                 <Button key={`focus:${plan.path}`} plain onPress={noop}>
                   <Text color={plan === focus ? 'claude' : 'subtle'}>{plan === focus ? '●' : '○'}</Text> {clip(plan.title || plan.path, 36)} <Text color="subtle">{plan.status} {plan.done}/{plan.total}</Text>
                 </Button>
-                {plan.status !== 'active' && (
+                {plan.status !== 'active' && PLAN_PATH.test(plan.path) && (
                   <Button key={`archive:${plan.path}`} plain dimColor onPress={noop}>Archive</Button>
                 )}
               </Box>

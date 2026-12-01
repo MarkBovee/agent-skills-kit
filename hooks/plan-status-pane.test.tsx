@@ -208,3 +208,16 @@ test('a failing tool still refreshes, and a failing refresh never breaks the too
   expect(runs.count).toBe(before + 1)
   expect((result as { deny?: string }).deny).toBe('tool failed')
 })
+
+test('the pane opens by itself once for an active plan', async ($, on) => {
+  const { opened } = engine(on, JSON.stringify(PLANS))
+  await $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
+  await $.tool.call({ tool: 'Bash', command: 'true' })
+  expect(opened.join()).toBe('ask-plan-status')
+})
+
+test('the pane stays closed without an active plan', async ($, on) => {
+  const { opened } = engine(on, JSON.stringify({ plans: [PLANS.plans[1]] }))
+  await $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
+  expect(opened.length).toBe(0)
+})

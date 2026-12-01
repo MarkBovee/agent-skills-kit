@@ -34,5 +34,17 @@
       "Separates one-off mistakes from patterns",
       "Proposes a concrete skill change"
     ]
+  },
+  {
+    "skills": [
+      "ask-session-review"
+    ],
+    "query": "Review all sessions since version 1.11 and check whether our agent instructions are up to date.",
+    "files": [],
+    "expected_behavior": [
+      "Condenses transcripts instead of loading them raw, or states it has none",
+      "Gives findings a COVERED, PARTLY, or MISSING verdict and verifies them against the repository",
+      "Proposes changes for approval instead of editing instructions"
+    ]
   }
 ]

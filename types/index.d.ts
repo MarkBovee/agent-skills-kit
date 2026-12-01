@@ -27,6 +27,7 @@ declare module 'claude-code' {
       snapshot: Shaped<PlanSnapshot>
       focusPath: string
       isShowingAll: boolean
+      hasAutoOpened: boolean
       viewer: PlanViewer
       expandedSlices: string[]
     }

@@ -6,6 +6,19 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [2.17.0] - 2026-12-01
+
+### Added
+
+- **Plan pane opens by itself.** The Claude Code mod opens the plan status pane once per session as soon as a plan is active, at startup or when a plan becomes active later. A pane you close stays closed; `/ask-status` opens it again.
+- **Instruction audit mode (#177).** `ask-session-review` can check a project's instructions against many past sessions: condensed transcripts, read-only reviewers with a COVERED / PARTLY / MISSING verdict, a repository check, and proposed changes for approval.
+- **Running-version check (#176).** `ask-verification` requires proof that the running artifact is the candidate, after the last restart, before a smoke, acceptance, or live check counts as evidence.
+
+### Fixed
+
+- **Plans outside `plans/` (#174).** A root `.ask.json` with `{"plans": ["docs/*-plan.md"]}` points the status overview, the SessionStart hook, and the compaction ledger at the repository's own plan location. When no plan is found, `/status` says where it looked and how to configure it. Intake now names `plans/<slug>.md` as the default and tells the agent to register any other location.
+- **Status shown automatically.** SessionStart also sends the active plan lines as a `systemMessage`, so you see them at startup, resume, and after compaction without running `/status`.
+
 ## [2.16.0] - 2026-11-18
 
 ### Changed
