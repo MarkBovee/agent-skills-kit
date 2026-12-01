@@ -101,6 +101,11 @@ const ROUTING_CASES = [
   ["design a ui", "design"],
   ["redesign this page", "design"],
   ["polish the frontend", "design"],
+  // Product — pixel-art: drawing work, ahead of design; skill authoring and generic pixel work keep their own route.
+  ["draw this house as pixel art", "pixel-art"],
+  ["make a sprite of my car", "pixel-art"],
+  ["create skill for pixel art", "write-skill"],
+  ["fix the pixel ratio in the header", "develop"],
   // Product — text-writing
   ["make this sound human", "text-writing"],
   ["write a tweet", "text-writing"],

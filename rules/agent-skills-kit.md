@@ -17,6 +17,7 @@ Audit, refactor, reduce tech debt                     → improve
 Reflect on session, file improvement                  → session-review
 Coordinate multi-agent, parallel tasks                → agent-workflows
 Create or revise a skill                              → write-skill
+Draw or animate pixel art, sprites                    → pixel-art
 Design or polish UI/UX                                → design
 Write text that reads human, not AI                   → text-writing
 Instrument logging, metrics, tracing, alerting        → observability

@@ -1,0 +1,52 @@
+[
+  {
+    "skills": [
+      "ask-pixel-art"
+    ],
+    "query": "Draw my silver hatchback as a pixel art sprite for the dashboard. It has a black roof and star-shaped wheels.",
+    "files": [],
+    "expected_behavior": [
+      "Lists the recognizable features before drawing",
+      "Picks a grid large enough for the wheels and roof to read",
+      "Draws a silhouette and shaded parts instead of a few rectangles",
+      "Inspects the sprite enlarged against the feature list before finishing"
+    ]
+  },
+  {
+    "skills": [
+      "ask-pixel-art"
+    ],
+    "query": "Make a 32x32 pixel art potion icon as a PNG. I do not have any art software.",
+    "files": [],
+    "expected_behavior": [
+      "Draws with a script or canvas and does not ask for an art editor",
+      "Uses a small palette with ramps and one light direction",
+      "Exports with transparency and without smoothing"
+    ]
+  },
+  {
+    "skills": [
+      "ask-pixel-art"
+    ],
+    "query": "Animate falling snow in this pixel art scene for a phone.",
+    "files": [],
+    "expected_behavior": [
+      "Uses layers and a fixed particle pool",
+      "Draws a still frame under reduced motion and stops when hidden",
+      "Measures the cost per frame"
+    ]
+  },
+  {
+    "skills": [
+      "ask-pixel-art"
+    ],
+    "query": "Draw a pixel art garden background with hills, pine trees, and a power pylon behind a house.",
+    "files": [],
+    "expected_behavior": [
+      "Plans planes from far to near with a foot position per object",
+      "Shifts far planes toward the sky color with less contrast and detail",
+      "Covers the foot of trees and the pylon with the plane in front",
+      "Enlarges the corners and checks for floating or see-through objects"
+    ]
+  }
+]
