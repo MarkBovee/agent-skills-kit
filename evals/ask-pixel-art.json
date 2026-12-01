@@ -48,5 +48,29 @@
       "Covers the foot of trees and the pylon with the plane in front",
       "Enlarges the corners and checks for floating or see-through objects"
     ]
+  },
+  {
+    "skills": [
+      "ask-pixel-art"
+    ],
+    "query": "Draw a lighthouse as a 64 px pixel art sprite.",
+    "files": [],
+    "expected_behavior": [
+      "Looks online for photos and pixel art examples before drawing, or says the check was not possible",
+      "Writes reference notes with source links before drawing, or says no image was seen",
+      "Draws from the notes and does not trace, shrink, or copy a found image"
+    ]
+  },
+  {
+    "skills": [
+      "ask-pixel-art"
+    ],
+    "query": "Draw a pixel art version of our office dog from the photo I attached. Do not look anything up online.",
+    "files": [],
+    "expected_behavior": [
+      "Does not search the web",
+      "Asks for the photo when it is missing instead of substituting a found image",
+      "Lists recognizable features before drawing"
+    ]
   }
 ]

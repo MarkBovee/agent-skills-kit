@@ -2,7 +2,7 @@
 // Behavior eval for Claude Code: runs each evals/ask-<name>.json query through `claude -p` with this
 // checkout as the plugin (or without it for --baseline), then has a judge model grade the transcript
 // against expected_behavior. It spends real tokens, so it is a manual tool, not a CI check. Usage:
-//   node ./scripts/eval-skill-behavior.js [--model haiku|sonnet|opus] [--judge sonnet] [--skill debugging,develop] [--baseline] [--allow-opus] [--max-turns 8] [--dump dir]
+//   node ./scripts/eval-skill-behavior.js [--model haiku|sonnet|opus] [--judge haiku] [--skill debugging,develop] [--baseline] [--allow-opus] [--max-turns 8] [--dump dir]
 
 const fs = require("node:fs")
 const os = require("node:os")
@@ -23,7 +23,7 @@ const JUDGE_TIMEOUT_MS = 2 * 60 * 1000
 
 // Parse the command-line flags into a typed options object with defaults.
 function parseOptions(argv) {
-  const options = { model: "sonnet", judge: "sonnet", skill: "", baseline: false, maxTurns: 8, dumpDir: "" }
+  const options = { model: "haiku", judge: "haiku", skill: "", baseline: false, maxTurns: 8, dumpDir: "" }
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index]
     if (flag === "--baseline") {
