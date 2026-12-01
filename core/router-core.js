@@ -24,6 +24,7 @@ const SKILL_TEXT_WRITING = "text-writing"
 const SKILL_RESEARCH = "research"
 const SKILL_DEEP_RESEARCH = "deep-research"
 const SKILL_OBSERVABILITY = "observability"
+const SKILL_PIXEL_ART = "pixel-art"
 const SKILL_GH_INBOX = "gh-inbox"
 const SKILL_SUMMARY = "summary"
 const SKILL_HANDOFF = "handoff"
@@ -32,7 +33,7 @@ const REVIEW_COMPLETION_MARKER = "ASK_REVIEW_COMPLETE"
 const ASK_SKILL_NAMES = new Set([
   SKILL_AGENT_WORKFLOWS, SKILL_CODE_REVIEW, SKILL_DEBUGGING, SKILL_DEEP_RESEARCH,
   SKILL_DESIGN, SKILL_DESIGN_REVIEW, SKILL_DEVELOP, SKILL_GH_INBOX, SKILL_IMPROVE,
-  SKILL_INTAKE, SKILL_OBSERVABILITY, SKILL_RESEARCH, SKILL_SESSION_REVIEW,
+  SKILL_INTAKE, SKILL_OBSERVABILITY, SKILL_PIXEL_ART, SKILL_RESEARCH, SKILL_SESSION_REVIEW,
   SKILL_SUMMARY, SKILL_HANDOFF, SKILL_TEXT_WRITING, SKILL_VERIFICATION, SKILL_WRITE_SKILL,
 ])
 const VALID_EXECUTION_TIERS = new Set(["light", "standard", "deep"])
@@ -87,6 +88,12 @@ const COMPARATIVE_DEEP_RESEARCH_PHRASES = DEEP_RESEARCH_PHRASES.filter(
 const RESEARCH_PHRASES = [
   "research this", "research question", "find evidence", "compare sources",
   "investigate current state", "look into this technology", "research documentation",
+]
+
+const PIXEL_ART_PHRASES = [
+  "pixel art", "pixelart", "pixel-art", "pixel sprite", "draw a sprite",
+  "make a sprite", "create a sprite", "sprite sheet", "spritesheet", "tileset",
+  "8-bit art", "16-bit art", "8-bit style", "16-bit style",
 ]
 
 const OBSERVABILITY_PHRASES = [
@@ -815,6 +822,7 @@ const OVERVIEW_ROWS = [
   { label: "Reflect on session, file improvement",     skill: SKILL_SESSION_REVIEW },
   { label: "Coordinate multi-agent, parallel tasks",   skill: SKILL_AGENT_WORKFLOWS },
   { label: "Create or revise a skill",                 skill: SKILL_WRITE_SKILL },
+  { label: "Draw or animate pixel art, sprites",       skill: SKILL_PIXEL_ART },
   { label: "Design or polish UI/UX",                   skill: SKILL_DESIGN },
   { label: "Write text that reads human, not AI",      skill: SKILL_TEXT_WRITING },
   { label: "Instrument logging, metrics, tracing, alerting", skill: SKILL_OBSERVABILITY },
@@ -925,6 +933,7 @@ function cascadeRoute(query, skills, sessionState) {
     tryRoute(SESSION_REVIEW_PHRASES, SKILL_SESSION_REVIEW) ||  // 11. Improve
     tryRoute(AGENT_PHRASES, SKILL_AGENT_WORKFLOWS) ||          // 12. Coordinate
     tryRoute(WRITE_SKILL_PHRASES, SKILL_WRITE_SKILL) ||        // 13. Coordinate
+    tryRoute(PIXEL_ART_PHRASES, SKILL_PIXEL_ART) ||            // 13a. Product (before design: the more specific drawing work)
     tryRoute(DESIGN_PHRASES, SKILL_DESIGN) ||                  // 14. Product
     tryRoute(TEXT_WRITING_PHRASES, SKILL_TEXT_WRITING) ||      // 15. Product
     tryRoute(OBSERVABILITY_PHRASES, SKILL_OBSERVABILITY) ||    // 16. Operate
@@ -967,7 +976,7 @@ module.exports = {
   SKILL_AGENT_WORKFLOWS, SKILL_CODE_REVIEW, SKILL_DEBUGGING,
   SKILL_SESSION_REVIEW, SKILL_IMPROVE, SKILL_DEVELOP, SKILL_INTAKE, SKILL_DESIGN,
   SKILL_VERIFICATION, SKILL_WRITE_SKILL, SKILL_SUMMARY, SKILL_HANDOFF, COMPLETION_PHRASES, SKILL_DESIGN_REVIEW,
- SKILL_TEXT_WRITING, SKILL_RESEARCH, SKILL_DEEP_RESEARCH, SKILL_OBSERVABILITY, REVIEW_COMPLETION_MARKER, hasReviewCompletionSignal, hasTerminalReviewCompletion, parseReviewCompletion, reviewCompletionMatches, reviewEvidenceAccepted, blockWorkflowForMissingDiffIdentity, reviewModeForRisk,
+ SKILL_TEXT_WRITING, SKILL_RESEARCH, SKILL_DEEP_RESEARCH, SKILL_OBSERVABILITY, SKILL_PIXEL_ART, REVIEW_COMPLETION_MARKER, hasReviewCompletionSignal, hasTerminalReviewCompletion, parseReviewCompletion, reviewCompletionMatches, reviewEvidenceAccepted, blockWorkflowForMissingDiffIdentity, reviewModeForRisk,
   buildSkillOverview, buildCompactSkillOverview, cascadeRoute, buildExecutionProfile, buildRoutingStatus, pendingReviewRequirements, activeSkillEntries, skillDisplayName, loadSkills, reviewNudgeLines,
   createEmptySessionState, getSessionState, setSessionState,
     findSkill, isAskSkill, isAskSkillName, ASK_SKILL_NAMES, askSkillsRoot, askSkillFileRef, skillReadAction, askSkillNameFromPath, hasPhraseSignal, matchingPhrases, routingHintLines, isProseFilePath, isMechanicalEditPath,

@@ -6,6 +6,12 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [2.17.0] - 2026-12-01
+
+### Added
+
+- **`ask-pixel-art` skill.** Draws and animates sprites, icons, tiles, and scenes in code, with no art editor. It fixes the recognizable features first, sizes the grid to the smallest one, and requires an enlarged look at every subject before it counts as done. `/pixel-art` runs it. Several checks were informed by [codixel](https://github.com/mankidev/codixel) (MIT); no text or code was copied.
+
 ## [2.16.0] - 2026-11-18
 
 ### Changed

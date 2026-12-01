@@ -9,7 +9,7 @@ import { homedir } from "node:os"
 export const ASK_SKILL_NAMES = new Set([
   "agent-workflows", "code-review", "debugging", "deep-research", "design",
   "design-review", "develop", "gh-inbox", "handoff", "improve", "intake", "observability",
-  "research", "session-review", "summary", "text-writing", "verification", "write-skill",
+  "pixel-art", "research", "session-review", "summary", "text-writing", "verification", "write-skill",
 ])
 
 const CODE_EDIT_TOOL_NAMES = new Set(["edit", "write", "patch", "apply_patch"])

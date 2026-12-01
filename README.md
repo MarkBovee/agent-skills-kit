@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <code>18 skills</code>
+  <code>19 skills</code>
   <code>1 router</code>
   <code>5 hosts</code>
   <code>review + proof gates</code>
@@ -158,7 +158,7 @@ The decision tree, risk lifecycle, and cost-aware execution profile are in [docs
 | Hand over | `summary`, `handoff` | Explain what changed and what is proven so you own the result; brief the next agent. |
 | Improve | `improve`, `session-review` | Audit and refactor; reflect on a session and file follow-ups. |
 | Coordinate | `agent-workflows`, `write-skill` | Coordinate subagents and release chores; write and revise skills. |
-| Product | `design`, `design-review` | Build interfaces beyond bland defaults; filter them for AI-default patterns. |
+| Product | `design`, `design-review`, `pixel-art` | Build interfaces beyond bland defaults; filter them for AI-default patterns; draw and animate pixel art in code. |
 | Write | `text-writing` | Write text that sounds human. |
 | Operate | `gh-inbox`, `observability` | Triage a repository's GitHub issues; add logging, metrics, tracing, and alerting. |
 

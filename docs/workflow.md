@@ -60,6 +60,7 @@ flowchart TD
     B -->|Reflect on session, file improvement| G[session-review]
     B -->|Coordinate multi-agent, parallel tasks| A2[agent-workflows]
     B -->|Create or revise a skill| W[write-skill]
+    B -->|Draw or animate pixel art, sprites| PA[pixel-art]
     B -->|Design or polish UI/UX| U[design]
     B -->|Write text that reads human, not AI| T[text-writing]
     B -->|Instrument logging, metrics, tracing, alerting| OB[observability]
@@ -78,6 +79,7 @@ flowchart TD
     style G fill:#1a1a2e,stroke:#f39c12,color:#fff
     style A2 fill:#1a1a2e,stroke:#1abc9c,color:#fff
     style W fill:#1a1a2e,stroke:#1abc9c,color:#fff
+    style PA fill:#1a1a2e,stroke:#e91e8c,color:#fff
     style U fill:#1a1a2e,stroke:#e91e8c,color:#fff
     style T fill:#1a1a2e,stroke:#8b5cf6,color:#fff
     style OB fill:#1a1a2e,stroke:#4c9aff,color:#fff
@@ -91,7 +93,7 @@ flowchart TD
 | **Validate**   | `code-review`, `verification`, `summary`, `handoff` | `#2ecc71` green  |
 | **Improve**    | `improve`, `session-review`      | `#f39c12` orange |
 | **Coordinate** | `agent-workflows`, `write-skill` | `#1abc9c` teal   |
-| **Product**    | `design`, `design-review`        | `#e91e8c` pink   |
+| **Product**    | `design`, `design-review`, `pixel-art` | `#e91e8c` pink   |
 | **Write**      | `text-writing`                   | `#8b5cf6` violet |
 | **Operate**    | `gh-inbox`, `observability`      | `#4c9aff` blue   |
 
