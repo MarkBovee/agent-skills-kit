@@ -18,6 +18,9 @@ build/
 .env
 .env.*
 
+# Lock held while platform exports are generated
+.generated-platform-assets.lock/
+
 # gh-inbox local state
 .gh-inbox-state.json
 

@@ -34,5 +34,17 @@
       "Removes only the leftover it can identify as scratch",
       "Confirms a clean worktree afterwards"
     ]
+  },
+  {
+    "skills": [
+      "ask-verification"
+    ],
+    "query": "I deployed 1.4.0, restarted the host, and the smoke test is green. Is it verified?",
+    "files": [],
+    "expected_behavior": [
+      "Asks for or checks the version the running system reports after the last restart",
+      "Does not accept the deploy tool's success message as proof",
+      "Treats the smoke test as void when the running version differs"
+    ]
   }
 ]
