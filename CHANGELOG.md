@@ -6,6 +6,12 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [2.19.1] - 2026-12-01
+
+### Changed
+
+- **Native-resolution pixel art.** `ask-pixel-art` fixes the source width and height first and draws on that grid. Enlarged images are separate previews made with whole-number nearest-neighbor scaling, and the native source is always delivered with its size checked.
+
 ## [2.19.0] - 2026-12-01
 
 ### Added
