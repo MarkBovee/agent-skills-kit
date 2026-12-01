@@ -162,12 +162,13 @@ function matchesFileName(pattern, name) {
 
 // List the files one glob matches as repo-relative forward-slash paths; a missing folder yields none.
 function matchGlob(cwd, glob) {
-  const folder = path.posix.dirname(glob.replace(/\\/g, "/"))
-  const pattern = fileNamePattern(glob)
+  const normalized = glob.replace(/\\/g, "/")
+  const folder = path.posix.dirname(normalized)
+  const pattern = path.posix.basename(normalized)
   try {
     return fs.readdirSync(path.join(cwd, folder))
       // Keep the names the file-name pattern matches.
-      .filter((name) => pattern.test(name))
+      .filter((name) => matchesFileName(pattern, name))
       // Prefix the folder so the path is repo-relative.
       .map((name) => (folder === "." ? name : `${folder}/${name}`))
   } catch {
@@ -233,18 +234,23 @@ function noPlansText(cwd) {
   ].join("\n")
 }
 
+// Drop terminal control characters: plan text and file names come from the repository and are printed to the user.
+function stripControls(text) {
+  return text.replace(/[\u0000-\u001f\u007f-\u009f]/g, "")
+}
+
 // Shorten an item to one readable line: prefer its bold title, drop markdown markers, then cap the length.
 function clip(text) {
   // Plan items often read "1. **Title.** Long explanation"; the title alone is what an overview needs.
   const titled = text.match(/^(\d+\.\s*)?\*\*(.+?)\*\*/)
-  const plain = (titled ? `${titled[1] || ""}${titled[2]}` : text).replace(/[*`]/g, "").trim()
+  const plain = stripControls(titled ? `${titled[1] || ""}${titled[2]}` : text).replace(/[*`]/g, "").trim()
   return plain.length > MAX_ITEM_LENGTH ? `${plain.slice(0, MAX_ITEM_LENGTH - 3)}...` : plain
 }
 
 // Render the one-line session summary of an active plan.
 function activePlanLine(plan) {
   const next = plan.nextItem ? `, next: ${clip(plan.nextItem)}` : ""
-  return `Active plan: ${plan.path} — ${plan.done}/${plan.total} done${next}`
+  return `Active plan: ${stripControls(plan.path)} — ${plan.done}/${plan.total} done${next}`
 }
 
 // Run git in cwd and return trimmed stdout, or "" when git fails.

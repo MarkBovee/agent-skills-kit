@@ -102,6 +102,12 @@ try {
   fs.writeFileSync(path.join(repo, ".ask.json"), JSON.stringify({ plans: ["docs/*-plan.md", "../*.md"] }))
   const plans = listPlans(repo)
   expect(plans.length === 1 && plans[0].path === "docs/auth-plan.md" && plans[0].status === "active", "configured globs find a plan outside plans/ and ignore unsafe globs")
+  fs.writeFileSync(path.join(repo, "docs", `${"a".repeat(200)}.md`), "# long name\n")
+  fs.writeFileSync(path.join(repo, ".ask.json"), JSON.stringify({ plans: [`docs/${"*a".repeat(20)}*b.md`] }))
+  const startedAt = Date.now()
+  expect(listPlans(repo).length === 0 && Date.now() - startedAt < 1000, "stacked wildcards match in bounded time")
+  const hostile = activePlanLine({ path: "plans/\u001bx.md", ...parsePlan("- [ ] item \u001b[2J\u0007\n") })
+  expect(!/[\u0000-\u001f\u007f-\u009f]/.test(hostile), "the active plan line carries no terminal control characters")
 } finally {
   fs.rmSync(repo, { recursive: true, force: true })
 }
