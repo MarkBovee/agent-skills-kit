@@ -16,7 +16,7 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ### Changed
 
-- **Evals default to Haiku.** Both eval scripts now run on Haiku, judge included, and the workflow mandate says to use the smallest model tier for evals.
+- **Evals default to Haiku.** Both eval scripts now run on Haiku, behavior judge included, and the workflow mandate says to use the smallest model tier for evals. The behavior eval now tells the agent to read skills from the checkout instead of an older installed copy.
 - **Pixel art references.** `ask-pixel-art` now looks online for references before drawing a new subject, studies them, and draws original art. It no longer waits to be asked.
 
 ## [2.18.0] - 2026-12-01

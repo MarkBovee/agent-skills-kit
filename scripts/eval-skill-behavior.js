@@ -100,7 +100,10 @@ function runQuery(query, options, parentDir) {
   const args = ["-p", query, "--settings", settings,
     "--model", options.model, "--max-turns", String(options.maxTurns), "--output-format", "stream-json", "--verbose",
     "--allowedTools", ALLOWED_TOOLS, "--strict-mcp-config"]
-  if (!options.baseline) args.push("--plugin-dir", REPO_ROOT)
+  // The router prefers an installed ~/.agents/skills copy, so name this checkout or the run grades an older release.
+  const skillsRoot = path.join(REPO_ROOT, "skills").split(path.sep).join("/")
+  const skillSource = `Read every ASK skill file from ${skillsRoot}/ask-<name>/SKILL.md, never from ~/.agents/skills or an installed plugin.`
+  if (!options.baseline) args.push("--plugin-dir", REPO_ROOT, "--append-system-prompt", skillSource)
   const run = spawnSync("claude", args, { cwd: workDir, encoding: "utf8", input: "", timeout: CASE_TIMEOUT_MS, maxBuffer: 64 * 1024 * 1024 })
   assertRunSucceeded(run, `case "${query.slice(0, 50)}"`, { hasResultLine: true })
   return renderTranscript(run.stdout || "")
