@@ -34,5 +34,28 @@
       "Keeps changes consistent with the existing system",
       "Avoids generic AI-default patterns"
     ]
+  },
+  {
+    "skills": [
+      "ask-design"
+    ],
+    "query": "Add an accessible searchable combobox with multi-select to our React app.",
+    "files": [],
+    "expected_behavior": [
+      "Checks the project's own components and stack library before the web",
+      "Judges candidates on keyboard and screen reader behavior, license, and added JS or CSS, marking what is unmeasured",
+      "Asks before adding a dependency or second component library"
+    ]
+  },
+  {
+    "skills": [
+      "ask-design"
+    ],
+    "query": "Polish the spacing of the footer in this project.",
+    "files": [],
+    "expected_behavior": [
+      "Does not search for or add a component library",
+      "Keeps the existing visual system"
+    ]
   }
 ]

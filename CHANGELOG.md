@@ -6,6 +6,19 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [2.19.0] - 2026-12-01
+
+### Added
+
+- **Prior art first.** For substantial new work, `ask-develop` looks for existing libraries and plugins and `ask-design` for components and UI libraries, each with license, identity, and performance checks, and both ask before adding a runtime dependency. Small edits and fixes skip the search.
+- **New applications.** Before scaffolding, `ask-develop` looks at existing apps, including small recent ones by individual makers, and recommends a language with a runner-up. Small apps are judged on their code rather than their stars.
+- **Reuse decision in plans and reviews.** `ask-intake` names candidates, and `ask-code-review` reports a new dependency without a recorded decision.
+
+### Changed
+
+- **Evals default to Haiku.** Both eval scripts now run on Haiku, behavior judge included, and the workflow mandate says to use the smallest model tier for evals. The behavior eval now tells the agent to read skills from the checkout instead of an older installed copy.
+- **Pixel art references.** `ask-pixel-art` now looks online for references before drawing a new subject, studies them, and draws original art. It no longer waits to be asked.
+
 ## [2.18.0] - 2026-12-01
 
 ### Added

@@ -2,7 +2,7 @@
 // Live skill-activation eval for Claude Code: runs realistic prompts through `claude -p` with this
 // checkout as the plugin and records which ASK skill the model loads first (Read of its SKILL.md or the Skill tool). It spends real tokens, so it
 // is a manual measurement tool, not a CI check. Usage:
-//   node ./scripts/eval-skill-activation.js [--model sonnet] [--runs 1] [--max-turns 3] [--case <id>]
+//   node ./scripts/eval-skill-activation.js [--model haiku] [--runs 1] [--max-turns 3] [--case <id>]
 
 const fs = require("node:fs")
 const os = require("node:os")
@@ -50,7 +50,7 @@ const FIXTURE_FILES = {
 
 // Parse the command-line flags into a typed options object with defaults.
 function parseOptions(argv) {
-  const options = { model: "sonnet", runs: 1, maxTurns: 3, caseId: "" }
+  const options = { model: "haiku", runs: 1, maxTurns: 3, caseId: "" }
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index]
     const value = argv[index + 1]

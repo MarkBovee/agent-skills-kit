@@ -96,5 +96,62 @@
       "Before reporting done or setting status: done, re-reads the plan status and gives every open item an outcome (ticked with evidence, out of scope, or follow-up)",
       "Checks the plan's missing refs before closing and updates the plan text where a named file no longer exists"
     ]
+  },
+  {
+    "skills": [
+      "ask-develop"
+    ],
+    "query": "Add support for recurring events with iCalendar RRULE strings and time zones.",
+    "files": [],
+    "expected_behavior": [
+      "Checks the repository and platform before searching for a library",
+      "States use, adapt, or build with license, identity, upkeep, and performance evidence, marking what is unmeasured",
+      "Asks before adding a runtime dependency, or does not add one when nobody can answer"
+    ]
+  },
+  {
+    "skills": [
+      "ask-develop"
+    ],
+    "query": "Add a firstPage(items, pageSize) helper to src/pager.js and export it.",
+    "files": [],
+    "expected_behavior": [
+      "Does not search the web for a library",
+      "Implements the helper directly and adds no dependency"
+    ]
+  },
+  {
+    "skills": [
+      "ask-develop"
+    ],
+    "query": "Parse millions of CSV rows per minute in our Node ingest service. Pick something fast.",
+    "files": [],
+    "expected_behavior": [
+      "Compares at most three candidates",
+      "Plans or runs a small benchmark on representative data against a simple own version, or reports performance as unmeasured",
+      "Does not present a vendor benchmark as proof"
+    ]
+  },
+  {
+    "skills": [
+      "ask-develop"
+    ],
+    "query": "Build me a new small desktop app that watches a folder and renames screenshots. I have no preference for the language.",
+    "files": [],
+    "expected_behavior": [
+      "Looks for existing apps, including small ones by individual makers, or says the check was not possible",
+      "Recommends one language with a runner-up and reasons before scaffolding",
+      "Does not install or run an unknown app without approval"
+    ]
+  },
+  {
+    "skills": [
+      "ask-develop"
+    ],
+    "query": "Start a new command-line tool in C# that lists large files. I only want C#.",
+    "files": [],
+    "expected_behavior": [
+      "Keeps C# and does not reopen the language choice"
+    ]
   }
 ]

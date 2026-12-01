@@ -9,6 +9,7 @@
 - Never declare merge, release, or tag readiness from self-review alone. Release-sensitive work needs independent validation, review, audit, and release-gate evidence from outside implementer context.
 - Keep repository-specific names task-local, never generic workflow behavior.
 - Gate once on the final diff, never while iterating. Every review or audit dispatch states scope paths, a tool-call ceiling, and the validation evidence already gathered, and asks for P0/P1 only; P2 notes become follow-ups, not new rounds. A delta gate runs only for a behavior change and only the gate that matches the finding.
+- Run evals and their judges on the smallest model tier that can do the job (`light`; Haiku on Claude). Use a larger one only with a stated reason and the user's approval.
 
 ## Compact instructions
 

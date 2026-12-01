@@ -33,7 +33,7 @@ Clarify enough to avoid wrong work, then move. One skill for the full pre-execut
 
 **Execution planning** (multi-file/phase):
 1. State goal in one or two sentences.
-2. List files or areas likely to change.
+2. List files or areas likely to change. For a substantial new capability, name the existing libraries, components, or references to consider, or that none were looked for yet. For a new application, include small existing apps and put the language choice to the user as a decision with a recommendation, unless it is already fixed.
 3. Order work chunks by meaningful progress, not micro-steps.
 4. Note key risks. Give every open question an outcome before execution (see Closing intake).
 5. **Detect if work splits into dependent stages:**

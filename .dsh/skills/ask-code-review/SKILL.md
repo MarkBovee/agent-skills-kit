@@ -48,6 +48,7 @@ For delegated review, return `ASK_WORKFLOW_PASS phase=REVIEW` only when requirem
 - Follows `coding-standards.md`? — inspect every changed function, method, callback, closure, and handler; verify its immediately preceding intent comment, then run the repository's source-comment check when available. Missing comments are blocking findings. Also check DRY, meaningful names, explicit data shapes, language-specific rules, and fail-fast error handling.
 - **Hard style gate:** Was local code, `.editorconfig`, and tool configuration inspected before formatting? Was formatting scoped by language/file type, valid local style preserved, and a representative example checked? For C#, apply ASK's 240-character default unless `.editorconfig` explicitly overrides it; reject unnecessary wrapping of fitting signatures/calls, lost newline braces, or missing comments at meaningful workflow boundaries. Check the complete tree for unintended generated output. Treat any failure as a blocking finding.
 - Did it change anything outside scope?
+- Does a new runtime dependency or copied outside code come with a recorded reuse decision (why this one, license, identity, performance measured or reported as unmeasured)? A missing one is a finding.
 - Is the proof proportional to the risk?
 - Are docs or follow-on changes needed?
 

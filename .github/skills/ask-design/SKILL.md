@@ -40,6 +40,10 @@ Follow priority 1→10 to decide which category to focus on first. Use `--domain
 
 Extract product type, target audience, style keywords, and stack (check `package.json`, `pubspec.yaml`, `*.xcodeproj`, etc.). Never assume a stack — a hardcoded default silently misroutes every recommendation.
 
+### Step 1b: Look at what exists
+
+For a new screen, flow, or component, check the project's own components first, then the stack's component library, then the web for components and comparable products. Skip it for polish or a fix inside the existing system, a user who said not to search, or an answer already recorded for this task. Read `references/prior-art.md` before searching the web or adopting an outside component; it holds the search budget and the accessibility, license, and performance checks. Done when use / adapt / build and its reason are stated in two or three lines.
+
 ### Step 2: Generate design system (REQUIRED for new pages/projects)
 
 Start with `--design-system` to get comprehensive recommendations:

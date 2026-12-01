@@ -35,7 +35,7 @@ Commit regenerated output together with the source change. CI fails on a diff.
 - Reference files stay one level deep from `SKILL.md`; one over 100 lines starts with a `## Contents` list.
 - Use forward slashes in paths, `ask-` names for workflow and meta skills, and bidirectional cross-references where they help.
 
-**Evals.** Every skill has at least three behavior scenarios (`query` plus `expected_behavior`) in `evals/ask-<name>.json`; update them with the skill. Measure activation changes with `node ./scripts/eval-skill-activation.js` and behavior with `node ./scripts/eval-skill-behavior.js [--model haiku|sonnet] [--baseline]` (Opus needs `--allow-opus`). Both spend tokens and stay out of CI.
+**Evals.** Every skill has at least three behavior scenarios (`query` plus `expected_behavior`) in `evals/ask-<name>.json`; update them with the skill. Measure activation changes with `node ./scripts/eval-skill-activation.js` and behavior with `node ./scripts/eval-skill-behavior.js [--model haiku|sonnet] [--baseline]` (Opus needs `--allow-opus`). Both spend tokens and stay out of CI. Run evals on Haiku, the scripts' default for the model and the judge. Use a larger model only when Haiku cannot answer the question (a comparison between models, a judge shown to be unreliable), say why, and get the owner's approval first.
 
 ## Router
 
