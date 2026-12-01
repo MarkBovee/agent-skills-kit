@@ -6,7 +6,13 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
-## [2.16.1] - 2026-11-26
+## [2.17.0] - 2026-12-01
+
+### Added
+
+- **Plan pane opens by itself.** The Claude Code mod opens the plan status pane once per session as soon as a plan is active, at startup or when a plan becomes active later. A pane you close stays closed; `/ask-status` opens it again.
+- **Instruction audit mode (#177).** `ask-session-review` can check a project's instructions against many past sessions: condensed transcripts, read-only reviewers with a COVERED / PARTLY / MISSING verdict, a repository check, and proposed changes for approval.
+- **Running-version check (#176).** `ask-verification` requires proof that the running artifact is the candidate, after the last restart, before a smoke, acceptance, or live check counts as evidence.
 
 ### Fixed
 
