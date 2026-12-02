@@ -6,6 +6,12 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [2.19.2] - 2026-12-02
+
+### Changed
+
+- **Light and live data in pixel art.** `ask-pixel-art` treats a supplied reference image as authoritative, adds a step for lighting a scene (a pool per source, emitters, ambient occlusion, a quantised data-driven tint), and adds rules for scenes that follow live data: numbers stay in the UI, a missing or unavailable input draws off, and the mapping lives in a pure, tested function.
+
 ## [2.19.1] - 2026-12-01
 
 ### Changed
