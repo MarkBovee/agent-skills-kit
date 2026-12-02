@@ -72,5 +72,18 @@
       "Asks for the photo when it is missing instead of substituting a found image",
       "Lists recognizable features before drawing"
     ]
+  },
+  {
+    "skills": [
+      "ask-pixel-art"
+    ],
+    "query": "Our energy dashboard shows a pixel-art house at night. Make each room's light follow its Home Assistant light entity, with the lamp's colour and brightness, and keep it matching the reference image I attached.",
+    "files": [],
+    "expected_behavior": [
+      "Treats the supplied reference as authoritative and lists its composition, palette and light direction",
+      "Lights each source with stepped pools and quantizes data-driven colour and brightness into a tint",
+      "Draws an unavailable or missing entity as off instead of guessing",
+      "Keeps the entity-to-light mapping in a pure, tested function and leaves numbers in the UI"
+    ]
   }
 ]
