@@ -20,6 +20,7 @@ The usual failure is a subject built from a few rectangles on a grid that is too
 - Turn what you saw into notes with source links: silhouette, proportions, grid size, ramp sizes, one mistake to avoid. Found art is for study only: never trace, shrink, or copy it, unless the user chose it and its license allows it. Draw from the notes. Use a found palette only when its terms allow it, and name the source.
 - When images cannot be viewed, use text descriptions and say no image was seen; without web access, say once that the check was not done. Never invent a reference or link. Ask for a photo only while the features are still uncertain.
 - A complex subject (a creature, a face, a specific vehicle) comes out better from a reference than from memory. With one, choose a route: carry its proportions into a new drawing, or reduce the image itself (cut out the background, shrink, limit the palette, clean the edge). Tracing and reducing need the user's own image or a license that allows it, and a view that fits the scene. Without one, keep the subject smaller and simpler, and say so.
+- A reference image the user supplies for their own scene is authoritative. Write down its composition (what stands where), proportions, palette, light direction, and environment details, and hold every new frame or state against that list. Change the composition only when asked; consistency beats new variations.
 - Show the first complete preview before making sheets, variants, or game files, unless the user asked for everything in one go.
 
 **Done when** each subject has a list of features the result can be held against, and each new subject has reference notes or the reason there are none.
@@ -69,9 +70,24 @@ This section is mandatory. Create and edit the artwork on the native canvas sele
 - Real materials are muted. Keep strong color for the subject and for states.
 - Pick one light direction and keep it for every subject.
 - Derive dusk, night, and weather by mixing the ramps toward one tint instead of drawing new art.
+- Keep the dark exterior and a lit interior far apart in value, so light reads as light.
 - A retro look needs a hard limit (4 for a handheld look, 16 or 32 otherwise); count the colors at the end.
 
 **Done when** every material has a ramp and no subject uses a color outside its ramps without a reason.
+
+## 4b. Light the scene
+
+Light makes a scene look inhabited; flat light across everything looks dead.
+
+- Every visible light source (a lamp, a window, a screen, a status LED) lights something: a pool on the floor and wall in 3 to 4 stepped bands of one tint, strongest under the source. Steps, not smooth gradients.
+- Sources differ: two lit rooms side by side get different strengths or tints. A screen lights cool, a lamp warm.
+- Small emitters (LEDs, displays) are 1 to 2 px of a saturated state color with at most a 1 px faint halo.
+- Metal gets 1 px highlights on the lit edge; pipes and cables cast a 1 px shadow away from the key light.
+- Darken one step where planes meet (floor and wall, object and ground) for ambient occlusion.
+- Outside at night: a moon or sky rim light on the top edges facing it (roof ridges, cloud tops), and windows spill a short, weak pool onto the ground or wall below.
+- When a light's color or strength comes from data, quantize it (for example 5 strength levels, color rounded) before mixing it in as a tint, so cached layers stay few and the art keeps its ramps.
+
+**Done when** each source has a visible effect, no two adjacent sources look identical, and the shadows agree on one direction.
 
 ## 5. Draw in layers
 
@@ -105,6 +121,18 @@ Use whole pixel coordinates, batch per layer, and derive repeats (tiles, bricks,
 - Every frame must use the same declared native width and height. Do not animate at a larger resolution and downscale each frame as a substitute for native pixel-art animation.
 
 **Done when** the loop shows no jump, the still frame is complete, every frame has the native dimensions, and the cost per frame is measured on the host at hand.
+
+## 6b. Scenes that show live data
+
+When the art sits in a dashboard or app and follows real readings:
+
+- Keep numbers and labels in the UI above the art, not painted into it, unless the user asks.
+- Every visual state maps from a named input. Show nothing the data does not say: no invented status, level, or activity.
+- An input that is missing, unknown, or unavailable draws the neutral or off state, never a guess, unless the user chose a different fallback. Write the rule next to the mapping.
+- When the user chooses which input drives a part (a lamp, a screen), let them set it per part and keep the mapping in one pure, testable function apart from the drawing code.
+- Never drop a piece of information the scene showed before when redrawing it; list the parts before and after.
+
+**Done when** each state of the art names its input and fallback, and the mapping has tests.
 
 ## 7. Scale for display
 
@@ -148,6 +176,9 @@ When the host cannot show images, read pixels back: verify canvas dimensions, co
 - Circles and rectangles standing in for a subject the user named
 - Downscaling a photo or smooth drawing and calling it finished pixel art
 - Copying an existing game's characters, tiles, or look
+- Large flat areas of one color on a significant material; painterly brush strokes; smooth 3D shading
+- Flat light: a lit scene where no source lights anything
+- Painting live values into the art, or a status the data did not give
 - Mixed pixel sizes, soft edges, anti-aliasing, or fractional scaling
 - A high-resolution source with oversized blocks or a pixelation filter presented as native pixel art
 - Delivering only an enlarged preview without the native source
