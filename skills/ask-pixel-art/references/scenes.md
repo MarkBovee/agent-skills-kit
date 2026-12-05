@@ -4,6 +4,7 @@ Read this for a scene, a background, weather, or anything with more than one sub
 
 ## Contents
 
+- 2.5D scene geometry
 - Plan the planes
 - Color by distance
 - Ground every object
@@ -11,6 +12,22 @@ Read this for a scene, a background, weather, or anything with more than one sub
 - Sky, water, and weather
 - Objects that carry information
 - Scene check
+
+## 2.5D scene geometry
+
+Keep separate:
+
+- a scene geometry definition with named objects, world positions, sizes and materials
+- a camera definition with projection, angle, scale and cutaway decisions
+- a pixel renderer with depth ordering, face ramps, textures and shadows
+
+Use the same geometry for desktop and mobile. Define each room or object once; create separate camera compositions for each view. Desktop shows the whole building and exterior. Mobile can prioritize the main building and important rooms, but must not change room sizes, placement or object relationships.
+
+For isometric work, use a fixed basis and project all vertices consistently. Orthographic 2.5D is preferable when exact relationships or architectural dimensions matter more than cinematic perspective. Controlled perspective may use converging vertical or horizontal axes, but the horizon and vanishing points must remain consistent.
+
+Draw faces in back-to-front order or use a depth buffer from native-pixel geometry. Every volume needs visible contact, an outside or inner wall surface, and enough thickness to distinguish it from a decal. Deliberately hide or cut away a roof or wall rather than letting one volume appear through another.
+
+Use cast shadows and ambient occlusion to explain volume. Shadows do not have to be physically ray-traced: construct stepped projections that agree with the key-light direction and a receiving surface. Internal smooth shading calculations must be quantized before the native frame is drawn.
 
 ## Plan the planes
 

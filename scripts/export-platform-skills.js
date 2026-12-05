@@ -11,7 +11,6 @@ const SOURCE_COMMANDS_DIR = path.join(REPO_ROOT, "commands")
 const OPENCODE_COMMANDS_DIR = path.join(REPO_ROOT, ".opencode", "commands")
 const COPILOT_PROMPTS_DIR = path.join(REPO_ROOT, ".github", "prompts")
 const COPILOT_SKILLS_DIR = path.join(REPO_ROOT, ".github", "skills")
-const DSH_SKILLS_DIR = path.join(REPO_ROOT, ".dsh", "skills")
 const COPILOT_INSTRUCTIONS_PATH = path.join(REPO_ROOT, ".github", "copilot-instructions.md")
 
 // DeepSeek Harness renders only name + description in its skill catalog and caps
@@ -267,13 +266,14 @@ ${preview}
 }
 
 // Export the canonical skills and commands into the platform directories.
-async function exportSkills() {
-  await fs.mkdir(path.dirname(COPILOT_INSTRUCTIONS_PATH), { recursive: true })
-  await fs.mkdir(path.dirname(COPILOT_SKILLS_DIR), { recursive: true })
-  await fs.mkdir(path.dirname(DSH_SKILLS_DIR), { recursive: true })
-
-  await resetDirectory(COPILOT_SKILLS_DIR)
-  await resetDirectory(DSH_SKILLS_DIR)
+async function exportSkills(dshDestination) {
+  if (dshDestination) {
+    const entries = await fs.readdir(dshDestination)
+    if (entries.length !== 0) throw new Error(`dsh destination must be an empty directory: ${dshDestination}`)
+  } else {
+    await fs.mkdir(path.dirname(COPILOT_INSTRUCTIONS_PATH), { recursive: true })
+    await resetDirectory(COPILOT_SKILLS_DIR)
+  }
 
   const skillNames = await listSkillDirectories()
   const skillSummaries = []
@@ -299,34 +299,36 @@ async function exportSkills() {
 
     skillSummaries.push({ name: displayName, description })
 
-    const copilotTarget = path.join(COPILOT_SKILLS_DIR, skillName)
-    const dshTarget = path.join(DSH_SKILLS_DIR, skillName)
-    await copyDirectory(sourceDir, copilotTarget)
-    await copyDirectory(sourceDir, dshTarget)
-
-    await fs.writeFile(
-      path.join(copilotTarget, "SKILL.md"),
-      buildCopilotSkill(skillId, description, triggers, disableModelInvocation, transformBody(sourceSkill, "copilot", skillName)),
-      "utf8",
-    )
-    await fs.writeFile(
-      path.join(dshTarget, "SKILL.md"),
-      buildDshSkill(displayName, description, triggers, disableModelInvocation, transformBody(sourceSkill, "dsh", skillName)),
-      "utf8",
-    )
+    const target = path.join(dshDestination || COPILOT_SKILLS_DIR, skillName)
+    await copyDirectory(sourceDir, target)
+    const document = dshDestination
+      ? buildDshSkill(displayName, description, triggers, disableModelInvocation, transformBody(sourceSkill, "dsh", skillName))
+      : buildCopilotSkill(skillId, description, triggers, disableModelInvocation, transformBody(sourceSkill, "copilot", skillName))
+    await fs.writeFile(path.join(target, "SKILL.md"), document, "utf8")
   }
 
-  await fs.writeFile(COPILOT_INSTRUCTIONS_PATH, buildCopilotInstructions(skillSummaries), "utf8")
+  if (!dshDestination) await fs.writeFile(COPILOT_INSTRUCTIONS_PATH, buildCopilotInstructions(skillSummaries), "utf8")
 
   return skillNames.length
 }
 
-exportSkills()
-  // Handle the fulfilled asynchronous result.
-  .then(async (count) => {
-    const commandCount = await exportCommands()
-    console.log(`Exported ${count} skills and ${commandCount} commands for GitHub Copilot and DeepSeek Harness (dsh); Codex uses the canonical shared skill root.`)
-  })
+const args = process.argv.slice(2)
+const validArgs = args.length === 0 || (args.length === 2 && args[0] === "--dsh-destination" && args[1].trim() !== "")
+const dshDestination = args.length === 2 ? path.resolve(args[1]) : null
+
+// Reject ambiguous options before touching any output.
+async function main() {
+  if (!validArgs) throw new Error("Usage: export-platform-skills.js [--dsh-destination EMPTY_DIRECTORY]")
+  const count = await exportSkills(dshDestination)
+  if (dshDestination) {
+    console.log(`Exported ${count} dsh skills to ${dshDestination}.`)
+    return
+  }
+  const commandCount = await exportCommands()
+  console.log(`Exported ${count} skills and ${commandCount} commands for GitHub Copilot and OpenCode; Codex uses the canonical shared skill root.`)
+}
+
+main()
   // Handle the local asynchronous failure.
   .catch((error) => {
     console.error(error)

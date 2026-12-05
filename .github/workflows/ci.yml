@@ -103,5 +103,5 @@ jobs:
 
       - name: Ensure generated exports are committed
         run: |
-          git diff --exit-code -- .github/skills .dsh/skills .opencode/commands .github/prompts .github/copilot-instructions.md
-          test -z "$(git status --porcelain -- .github/skills .dsh/skills .opencode/commands .github/prompts .github/copilot-instructions.md)"
+          git diff --exit-code -- .github/skills .opencode/commands .github/prompts .github/copilot-instructions.md
+          test -z "$(git status --porcelain -- .github/skills .opencode/commands .github/prompts .github/copilot-instructions.md)"

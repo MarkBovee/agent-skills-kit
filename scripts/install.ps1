@@ -23,7 +23,7 @@ $opencodeCoreSource = Join-Path $repoRoot "core"
 $opencodePluginsSource = Join-Path $repoRoot "plugins"
 $opencodeRulesSource = Join-Path $repoRoot "rules"
 $claudeRulesSource = Join-Path $repoRoot "rules\claude"
-$dshSkillsSource = Join-Path $repoRoot ".dsh\skills"
+$dshSkillsSource = ""
 
 $sharedSkillsTarget = Join-Path $AgentsDir "skills"
 $copilotSkillsTarget = Join-Path $CopilotDir "skills"
@@ -677,6 +677,7 @@ try {
     $generatedAssetsLockHeld = $true
 
     & $node.Source (Join-Path $PSScriptRoot "export-platform-skills.js")
+    if ($LASTEXITCODE -ne 0) { throw "Failed to generate platform exports." }
 
     $currentSkillNames = Get-ManagedSkillNames -SourcePath $sharedSkillsSource
     Remove-LegacyInstallArtifacts
@@ -887,9 +888,11 @@ try {
     $dshInstalledCount = $null
     $dshCommand = Get-Command dsh -ErrorAction SilentlyContinue
     if ($dshCommand -or (Test-Path -LiteralPath $DshHome)) {
-        if (-not (Test-Path -LiteralPath $dshSkillsSource)) {
-            throw "DSH skills source directory not found: $dshSkillsSource"
-        }
+        New-Item -ItemType Directory -Force -Path $DshHome | Out-Null
+        $dshSkillsSource = & $node.Source -e 'process.stdout.write(require("fs").mkdtempSync(require("path").join(process.argv[1], ".ask-dsh-stage-")))' $DshHome
+        if ($LASTEXITCODE -ne 0 -or -not $dshSkillsSource) { throw "Failed to create dsh skill staging directory in $DshHome." }
+        & $node.Source (Join-Path $PSScriptRoot "export-platform-skills.js") --dsh-destination $dshSkillsSource
+        if ($LASTEXITCODE -ne 0) { throw "Failed to generate dsh skills; existing dsh skills were not synchronized." }
 
         $currentDshSkillNames = Get-ManagedSkillNames -SourcePath $dshSkillsSource
         $dshInstalledSkills = Sync-DshSkills -CurrentSkillNames $currentDshSkillNames
@@ -943,6 +946,9 @@ try {
     "Restart VS Code / OpenCode / Claude Code / dsh if the new files are not picked up immediately."
 }
 finally {
+    if ($dshSkillsSource -and (Test-Path -LiteralPath $dshSkillsSource)) {
+        Remove-Item -LiteralPath $dshSkillsSource -Recurse -Force
+    }
     if ($generatedAssetsLockHeld) {
         Release-GeneratedAssetsLock -RepoRoot $repoRoot
     }

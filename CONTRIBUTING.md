@@ -60,9 +60,10 @@ Node.js 22 is required only for the validation scripts — the shipped assets
    ```
 
    The exports (`.github/skills`, `.github/prompts`,
-   `.github/copilot-instructions.md`, `.dsh/skills`, `.opencode/commands`) and
+   `.github/copilot-instructions.md`, `.opencode/commands`) and
    `rules/claude/` are generated; never hand-edit them. CI fails when they
-   drift from the sources.
+   drift from the sources. The installers generate dsh skills in a temporary
+   staging directory instead of tracking a duplicate export.
 
 `node ./scripts/validate-plugin.js` reports what is still out of sync, such as
 the skill count in the README, a missing command file, or the decision-tree

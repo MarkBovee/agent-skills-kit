@@ -110,6 +110,12 @@ run_powershell_installer() {
 
 # Assert every installed user-visible surface matches the repo strings.
 assert_installed_strings() {
+  assert_grep "dsh skill uses its portable name" \
+    "$DSH_HOME/skills/ask-develop/SKILL.md" 'name: "develop"' present
+  assert_grep "dsh skill retains trigger metadata" \
+    "$DSH_HOME/skills/ask-develop/SKILL.md" 'whenToUse:' present
+  check "dsh staging is cleaned up" \
+    "$([ -z "$(find "$DSH_HOME" -maxdepth 1 -name '.ask-dsh-stage-*' -print -quit)" ] && printf true || printf false)"
   assert_grep "preset.yml ships the English description" \
     "$DSH_HOME/.agent-presets/ask-kit/preset.yml" "$EXPECTED_PRESET_DESCRIPTION" present
   assert_grep "preset.yml has no stale Dutch description" \
@@ -454,7 +460,10 @@ main() {
   assert_installed_strings
   assert_no_stale_strings
 
+  mkdir -p "$DSH_HOME/skills/user-owned"
+  printf 'user-owned\n' > "$DSH_HOME/skills/user-owned/SKILL.md"
   if command -v pwsh >/dev/null 2>&1; then
+    printf 'stale\n' > "$DSH_HOME/skills/ask-develop/SKILL.md"
     rm -f "$OPENCODE_DIR/opencode.json" "$OPENCODE_DIR/tui.json"
     if run_powershell_installer "$SANDBOX/install-powershell.log"; then
       check "PowerShell installer succeeds in an isolated home" true
@@ -462,6 +471,8 @@ main() {
       check "PowerShell installer succeeds in an isolated home" false "$(tail -5 "$SANDBOX/install-powershell.log" | tr '\n' ' ')"
     fi
     assert_installed_strings
+    assert_grep "PowerShell refresh preserves unrelated dsh skills" \
+      "$DSH_HOME/skills/user-owned/SKILL.md" 'user-owned' present
   else
     check "PowerShell installer is available for parity validation" false "pwsh is required"
   fi
@@ -481,6 +492,7 @@ main() {
     printf 'legacy\n' > "$DSH_HOME/skills/ask-ui-ux/SKILL.md"
     printf 'user-owned\n' > "$AGENTS_DIR/skills/ui-ux/SKILL.md"
     printf 'user-owned\n' > "$DSH_HOME/skills/ui-ux/SKILL.md"
+    printf 'stale\n' > "$DSH_HOME/skills/ask-develop/SKILL.md"
     printf 'ui-ux.md\n' > "$OPENCODE_DIR/commands/.ask-managed-commands.txt"
     printf 'legacy\n' > "$OPENCODE_DIR/commands/ui-ux.md"
     printf 'ui-ux.prompt.md\n' > "$COPILOT_DIR/prompts/.ask-managed-prompts.txt"
@@ -533,6 +545,10 @@ main() {
       "$([ -f "$AGENTS_DIR/skills/ui-ux/SKILL.md" ] && printf true || printf false)"
     check "refresh preserves user-owned dsh ui-ux skill" \
       "$([ -f "$DSH_HOME/skills/ui-ux/SKILL.md" ] && printf true || printf false)"
+    assert_grep "shell refresh replaces stale dsh skill content" \
+      "$DSH_HOME/skills/ask-develop/SKILL.md" 'name: "develop"' present
+    assert_grep "shell refresh preserves unrelated dsh skills" \
+      "$DSH_HOME/skills/user-owned/SKILL.md" 'user-owned' present
     check "refresh removes legacy OpenCode ui-ux command" \
       "$([ ! -f "$OPENCODE_DIR/commands/ui-ux.md" ] && printf true || printf false)"
     check "refresh installs renamed OpenCode design command" \

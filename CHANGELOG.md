@@ -6,6 +6,12 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [2.20.0] - 2026-12-05
+
+### Added
+
+- **2.5D volumetric pixel-art scenes.** `ask-pixel-art` now separates `sprite-2d` from `scene-2.5d`, with isometric and controlled-orthographic projection, three-dimensional geometry, architectural cutaways, stepped face lighting, ambient occlusion, cast shadows and material-specific texture ramps. Desktop and mobile compositions share one scene geometry.
+
 ## [2.19.2] - 2026-12-02
 
 ### Changed

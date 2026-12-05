@@ -8,7 +8,6 @@ const GUIDANCE_ROOTS = [
   "skills",
   "rules",
   ".github/skills",
-  ".dsh/skills",
 ]
 
 // Tier tokens that reference the removed `heavy` execution tier or the removed

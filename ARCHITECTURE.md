@@ -15,7 +15,7 @@ How agent-skills-kit (ASK) fits together. Claude Code is the primary harness; Op
 | `plugins/agent-skills-router/`, `plugins/agent-skills-router.dsh.mjs`, `plugins/dsh-*` | OpenCode server/TUI router and dsh router preset, widget, panel prototype | Yes |
 | `rules/workflow.md`, `rules/coding-standards.md`, `rules/agent-skills-kit.md` | Shared workflow mandate, full coding standards, OpenCode router rules | Yes |
 | `scripts/` | Installers, updater, exporters, and every check | Yes |
-| `.github/skills`, `.github/prompts`, `.github/copilot-instructions.md`, `.dsh/skills`, `.opencode/commands` | Copilot, dsh, and OpenCode exports | No: `scripts/export-platform-skills.js` |
+| `.github/skills`, `.github/prompts`, `.github/copilot-instructions.md`, `.opencode/commands` | Copilot and OpenCode exports | No: `scripts/export-platform-skills.js` |
 | `rules/claude/` | Path-scoped Claude coding standards | No: `scripts/export-claude-coding-standards.js` |
 
 CI regenerates both exports and fails on a diff, so commit regenerated output with the source change.
@@ -74,7 +74,7 @@ Other hosts reuse this core:
 
 ## Installation
 
-`scripts/install.sh` and `scripts/install.ps1` must stay behaviorally aligned and idempotent. For Claude, `ASK_CLAUDE_MODE` picks `plugin` (CLI marketplace install), `skills` (per-skill links that never replace user directories), `off`, or `auto`. The installers also write the Claude rules above. `scripts/bootstrap.*` and `scripts/update.*` resolve the latest stable `vX.Y.Z` tag. Releases are cut from `main` after merge, never before.
+`scripts/install.sh` and `scripts/install.ps1` must stay behaviorally aligned and idempotent. They generate dsh skills into a unique staging directory, synchronize managed skills, and remove the staging directory; no dsh skills are tracked in the repository. For Claude, `ASK_CLAUDE_MODE` picks `plugin` (CLI marketplace install), `skills` (per-skill links that never replace user directories), `off`, or `auto`. The installers also write the Claude rules above. `scripts/bootstrap.*` and `scripts/update.*` resolve the latest stable `vX.Y.Z` tag. Releases are cut from `main` after merge, never before.
 
 ## Checks
 

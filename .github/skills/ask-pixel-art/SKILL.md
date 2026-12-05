@@ -1,6 +1,6 @@
 ---
 name: "ask-pixel-art"
-description: "Pixel Art: Draws sprites, icons, tiles, and animated scenes in code, without an art editor. Use when the request asks for pixel art or a sprite. Common triggers: pixel art, pixelart, pixel-art, pixel sprite, draw a sprite, make a sprite, create a sprite, sprite sheet, spritesheet, tileset, 8-bit art, 16-bit art, 8-bit style, 16-bit style."
+description: "Pixel Art: Draws 2D sprites and 2.5D volumetric isometric scenes in code, without an art editor. Use for pixel art, sprites or dimensional cutaway scenes. Common triggers: pixel art, pixelart, pixel-art, pixel sprite, draw a sprite, make a sprite, create a sprite, sprite sheet, spritesheet, tileset, 8-bit art, 16-bit art, 8-bit style, 16-bit style, isometric pixel art, 2.5D pixel art, volumetric pixel art, pixel art cutaway, isometric scene."
 disable-model-invocation: true
 ---
 # ASK Pixel Art
@@ -11,6 +11,15 @@ Draw pixel art with whatever the project or host can already run: an HTML canvas
 
 The usual failure is a subject built from a few rectangles on a grid that is too coarse, or a high-resolution drawing made to look blocky with a filter. Every step below ends with a check; do not move on before it holds.
 
+## Rendering modes
+
+Choose and state the mode from the brief and reference, not from the subject alone:
+
+- **sprite-2d:** traditional sprites, icons, tiles, sheets, animation and flat scenes. Follow the existing silhouette-first workflow; do not impose an isometric camera.
+- **scene-2.5d:** dimensional scenes, buildings, cutaways or volumetric props. Define 3D geometry and a consistent camera, then render deliberate pixels on the native 2D grid. Use the 2.5D workflow below as well as the shared steps.
+
+Example: a 32 × 32 potion icon uses `sprite-2d`: draw a recognizable silhouette, glass and liquid ramps, then a 1 px highlight. A cutaway workshop uses `scene-2.5d`: define its floor, thick walls, bench and roof in world units; project them with one isometric camera, shade visible faces and cast the bench's shadow onto the floor.
+
 ## 1. Fix the brief
 
 - List every subject, its smallest feature that must stay readable, the states it has, and where it is shown (size on screen, device pixel ratio, light and dark).
@@ -19,7 +28,7 @@ The usual failure is a subject built from a few rectangles on a grid that is too
 - Turn what you saw into notes with source links: silhouette, proportions, grid size, ramp sizes, one mistake to avoid. Found art is for study only: never trace, shrink, or copy it, unless the user chose it and its license allows it. Draw from the notes. Use a found palette only when its terms allow it, and name the source.
 - When images cannot be viewed, use text descriptions and say no image was seen; without web access, say once that the check was not done. Never invent a reference or link. Ask for a photo only while the features are still uncertain.
 - A complex subject (a creature, a face, a specific vehicle) comes out better from a reference than from memory. With one, choose a route: carry its proportions into a new drawing, or reduce the image itself (cut out the background, shrink, limit the palette, clean the edge). Tracing and reducing need the user's own image or a license that allows it, and a view that fits the scene. Without one, keep the subject smaller and simpler, and say so.
-- A reference image the user supplies for their own scene is authoritative. Write down its composition (what stands where), proportions, palette, light direction, and environment details, and hold every new frame or state against that list. Change the composition only when asked; consistency beats new variations.
+- A reference image the user supplies for their own scene is authoritative. Record camera angle and projection, pixel density, palette, light direction and shadow character, materials, object proportions, composition and environmental details. Hold every new frame, state and view against those notes; change composition only when explicitly asked. If the reference and another requirement conflict, ask rather than invent a compromise.
 - Show the first complete preview before making sheets, variants, or game files, unless the user asked for everything in one go.
 
 **Done when** each subject has a list of features the result can be held against, and each new subject has reference notes or the reason there are none.
@@ -36,6 +45,7 @@ Choose and state the actual source-image width and height in pixels before drawi
 | Detailed object (vehicle, building) | 80 to 128 px on its longest side |
 | Tile | 16 × 16 or 32 × 32 px, seamless on all four edges |
 | Scene | Choose a deliberate native width and height based on its smallest readable feature; common 16:9 starting points are 160 × 90, 240 × 135, or 320 × 180 px |
+| Detailed scene | Desktop 480 × 320 px; mobile 320 × 480 px as starting points, not required sizes |
 
 These are starting points, not fixed limits. A detailed scene or interface may need a larger native grid. Pick the smallest grid that preserves the required features without forcing important details into unreadable one-pixel noise.
 
@@ -71,6 +81,7 @@ This section is mandatory. Create and edit the artwork on the native canvas sele
 - Derive dusk, night, and weather by mixing the ramps toward one tint instead of drawing new art.
 - Keep the dark exterior and a lit interior far apart in value, so light reads as light.
 - A retro look needs a hard limit (4 for a handheld look, 16 or 32 otherwise); count the colors at the end.
+- For `scene-2.5d`, assign each material a ramp, highlights, shadows, texture and reflection behavior. Use `references/volumetric.md` for material recipes; keep textures readable and subordinate to the form at native size. Shared ramp colors are allowed.
 
 **Done when** every material has a ramp and no subject uses a color outside its ramps without a reason.
 
@@ -86,13 +97,28 @@ Light makes a scene look inhabited; flat light across everything looks dead.
 - Outside at night: a moon or sky rim light on the top edges facing it (roof ridges, cloud tops), and windows spill a short, weak pool onto the ground or wall below.
 - When a light's color or strength comes from data, quantize it (for example 5 strength levels, color rounded) before mixing it in as a tint, so cached layers stay few and the art keeps its ramps.
 
-**Done when** each source has a visible effect, no two adjacent sources look identical, and the shadows agree on one direction.
+**Done when** each source has a visible effect, its strength and tint match its source, and key-light shadows agree on one direction.
+
+## 4c. Build a scene-2.5d volume
+
+Use the host's existing drawing tools (for example Python with Pillow or NumPy, HTML Canvas, or a plain pixel-writing script); do not require a 3D engine. `references/volumetric.md` gives practical projection, material and cutaway recipes.
+
+1. **Plan:** list objects, world positions and dimensions, materials, light sources, occlusion and camera. Keep scene geometry and rendering separate; the geometry is the source of truth for every view.
+2. **Geometry:** construct volumes, not silhouettes. Give floors, walls, ceilings, windows, furniture and roofs thickness; locate contacts and openings in the same world coordinate system. Support floors, attic, basement, separate garage, rooms, installations and exterior where requested.
+3. **Project:** select one isometric, orthographic 2.5D or controlled perspective camera per view and record its angle, scale and projection. Project shared vertices consistently onto the native pixel grid, resolve visibility and overlap, and draw the visible top, front and side faces where the camera exposes them. Cut away or hide occluding walls and roofs deliberately to reveal interiors, preserving their thickness.
+4. **Light:** use a consistent directional key and ambient illumination; construct face ramps and stepped form shading. Add ambient occlusion at joins, contact and cast shadows on receiving surfaces; use rim, emissive light and pixel reflections where appropriate. Lit and shadow-facing surfaces must agree with the lights; curves read round and thin parts still have thickness.
+5. **Material and render:** assign material-specific ramps and textures to the projected faces. Draw at native resolution in depth order with masks or depth testing. Quantize any internal smooth lighting calculations into intentional color ramps and pixel clusters; never blur or anti-alias final edges or shadows.
+6. **Inspect:** check depth, grounding, geometry, material readability, light and pixel consistency at native size and nearest-neighbor enlargement. Fix failing features on the native grid.
+
+For responsive views, keep one scene geometry and all object dimensions and relationships. Desktop shows the complete architecture and exterior; mobile uses a separate portrait camera/composition prioritizing the building and important rooms, cropping or repositioning secondary elements in the composition without changing world geometry. Never squash the desktop image or invent a different building. Resolve a requested crop against an authoritative reference before changing its composition.
+
+**Done when** both requested views use the same geometry, camera and lighting are recorded per view, and visible forms and contacts read correctly on the native grid.
 
 ## 5. Draw in layers
 
 Name the layers and draw them back to front: background, far scenery, subject, parts that move, effects. Cache the still layers; redraw only what moves.
 
-For a scene, a background, or weather, read `references/scenes.md` first: it fixes the planes, color by distance, and how objects meet the ground.
+For a scene, a background, or weather, read `references/scenes.md` first: it fixes the planes, color by distance, and how objects meet the ground. For `scene-2.5d`, depth sorting and geometry visibility take precedence over the 2D plane and foot-position shortcuts.
 
 For each subject, in this order:
 
@@ -127,6 +153,7 @@ When the art sits in a dashboard or app and follows real readings:
 
 - Keep numbers and labels in the UI above the art, not painted into it, unless the user asks.
 - Every visual state maps from a named input. Show nothing the data does not say: no invented status, level, or activity.
+- Keep static artwork separate from dynamic overlays such as energy flows, charging, LEDs, equipment states, weather and sensor-driven light. The input-to-state mapping and renderer must be testable without a particular data provider.
 - An input that is missing, unknown, or unavailable draws the neutral or off state, never a guess, unless the user chose a different fallback. Write the rule next to the mapping.
 - When the user chooses which input drives a part (a lamp, a screen), let them set it per part and keep the mapping in one pure, testable function apart from the drawing code.
 - Never drop a piece of information the scene showed before when redrawing it; list the parts before and after.
@@ -155,6 +182,14 @@ Keep the native source unchanged. Create a separate enlarged output only when th
 5. Put the previous version next to the new one and name the worst flaw you see. When something is too much or too little, change it by about half.
 6. Fix what fails: detached parts, lost features, unclear silhouette, unreadable text, muddy colors, broken scaling, or a source image with dimensions that do not match the declared native grid. Repeat for what changed.
 
+For `scene-2.5d`, also check:
+
+- [ ] One consistent camera projection and correct perspective; visible top, front and side faces where exposed.
+- [ ] Visible depth and thickness; correct architectural geometry, overlap, floor and wall contacts; no floating objects.
+- [ ] Consistent light direction, cast shadows and ambient occlusion; readable material textures.
+- [ ] Consistent pixel density, no anti-aliased edges, verified native dimensions.
+- [ ] Desktop and mobile share the same geometry when both are requested.
+
 When the host cannot show images, read pixels back: verify canvas dimensions, color count, bounding box of each part, and that parts which must touch do touch. Report that nobody has looked at it. Do not claim visual inspection if only metadata or pixel data was checked.
 
 **Done when** every subject was inspected enlarged and at native size, the source dimensions were verified, and every listed feature was found or reported missing.
@@ -175,7 +210,8 @@ When the host cannot show images, read pixels back: verify canvas dimensions, co
 - Circles and rectangles standing in for a subject the user named
 - Downscaling a photo or smooth drawing and calling it finished pixel art
 - Copying an existing game's characters, tiles, or look
-- Large flat areas of one color on a significant material; painterly brush strokes; smooth 3D shading
+- Unmotivated large flat areas on significant materials, painterly strokes or photorealistic smooth 3D rendering; stepped volumetric shading and deliberate color ramps are welcome
+- Generic 3D renders with pixel filters, anti-aliased geometry, blurred shadows or inconsistent pixel density
 - Flat light: a lit scene where no source lights anything
 - Painting live values into the art, or a status the data did not give
 - Mixed pixel sizes, soft edges, anti-aliasing, or fractional scaling

@@ -17,8 +17,10 @@ const {
   workflowForSkill,
 } = require("../core/router-core")
 const fs = require("node:fs")
+const { execFileSync } = require("node:child_process")
 
 let failures = 0
+let dshStage = ""
 
 // Record one lifecycle assertion and keep running so CI reports all drift.
 function check(label, condition) {
@@ -137,7 +139,7 @@ function checkReleaseValidationCadence() {
 
   const generatedPaths = [
     ["GitHub Copilot", ".github/skills/ask-agent-workflows/references/release-gates.md"],
-    ["DeepSeek Harness", ".dsh/skills/ask-agent-workflows/references/release-gates.md"],
+    ["DeepSeek Harness", path.join(dshStage, "ask-agent-workflows/references/release-gates.md")],
   ]
   for (const [platform, exportPath] of generatedPaths) {
     const generatedGuidance = fs.readFileSync(exportPath, "utf8")
@@ -192,7 +194,7 @@ function checkReviewAuditGuidance() {
 
   const generatedPaths = [
     ["GitHub Copilot", ".github/skills/ask-code-review/SKILL.md", ".github/skills/ask-agent-workflows/SKILL.md"],
-    ["DeepSeek Harness", ".dsh/skills/ask-code-review/SKILL.md", ".dsh/skills/ask-agent-workflows/SKILL.md"],
+    ["DeepSeek Harness", path.join(dshStage, "ask-code-review/SKILL.md"), path.join(dshStage, "ask-agent-workflows/SKILL.md")],
   ]
   for (const [platform, reviewPath, auditPath] of generatedPaths) {
     const generatedReview = fs.readFileSync(reviewPath, "utf8")
@@ -240,7 +242,7 @@ function checkModelRoutingGuidance() {
 
   const generatedPaths = [
     ["GitHub Copilot", ".github/skills/ask-agent-workflows/references/model-routing.md", ".github/skills/ask-agent-workflows/SKILL.md", ".github/skills/ask-develop/SKILL.md"],
-    ["DeepSeek Harness", ".dsh/skills/ask-agent-workflows/references/model-routing.md", ".dsh/skills/ask-agent-workflows/SKILL.md", ".dsh/skills/ask-develop/SKILL.md"],
+    ["DeepSeek Harness", path.join(dshStage, "ask-agent-workflows/references/model-routing.md"), path.join(dshStage, "ask-agent-workflows/SKILL.md"), path.join(dshStage, "ask-develop/SKILL.md")],
   ]
   for (const [platform, generatedRoutingPath, generatedWorkflowPath, generatedDevelopPath] of generatedPaths) {
     const generatedRouting = fs.readFileSync(generatedRoutingPath, "utf8")
@@ -414,19 +416,25 @@ function checkRoutingStatus() {
 
 // Run lifecycle checks and return a failing process status on drift.
 function main() {
-  checkRiskProfiles()
-  checkReleaseValidationCadence()
-  checkReviewAuditGuidance()
-  checkModelRoutingGuidance()
-  checkEvidenceContract()
-  checkStatusHints()
-  checkRoutingStatus()
-  if (failures > 0) {
-    console.error(`\ncheck-workflow-lifecycle: ${failures} failure(s).`)
-    process.exitCode = 1
-    return
+  dshStage = fs.mkdtempSync(path.join(process.cwd(), ".ask-dsh-check-"))
+  try {
+    execFileSync(process.execPath, [path.join(__dirname, "export-platform-skills.js"), "--dsh-destination", dshStage])
+    checkRiskProfiles()
+    checkReleaseValidationCadence()
+    checkReviewAuditGuidance()
+    checkModelRoutingGuidance()
+    checkEvidenceContract()
+    checkStatusHints()
+    checkRoutingStatus()
+    if (failures > 0) {
+      console.error(`\ncheck-workflow-lifecycle: ${failures} failure(s).`)
+      process.exitCode = 1
+      return
+    }
+    console.log("\nWorkflow lifecycle checks passed.")
+  } finally {
+    fs.rmSync(dshStage, { recursive: true, force: true })
   }
-  console.log("\nWorkflow lifecycle checks passed.")
 }
 
 main()
