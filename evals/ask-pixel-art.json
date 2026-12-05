@@ -85,5 +85,43 @@
       "Draws an unavailable or missing entity as off instead of guessing",
       "Keeps the entity-to-light mapping in a pure, tested function and leaves numbers in the UI"
     ]
+  },
+  {
+    "skills": [
+      "ask-pixel-art"
+    ],
+    "query": "Draw a 32 x 32 potion bottle icon with a wooden stopper.",
+    "files": [],
+    "expected_behavior": [
+      "Selects sprite-2d and draws a traditional silhouette rather than adding a scene camera",
+      "Uses native 32 x 32 geometry with whole-pixel details and material ramps",
+      "Keeps the stopper and bottle as separate grounded shapes and inspects the icon enlarged"
+    ]
+  },
+  {
+    "skills": [
+      "ask-pixel-art"
+    ],
+    "query": "Create a detailed 480 x 320 native isometric cutaway of a two-floor workshop with concrete ground, brick garage, wooden workbench, glass windows and emissive equipment.",
+    "files": [],
+    "expected_behavior": [
+      "Selects scene-2.5d and records the isometric camera, geometry, materials and light direction",
+      "Separates scene geometry from rendering and projects volumes with visible top, front or side faces and physical thickness",
+      "Uses named material ramps and stepped ambient occlusion, cast shadows and emissive pools",
+      "Inspects the native image and a nearest-neighbor enlargement for depth, contacts and anti-aliased edges"
+    ]
+  },
+  {
+    "skills": [
+      "ask-pixel-art"
+    ],
+    "query": "Use the same house geometry for a desktop and mobile pixel-art scene: 480 x 320 desktop and 320 x 480 portrait, matching the supplied cutaway reference.",
+    "files": [],
+    "expected_behavior": [
+      "Keeps one architecture coordinate system and room geometry for both compositions",
+      "Uses a dedicated portrait composition without squashing or independently redrawing the house",
+      "Treats the reference as authoritative and records camera, composition, palette, proportions and lighting",
+      "Reports native dimensions and nearest-neighbor display scales for both outputs"
+    ]
   }
 ]

@@ -6,7 +6,7 @@ Read `ARCHITECTURE.md` first. It maps every path, says which files are generated
 
 ## Never hand-edit
 
-- `.github/skills`, `.github/prompts`, `.github/copilot-instructions.md`, `.dsh/`, `.opencode/commands`: run `node ./scripts/export-platform-skills.js`.
+- `.github/skills`, `.github/prompts`, `.github/copilot-instructions.md`, `.opencode/commands`: run `node ./scripts/export-platform-skills.js`. dsh skills are generated in installer staging, not tracked.
 - `rules/claude/`: run `node ./scripts/export-claude-coding-standards.js`; the source is `rules/coding-standards.md`.
 
 Commit regenerated output together with the source change. CI fails on a diff.

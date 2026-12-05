@@ -193,9 +193,9 @@ The `ask-kit` preset mounts `plugins/agent-skills-router.dsh.mjs` as a Cordis ro
 
 Reinstall refreshes only the managed files (`plugins/ask-kit-router.mjs`, `vendor/router-core.js`); the copied composition, the appended router row, and any edits you made are left alone — delete `~/.dsh/.agent-presets/ask-kit/` and reinstall to rebase on the current `standard` preset or re-add a removed row. Select the preset per session from dsh's picker; removing the directory removes it from the roster.
 
-dsh also loads the canonical shared skills from `~/.agents/skills/` (rank 500); the generated variant installed to `~/.dsh/skills/` (rank 400) shadows them for dsh sessions, so the trigger-augmented descriptions win. dsh discovers the generated `.dsh/skills/` in this repository as project-scoped skills (rank 100) when a session runs inside the kit checkout.
+dsh also loads the canonical shared skills from `~/.agents/skills/` (rank 500); the generated variant installed to `~/.dsh/skills/` (rank 400) shadows them for dsh sessions, so the trigger-augmented descriptions win. Project checkout skill discovery remains available through `~/.agents/skills/` as appropriate; the repository does not track `.dsh/skills/` copies.
 
-dsh skill roots and ranks (preview, see API exposure below): `<project>/.dsh/skills` (100) → `<project>/.agents/skills` (200) → configured `customSkillDirs` (300) → `~/.dsh/skills` (400) → `~/.agents/skills` (500).
+dsh skill roots and ranks (preview, see API exposure below): optional `<project>/.dsh/skills` (100) or `<project>/.agents/skills` (200) when dsh discovers project roots → configured `customSkillDirs` (300) → `~/.dsh/skills` (400) → `~/.agents/skills` (500). The repository does not track or export project `.dsh/skills/`; installed dsh skills come from temporary installer generation.
 
 ### dsh preview API exposure
 
@@ -203,7 +203,7 @@ Everything dsh-related is `0.1.0-rc.x` developer preview and can change without 
 
 | Surface                       | What the kit relies on                                                                                                               | Break risk                                                                                |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| Skill discovery roots & ranks | `~/.dsh/skills` (400) and `~/.agents/skills` (500) discovery, project `.dsh/skills` (100)                                            | Path or rank changes silently change which variant loads                                  |
+| Skill discovery roots & ranks | `~/.dsh/skills` (400) and `~/.agents/skills` (500) discovery                                                        | Path or rank changes silently change which variant loads                                  |
 | Skill frontmatter contract    | `name` (kebab-case) + `description`; optional `whenToUse`; unknown fields (e.g. `triggers`) tolerated                                | A stricter validator could reject unknown fields                                          |
 | Catalog rendering             | `name` + `description` only, `catalogDescriptionMaxLength` default 500                                                               | Description truncation; if `whenToUse` starts rendering, descriptions may read duplicated |
 | `agent-instructions`          | `~/.dsh/AGENTS.md` user-global candidate, project `AGENTS.md` candidates, per-directory content dedup, `maxBytes` budget | Candidate-name changes or dedup changes alter which guidance loads                        |

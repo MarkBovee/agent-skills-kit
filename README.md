@@ -258,7 +258,7 @@ Bootstrap installs update when you rerun `bootstrap.sh` or `bootstrap.ps1`, and 
 
 ## Contributing
 
-Edit `skills/*/SKILL.md`, then run `node ./scripts/export-platform-skills.js`; generated exports are never hand-edited. Run the checks listed in [AGENTS.md](./AGENTS.md#required-checks) before opening a PR. More in [CONTRIBUTING.md](./CONTRIBUTING.md).
+Edit `skills/*/SKILL.md`, then run `node ./scripts/export-platform-skills.js`; generated exports are never hand-edited. dsh skills are generated during installation rather than tracked in the repository. Run the checks listed in [AGENTS.md](./AGENTS.md#required-checks) before opening a PR. More in [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## License
 

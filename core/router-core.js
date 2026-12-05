@@ -94,6 +94,11 @@ const PIXEL_ART_PHRASES = [
   "pixel art", "pixelart", "pixel-art", "pixel sprite", "draw a sprite",
   "make a sprite", "create a sprite", "sprite sheet", "spritesheet", "tileset",
   "8-bit art", "16-bit art", "8-bit style", "16-bit style",
+  "isometric pixel art", "2.5d pixel art", "volumetric pixel art",
+  "pixel art cutaway", "isometric pixel art scene", "2.5d pixel",
+  "volumetric pixel", "draw isometric", "isometric building",
+  "cutaway scene", "draw cutaway", "architectural cutaway",
+  "draw a 2.5d", "volumetric workshop",
 ]
 
 const OBSERVABILITY_PHRASES = [

@@ -20,7 +20,7 @@ OPENCODE_CORE_SOURCE="$REPO_ROOT/core"
 OPENCODE_PLUGINS_SOURCE="$REPO_ROOT/plugins"
 OPENCODE_RULES_SOURCE="$REPO_ROOT/rules"
 CLAUDE_RULES_SOURCE="$REPO_ROOT/rules/claude"
-DSH_SKILLS_SOURCE="$REPO_ROOT/.dsh/skills"
+DSH_SKILLS_SOURCE=""
 
 SHARED_SKILLS_TARGET="$AGENTS_DIR/skills"
 COPILOT_SKILLS_TARGET="$COPILOT_DIR/skills"
@@ -123,6 +123,9 @@ remove_legacy_install_artifacts() {
 
 # Clean up installer temp state and shared locks on every exit path.
 cleanup_install() {
+  if [ -n "$DSH_SKILLS_SOURCE" ]; then
+    rm -rf -- "$DSH_SKILLS_SOURCE"
+  fi
   if [ -n "$CURRENT_MANAGED_SKILLS" ] && [ -f "$CURRENT_MANAGED_SKILLS" ]; then
     rm -f "$CURRENT_MANAGED_SKILLS"
   fi
@@ -802,10 +805,15 @@ fi
 # variant shadows the canonical shared copy for dsh because the user root
 # (~/.dsh/skills) outranks the shared agents root (~/.agents/skills).
 if command -v dsh >/dev/null 2>&1 || [ -d "$DSH_HOME" ]; then
-  [ -d "$DSH_SKILLS_SOURCE" ] || {
-    echo "DSH skills source directory not found: $DSH_SKILLS_SOURCE" >&2
+  mkdir -p "$DSH_HOME"
+  DSH_SKILLS_SOURCE="$(node -e 'process.stdout.write(require("fs").mkdtempSync(require("path").join(process.argv[1], ".ask-dsh-stage-")))' "$DSH_HOME")" || {
+    echo "Failed to create dsh skill staging directory in $DSH_HOME." >&2
     exit 1
   }
+  if ! node "$SCRIPT_DIR/export-platform-skills.js" --dsh-destination "$DSH_SKILLS_SOURCE"; then
+    echo "Failed to generate dsh skills; existing dsh skills were not synchronized." >&2
+    exit 1
+  fi
 
   dsh_installed_count="$(sync_dsh_skills)"
   write_dsh_agents_section
