@@ -22,7 +22,10 @@ triggers:
   - 2.5D pixel art
   - volumetric pixel art
   - pixel art cutaway
-  - isometric scene
+  - 2.5d
+  - volumetric
+  - draw isometric
+  - architectural cutaway
 ---
 
 # ASK Pixel Art

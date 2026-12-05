@@ -1,6 +1,6 @@
 ---
 name: "ask-pixel-art"
-description: "Pixel Art: Draws 2D sprites and 2.5D volumetric isometric scenes in code, without an art editor. Use for pixel art, sprites or dimensional cutaway scenes. Common triggers: pixel art, pixelart, pixel-art, pixel sprite, draw a sprite, make a sprite, create a sprite, sprite sheet, spritesheet, tileset, 8-bit art, 16-bit art, 8-bit style, 16-bit style, isometric pixel art, 2.5D pixel art, volumetric pixel art, pixel art cutaway, isometric scene."
+description: "Pixel Art: Draws 2D sprites and 2.5D volumetric isometric scenes in code, without an art editor. Use for pixel art, sprites or dimensional cutaway scenes. Common triggers: pixel art, pixelart, pixel-art, pixel sprite, draw a sprite, make a sprite, create a sprite, sprite sheet, spritesheet, tileset, 8-bit art, 16-bit art, 8-bit style, 16-bit style, isometric pixel art, 2.5D pixel art, volumetric pixel art, pixel art cutaway, 2.5d, volumetric, draw isometric, architectural cutaway."
 disable-model-invocation: true
 ---
 # ASK Pixel Art

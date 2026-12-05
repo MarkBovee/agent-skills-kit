@@ -104,6 +104,14 @@ const ROUTING_CASES = [
   // Product — pixel-art: drawing work, ahead of design; skill authoring and generic pixel work keep their own route.
   ["draw this house as pixel art", "pixel-art"],
   ["make a sprite of my car", "pixel-art"],
+  ["create an isometric pixel art cutaway", "pixel-art"],
+  ["draw a 2.5d volumetric workshop scene", "pixel-art"],
+  ["make an isometric scene in pixel art", "pixel-art"],
+  ["draw an isometric building", "pixel-art"],
+  ["draw a cutaway in pixel art", "pixel-art"],
+  ["add volumetric fog to my 3d game", "develop"],
+  ["redesign this page with volumetric lighting", "design"],
+  ["create an isometric scene in unity", "develop"],
   ["create skill for pixel art", "write-skill"],
   ["fix the pixel ratio in the header", "develop"],
   // Product — text-writing

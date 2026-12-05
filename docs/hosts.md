@@ -195,7 +195,7 @@ Reinstall refreshes only the managed files (`plugins/ask-kit-router.mjs`, `vendo
 
 dsh also loads the canonical shared skills from `~/.agents/skills/` (rank 500); the generated variant installed to `~/.dsh/skills/` (rank 400) shadows them for dsh sessions, so the trigger-augmented descriptions win. Project checkout skill discovery remains available through `~/.agents/skills/` as appropriate; the repository does not track `.dsh/skills/` copies.
 
-dsh skill roots and ranks (preview, see API exposure below): `<project>/.agents/skills` (200) → configured `customSkillDirs` (300) → `~/.dsh/skills` (400) → `~/.agents/skills` (500).
+dsh skill roots and ranks (preview, see API exposure below): optional `<project>/.dsh/skills` (100) or `<project>/.agents/skills` (200) when dsh discovers project roots → configured `customSkillDirs` (300) → `~/.dsh/skills` (400) → `~/.agents/skills` (500). The repository does not track or export project `.dsh/skills/`; installed dsh skills come from temporary installer generation.
 
 ### dsh preview API exposure
 
