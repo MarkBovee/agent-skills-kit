@@ -140,7 +140,7 @@ Parts that join must touch: check mirrors, spoilers, handles, and cables, which 
 
 Use whole pixel coordinates, batch per layer, and derive repeats (tiles, bricks, trees) from a seeded random so every redraw is identical.
 
-**Done when** every layer draws on its own and every feature from the brief is present.
+**Done when** every layer draws on its own and every feature from the brief is present, and where hi-bit shading is used no two neighboring pixels inside a form differ by more than one ramp step while silhouettes and material edges stay crisp.
 
 ## 6. Animate, when asked
 
@@ -200,7 +200,7 @@ For `scene-2.5d`, also check:
 
 When the host cannot show images, read pixels back: verify canvas dimensions, color count, bounding box of each part, and that parts which must touch do touch. Report that nobody has looked at it. Do not claim visual inspection if only metadata or pixel data was checked.
 
-**Done when** every subject was inspected enlarged and at native size, the source dimensions were verified, and every listed feature was found or reported missing.
+**Done when** every subject was inspected enlarged and at native size, every joint was checked enlarged in each light state, the source dimensions were verified, and every listed feature was found or reported missing.
 
 ## 9. Deliver
 

@@ -72,7 +72,7 @@ Use cast shadows and ambient occlusion to explain volume. Shadows do not have to
 ## Sky, water, and weather
 
 - Sky: flat bands with a thin dithered strip between them. Clouds have a flat foot, rounded tops, and light on the sun side; near clouds have more contrast than far ones.
-- A cloud has two or three lobes of clearly different sizes and heights over a base of small puffs, never a row of equal balls. Light it in bands from the outside in (top light, lit cap, body, a dark foot whose edge arches up under each front lobe); do not outline every circle, or it reads as bubble wrap. Give each cloud its own build and size from its seed.
+- A cloud has two or three lobes of clearly different sizes and heights over a base of small puffs, never a row of equal balls. Light it in bands from the outside in (top light, lit cap, body, a dark foot whose edge arches up under each front lobe); do not outline every circle, or it reads as bubble wrap. Give each cloud its own build and size.
 - Mountains: one jagged silhouette for the range, then faces from a height per pixel (slopes toward the light lit, away from it in shadow, a crest takes the highlight). Drawn ridge lines cross and read as a wireframe. Snow lies in large flat areas on the lit faces and runs down gullies in tongues, never along one horizontal line.
 - Sun and moon follow the time the scene shows. Cloud cover hides them; storms remove them.
 - Rain, snow, and hail fall at two or three depths, in front of and behind the subject, and never inside it. They end on the surface they hit: splashes, bounces, settled snow.
@@ -91,7 +91,6 @@ Use cast shadows and ambient occlusion to explain volume. Shadows do not have to
 ## Scene check
 
 Judge a new element alone first, enlarged 4 to 9 times; if it reads as geometry rather than the thing, go back to how artists build it.
-
 
 Enlarge each corner of the scene in at least two states and ask:
 
