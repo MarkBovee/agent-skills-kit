@@ -63,6 +63,8 @@ Use cast shadows and ambient occlusion to explain volume. Shadows do not have to
 - A conifer is built from the lowest tier to the highest, so each tier overlaps and shades the one below. Tiers have ragged lower edges, light on the lit side, and a cooler dark color in shadow.
 - Broad trees and bushes are clusters of round clumps, lit per clump, with one shared dark foot.
 - Vary height, spacing, and kind, and let neighbors overlap. Equal trees at equal distances read as stamps.
+- Foliage is solid clusters with a shaped, toothed edge. One-pixel needles or lines against the sky turn into noise.
+- A near conifer is built from its parts: a trunk, branches in irregular whorls (back ones first), each a frond that sags toward its tip, toned by facing (lit side, dark side, back darker), with a two-step shadow on what lies below it. Let lit branches cross the trunk line, or a straight seam runs down the middle.
 - Grass: short and dense at the far edge, longer and sparser toward the viewer. Blades break the edge of the plane, so it never ends in a ruled line.
 
 **Done when** no two neighbors are identical and no plane edge is perfectly straight unless it is built.
@@ -70,6 +72,8 @@ Use cast shadows and ambient occlusion to explain volume. Shadows do not have to
 ## Sky, water, and weather
 
 - Sky: flat bands with a thin dithered strip between them. Clouds have a flat foot, rounded tops, and light on the sun side; near clouds have more contrast than far ones.
+- A cloud has two or three lobes of clearly different sizes and heights over a base of small puffs, never a row of equal balls. Light it in bands from the outside in (top light, lit cap, body, a dark foot whose edge arches up under each front lobe); do not outline every circle, or it reads as bubble wrap. Give each cloud its own build and size.
+- Mountains: one jagged silhouette for the range, then faces from a height per pixel (slopes toward the light lit, away from it in shadow, a crest takes the highlight). Drawn ridge lines cross and read as a wireframe. Snow lies in large flat areas on the lit faces and runs down gullies in tongues, never along one horizontal line.
 - Sun and moon follow the time the scene shows. Cloud cover hides them; storms remove them.
 - Rain, snow, and hail fall at two or three depths, in front of and behind the subject, and never inside it. They end on the surface they hit: splashes, bounces, settled snow.
 - Weather changes the surfaces too: snow on roofs, branches, and vehicles at about a third of the visible area, ice on edges, puddles on flat ground.
@@ -85,6 +89,8 @@ Use cast shadows and ambient occlusion to explain volume. Shadows do not have to
 - Labels sit on their own plate above the art, so contrast holds in every weather and theme.
 
 ## Scene check
+
+Judge a new element alone first, enlarged 4 to 9 times; if it reads as geometry rather than the thing, go back to how artists build it.
 
 Enlarge each corner of the scene in at least two states and ask:
 
