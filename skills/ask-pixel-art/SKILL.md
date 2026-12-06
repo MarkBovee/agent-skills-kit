@@ -54,6 +54,7 @@ Example: a 32 × 32 potion icon uses `sprite-2d`: draw a recognizable silhouette
 - When images cannot be viewed, use text descriptions and say no image was seen; without web access, say once that the check was not done. Never invent a reference or link. Ask for a photo only while the features are still uncertain.
 - A complex subject (a creature, a face, a specific vehicle) comes out better from a reference than from memory. With one, choose a route: carry its proportions into a new drawing, or reduce the image itself (cut out the background, shrink, limit the palette, clean the edge). Tracing and reducing need the user's own image or a license that allows it, and a view that fits the scene. Without one, keep the subject smaller and simpler, and say so.
 - A reference image the user supplies for their own scene is authoritative. Record camera angle and projection, pixel density, palette, light direction and shadow character, materials, object proportions, composition and environmental details. Hold every new frame, state and view against those notes; change composition only when explicitly asked. If the reference and another requirement conflict, ask rather than invent a compromise.
+- Pixel art the user drew themselves goes in pixel for pixel: their exact colors and alpha, with no palette snapping, cleaning or redrawing unless they ask. Only a scene-wide change such as a night tint applies to it.
 - Show the first complete preview before making sheets, variants, or game files, unless the user asked for everything in one go.
 
 **Done when** each subject has a list of features the result can be held against, and each new subject has reference notes or the reason there are none.
@@ -94,8 +95,10 @@ This section is mandatory. Create and edit the artwork on the native canvas sele
 - For SVG, use a `viewBox` matching the native grid, integer-aligned geometry, and `shape-rendering="crispEdges"`. Prefer integer-sized rectangles or paths whose edges land on native pixel boundaries. Export a raster source at the declared native dimensions when a PNG asset is required.
 - If reducing a supplied image, first resize to the chosen native dimensions, then manually clean silhouettes, edges, details, and palette at native resolution. A mechanically downscaled image is only a starting point, not finished pixel art.
 - Keep the native source separate from any enlarged preview or destination-specific output.
+- **One pixel size, redrawn, never enlarged.** When a scene moves to a finer grid (for example two art pixels per layout unit), paint every layer natively on it. A layer drawn on the coarse grid and laid in as 2 × 2 blocks is a mixel, as much as a scaled sprite, and pixels of two sizes side by side read as art sets glued together.
+- **A finer grid keeps the forms.** Draw the same silhouette, faces and clusters as at the coarse grid, and spend the extra pixels on light only: each pixel its own light value, and one face fading into the next through in-between steps (step 5). Do not add facets, streaks, texture or detail because there is room. Check: render the coarse and the fine version side by side at the same display size. They must read as the same drawing, the fine one only smoother in its light.
 
-**Done when** the source file's actual pixel dimensions match the declared native dimensions, and the art was drawn or cleaned on that grid rather than simulated at a larger resolution.
+**Done when** the source file's actual pixel dimensions match the declared native dimensions, and the art was drawn or cleaned on that grid rather than simulated at a larger resolution, and a scene on a finer grid has no layer laid in as enlarged blocks.
 
 ## 4. Set the palette
 
@@ -114,7 +117,7 @@ This section is mandatory. Create and edit the artwork on the native canvas sele
 
 Light makes a scene look inhabited; flat light across everything looks dead.
 
-- Every visible light source (a lamp, a window, a screen, a status LED) lights something: a pool on the floor and wall in 3 to 4 stepped bands of one tint, strongest under the source. Steps, not smooth gradients.
+- Every visible light source (a lamp, a window, a screen, a status LED) lights something: a pool on the floor and wall in stepped bands of one tint, strongest under the source. Steps, not smooth gradients: 3 to 4 bands on a coarse grid; on a finer grid more, narrower bands, each band's outer edge broken by a checker of the next band down, so the pool fades without hard rings and is never dithered all over.
 - Sources differ: two lit rooms side by side get different strengths or tints. A screen lights cool, a lamp warm.
 - Small emitters (LEDs, displays) are 1 to 2 px of a saturated state color with at most a 1 px faint halo.
 - Metal gets 1 px highlights on the lit edge; pipes and cables cast a 1 px shadow away from the key light.
@@ -149,7 +152,11 @@ For each subject, in this order:
 
 1. **Silhouette.** Fill one closed shape, from a path tested per pixel or a row-by-row mask, without anti-aliasing. It must be recognizable in one color. Curves step evenly (runs such as 4, 2, 1, 1), with no stray pixels or doubled corners.
 2. **Big parts.** Windows, wheels, doors, limbs, each its own shape with its own ramp.
-3. **Shading.** Round things get light and shadow by form; flat, thin things (a leaf, a sign, a wing) get their tones from structure, folds, and overlap, or they look inflated. Keep each color a flat band and dither only the thin strip where two bands meet; a small part gets plain steps.
+3. **Shading.** Round things get light and shadow by form; flat, thin things (a leaf, a sign, a wing) get their tones from structure, folds, and overlap, or they look inflated. Keep each color a flat band and dither only the thin strip where two bands meet; a small part gets plain steps. With room for it (a finer grid, a larger subject), shade hi-bit:
+   - Compute light as a value per pixel (its face, the shadow cast on it, the fall-off) and pick the color last, from the material's ramp plus an in-between step mixed from each two neighboring steps. The palette keeps its hues and gains the steps between them.
+   - Keep neighboring pixels at most one step apart inside a form, then soften only the turns between neighboring steps of one ramp with a strip of fixed width (a checker next to the darker step, a sparse pattern a pixel further out). Turns between steps that are not neighbors stay crisp.
+   - Keep what separates forms hard: the silhouette, a material edge (snow on rock), a crest or arch between two forms, a one-pixel line. Only light inside a form fades.
+   - Light falls off and shadows fade: a lit edge fades into its face, a drop shadow is deepest at its caster. Vary band widths and do not line up step ends, or the bands read as contour lines.
 4. **Outline.** Colors from the subject's own ramp, not black: the darkest step in shade, a middle step on the lit side. One-pixel lines step from corner to corner.
 5. **Details.** The recognizable features from the brief, then texture. Texture stays lower in contrast than the features, has a real-world size, and is never single-pixel grain. Every patch of tone has a reason you can name.
 6. **Grounding.** A contact shadow, or cover from the plane in front, so nothing floats.
@@ -205,7 +212,8 @@ Keep the native source unchanged. Create a separate enlarged output only when th
 3. Render the whole scene at its real native size and at its intended display size, in every state and theme it has (a contact sheet is enough).
 4. Measure: stray pixels and holes on the silhouette, share of each color, size of parts that repeat, and the share of pixels that change per frame (a calm area above about 20% moves too fast).
 5. Put the previous version next to the new one and name the worst flaw you see. When something is too much or too little, change it by about half.
-6. Fix what fails: detached parts, lost features, unclear silhouette, unreadable text, muddy colors, broken scaling, or a source image with dimensions that do not match the declared native grid. Repeat for what changed.
+6. Enlarge every joint 4 to 6 times and check that nothing floats or sticks out: a chimney stands in the roof down to the slope under each of its columns, a gutter ends flush with the roof, a lamp hangs from a ceiling or a wall, a glow or shade stays inside its walls. Check in every light state; a night shade shows a gap that a day render hides.
+7. Fix what fails: detached parts, lost features, unclear silhouette, unreadable text, muddy colors, broken scaling, or a source image with dimensions that do not match the declared native grid. Repeat for what changed.
 
 For `scene-2.5d`, also check:
 

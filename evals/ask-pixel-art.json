@@ -123,5 +123,18 @@
       "Treats the reference as authoritative and records camera, composition, palette, proportions and lighting",
       "Reports native dimensions and nearest-neighbor display scales for both outputs"
     ]
+  },
+  {
+    "skills": [
+      "ask-pixel-art"
+    ],
+    "query": "Our pixel art scene was drawn at one pixel per unit. Move it to two pixels per unit so we have room for shading.",
+    "files": [],
+    "expected_behavior": [
+      "Redraws each layer natively on the finer grid instead of enlarging it into 2x2 blocks",
+      "Keeps the same silhouettes, faces and clusters and spends the extra pixels on light",
+      "Fades light inside a form through in-between steps while silhouettes and form edges stay crisp",
+      "Compares the coarse and fine renders side by side at the same display size"
+    ]
   }
 ]
