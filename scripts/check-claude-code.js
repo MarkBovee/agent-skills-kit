@@ -91,8 +91,15 @@ function checkSkills() {
 // Agents that only read and report; the worker is the one agent allowed to edit, and it must stay on Sonnet too.
 const WRITING_AGENT_FILES = new Set(["ask-worker.md"])
 const GATE_AGENT_FILES = new Set(["ask-reviewer.md", "ask-auditor.md"])
+// The mechanical runner executes listed commands on Haiku; it never edits and judges nothing.
+const RUNNER_AGENT_FILES = new Set(["ask-runner.md"])
 
-// Check the agent definitions use ask- names, read-only tools except the worker, and a Sonnet model.
+// Pick the model each agent must request: Haiku for the mechanical runner, Sonnet for the rest.
+function expectedAgentModel(fileName) {
+  return RUNNER_AGENT_FILES.has(fileName) ? "haiku" : "sonnet"
+}
+
+// Check the agent definitions use ask- names, read-only tools except the worker, and their expected model tier.
 function checkAgents() {
   const agentsDir = path.join(REPO_ROOT, "agents")
   for (const fileName of fs.readdirSync(agentsDir)) {
@@ -104,7 +111,8 @@ function checkAgents() {
     } else {
       expect(!/^tools:.*\b(Edit|Write|MultiEdit)\b/m.test(raw), `${fileName} agent is read-only`)
     }
-    expect(/^model:\s*sonnet\s*$/m.test(raw), `${fileName} agent requests Sonnet rather than inheriting the session model`)
+    const expectedModel = expectedAgentModel(fileName)
+    expect(new RegExp(`^model:\\s*${expectedModel}\\s*$`, "m").test(raw), `${fileName} agent requests ${expectedModel} rather than inheriting the session model`)
     // Gate agents default to medium effort and the rest to low; none may default above medium (issue #152).
     const expectedEffort = GATE_AGENT_FILES.has(fileName) ? "medium" : "low"
     expect(new RegExp(`^effort:\\s*${expectedEffort}\\s*$`, "m").test(raw), `${fileName} agent sets effort: ${expectedEffort} instead of inheriting a high default`)

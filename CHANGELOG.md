@@ -6,6 +6,12 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [2.22.0] - 2026-12-07
+
+### Added
+
+- **`ask-runner` Haiku subagent.** Runs a named, ordered list of test, check, or deploy commands on Haiku at low effort. It writes each command's full output to `logs/ask-runner/<run-id>/` and reports exit codes, log paths, and the first error line, so the coordinator opens only the logs it needs. It never edits or stages files, and it commits, pushes, tags, or publishes only through a command the user approved. It checks that the log directory is git-ignored before running anything. Routing lives in `ask-agent-workflows` model-routing ("Mechanical runs").
+
 ## [2.21.0] - 2026-12-06
 
 ### Added
