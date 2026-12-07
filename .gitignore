@@ -28,7 +28,7 @@ build/
 plans/
 
 # ask-runner command logs (full output of mechanical runs)
-logs/
+/logs/
 
 # Editors
 .idea/
