@@ -6,6 +6,12 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [2.22.1] - 2026-12-07
+
+### Fixed
+
+- **`ask-runner` log directory from subdirectories.** A relative log directory now resolves against the repository root, so a run started from a subdirectory writes to and checks the same git-ignored `logs/` directory instead of reporting `BLOCKED`.
+
 ## [2.22.0] - 2026-12-07
 
 ### Added
