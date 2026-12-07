@@ -16,6 +16,15 @@ Workflow skills run at the `standard` floor. When the session model is Sonnet or
 
 Use the lowest capable model and effort, a narrow handoff, and a concise output contract. Do not spawn redundant workers or retry unchanged work on a more expensive model. Escalate only for a concrete gap, failed validation, or increased scope. `deep` describes task complexity; on an Opus session it means raising effort, not switching model.
 
+## Mechanical runs: tests, checks, deploys
+
+Running a fixed list of commands is `light` work. Delegate it to `ask-runner` (Haiku, effort low), not to the session model or Sonnet. The runner executes the listed commands in order and writes each command's full output to its own log file under `logs/ask-runner/<run-id>/`. Its report lists the exit code, the log path, and the line count for each command, plus the first error line of any failure. It never edits, commits, pushes, tags, or publishes. The coordinator opens only the logs it needs, so the full output stays out of the main context unless a failure requires it.
+
+- **Checks and test suites:** dispatch `ask-runner` with the working directory, the ordered commands, and the phase (`VALIDATE`). Its `ASK_WORKFLOW_PASS` or `_FINDINGS` is validation evidence, never review or audit evidence.
+- **Deploys, releases, tags, and pushes:** these are outward-facing. Dispatch `ask-runner` only after the user has explicitly approved that exact command, and name it in the brief. Without approval, the runner reports `BLOCKED`. Use phase `RELEASE_GATE`.
+- **Judgment stays out of the runner:** whether a failure is a real defect, whether a change is ready, and whether a diff passes review go to `ask-reviewer` or `ask-auditor` on the exact diff, or to the coordinator. A runner pass never satisfies a release gate on its own.
+- **Do not escalate on failure by default:** a failing command goes back to the coordinator with its output. Re-run only after a fix, and not on a larger model.
+
 ## Effort
 
 Model tier is not the only cost lever: reasoning effort changes tokens a lot. The ASK agent files set `effort` in frontmatter (`medium` for `ask-reviewer` and `ask-auditor`, `low` for `ask-worker` and `ask-researcher`); Claude Code documents the field (`low`, `medium`, `high`, `xhigh`, `max`) and a per-invocation `effort` parameter on the Agent tool (Claude Code 2.1.292 or later, non-fork subagents), which overrides the frontmatter. Never default subagents above `medium`; raise it per call with a stated reason.

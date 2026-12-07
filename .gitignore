@@ -27,6 +27,9 @@ build/
 # Local planning artifacts
 plans/
 
+# ask-runner command logs (full output of mechanical runs)
+logs/
+
 # Editors
 .idea/
 .vscode/
