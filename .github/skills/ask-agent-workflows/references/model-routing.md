@@ -23,6 +23,7 @@ Running a fixed list of commands is `light` work. Delegate it to `ask-runner` (H
 - **Checks and test suites:** dispatch `ask-runner` with the working directory, the ordered commands, and the phase (`VALIDATE`). Its `ASK_WORKFLOW_PASS` or `_FINDINGS` is validation evidence, never review or audit evidence.
 - **Deploys, releases, tags, and pushes:** these are outward-facing. Dispatch `ask-runner` only after the user has explicitly approved that exact command, and name it in the brief. Without approval, the runner reports `BLOCKED`. Use phase `RELEASE_GATE`.
 - **Judgment stays out of the runner:** whether a failure is a real defect, whether a change is ready, and whether a diff passes review go to `ask-reviewer` or `ask-auditor` on the exact diff, or to the coordinator. A runner pass never satisfies a release gate on its own.
+- **Check the brief before dispatch (intake gate):** before any `ask-runner` or `ask-worker` starts, confirm the brief names the working directory, the ordered commands, the phase, the log directory, and, for a deploy or release, the exact approved command. If anything is missing or ambiguous, stop and run `ask-intake` on the session model first, because intake asks the user and a subagent cannot. Dispatch only after the brief is complete.
 - **Do not escalate on failure by default:** a failing command goes back to the coordinator with its output. Re-run only after a fix, and not on a larger model.
 
 ## Effort
