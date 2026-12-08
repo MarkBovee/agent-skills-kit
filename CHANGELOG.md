@@ -6,6 +6,12 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [2.23.0] - 2026-12-08
+
+### Added
+
+- **Intake gate before mechanical runs.** Before dispatching `ask-runner` or `ask-worker`, the coordinator checks that the brief names the working directory, ordered commands, phase, log directory, and the approved command for any deploy or release. Anything unclear goes to `ask-intake` on the session model first. The runner reports `BLOCKED` on a brief with a missing working directory, command list, or phase.
+
 ## [2.22.1] - 2026-12-07
 
 ### Fixed
