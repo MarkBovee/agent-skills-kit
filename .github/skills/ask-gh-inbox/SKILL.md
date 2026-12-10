@@ -211,13 +211,13 @@ from pathlib import Path
 
 path = Path(".gh-inbox-state.json")
 state = json.loads(path.read_text()) if path.exists() else {}
-state["issue-<n>"] = {
+state.setdefault("issue-<n>", {}).update({
     "last_updated_at": "<iso>",
     "last_comment_count": <int>,
     "last_activity_at": "<iso>",
     "last_activity_by": "<login>",
     "replied_to": <bool>,
-}
+})
 path.write_text(json.dumps(state, indent=2) + "\n")
 PY
 ```
@@ -228,10 +228,12 @@ ones. Preserve existing `replied_to: true` values unless a reply was never poste
 For each `pr-<n>`, store a `threads` object keyed by a stable conversation, review, or
 inline thread ID. Each entry records `last_activity_at`, `last_activity_id`,
 `last_activity_by`, `replied_activity_id` (the user activity answered, or null), and
-`pending_activity_id` (feedback still needing a decision or reply, or null). Compare new
+`pending_activity_ids` (all feedback still needing a decision or reply). Compare new
 activity within its own thread, not against the latest comment on the PR. Revisit and
-report pending feedback even when there is no newer activity; clear its pending ID only
-after it is answered or the owner explicitly decides no reply is needed.
+report each pending item even when there is no newer activity; remove its ID only after
+it is answered or the owner explicitly decides no reply is needed. If a stored thread
+has no `pending_activity_ids` field, inspect its live history to recover unresolved
+feedback before treating the pending list as empty.
 Preserve unscanned thread entries and record only successfully observed activity; do not
 advance a thread after a failed fetch or post. Recheck the live thread before posting to
 avoid duplicates, including on a first scan or after a state write failure.
