@@ -101,6 +101,9 @@ Stored entries use key `issue-<n>` or `discussion-<n>`, value JSON:
 An item is **new** when a comment or reply is newer than the marker: `activity_at > last_activity_at`.
 `last_activity_by` tells you who had the last word. When it is the repository owner (or you), the
 user is not waiting for an answer, so report the item as changed but do not draft a reply.
+An entry with `pending_triage_ids` must be revisited even if the latest activity is by
+the owner or agent; inspect each saved message in its thread before deciding whether it
+has already been answered.
 
 `last_comment_count` stays an exact check for issues (`comments.length`). For discussions it is only
 comparable while `comments.totalCount` and every fetched `replies.totalCount` fit the query window
@@ -192,8 +195,13 @@ with their blockers. State inaccessible or truncated scope.
 ### 7. Persist state
 
 Refresh metadata for items changed by this run before updating state, so label changes
-and replies do not appear as new activity on the next run. If a refresh fails, report it
-and do not advance that item's markers past the last successfully observed activity.
+and replies do not appear as new activity on the next run. Advance activity markers only
+through messages actually triaged or posted by this run. If the refresh reveals another
+user message, leave it beyond the saved marker and report it for the next run; never
+skip it by saving the refreshed latest marker. Store those message IDs in the item's
+`pending_triage_ids` array, retaining them until actually triaged, even if a later
+owner or agent message becomes the latest activity. If a refresh fails, report it and
+do not advance that item's markers past the last successfully triaged activity.
 Update `.gh-inbox-state.json` with one entry per scanned item:
 
 ```bash
@@ -219,8 +227,11 @@ ones. Preserve existing `replied_to: true` values unless a reply was never poste
 
 For each `pr-<n>`, store a `threads` object keyed by a stable conversation, review, or
 inline thread ID. Each entry records `last_activity_at`, `last_activity_id`,
-`last_activity_by`, and `replied_activity_id` (the user activity answered, or null).
-Compare new activity within its own thread, not against the latest comment on the PR.
+`last_activity_by`, `replied_activity_id` (the user activity answered, or null), and
+`pending_activity_id` (feedback still needing a decision or reply, or null). Compare new
+activity within its own thread, not against the latest comment on the PR. Revisit and
+report pending feedback even when there is no newer activity; clear its pending ID only
+after it is answered or the owner explicitly decides no reply is needed.
 Preserve unscanned thread entries and record only successfully observed activity; do not
 advance a thread after a failed fetch or post. Recheck the live thread before posting to
 avoid duplicates, including on a first scan or after a state write failure.
