@@ -2,12 +2,13 @@
 
 Thanks for contributing! This project ships workflow skills and routing support
 for coding agents across Claude Code, Codex, GitHub Copilot, OpenCode, and dsh.
-It has no build step, no runtime, and no package manager — everything is plain
-files and small Node scripts.
+It has no build step or package manager; hooks and other integrations run as
+small scripts within their host.
 
 [ARCHITECTURE.md](ARCHITECTURE.md) explains how the pieces fit and which files
-are generated; [AGENTS.md](AGENTS.md) holds the binding contributor rules. Read
-both before a larger change.
+are generated; [AGENTS.md](AGENTS.md) holds the binding contributor rules and
+the read-before-work guide. See [DESIGN.md](DESIGN.md) for CLI and panel
+conventions and [SECURITY.md](SECURITY.md) for private reporting.
 
 ## Getting started
 
@@ -16,8 +17,8 @@ gh repo clone MarkBovee/agent-skills-kit
 cd agent-skills-kit
 ```
 
-Node.js 22 is required only for the validation scripts — the shipped assets
-(`skills/`, `core/`, `plugins/`, `scripts/`) run without any install step.
+CI uses Node.js 22 for validation; the Node-based hooks and scripts also need
+Node.js when run. Host-specific prerequisites are in [docs/hosts.md](docs/hosts.md).
 
 ## How to add a skill
 

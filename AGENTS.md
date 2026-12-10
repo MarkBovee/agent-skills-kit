@@ -2,7 +2,24 @@
 
 Workflow skill pack. Claude Code is the primary harness; OpenCode, Codex, GitHub Copilot, and dsh are supported through the same sources. The repo ships workflow skills, router plugins, generated exports, and installers. There is no build step and no package manager.
 
-Read `ARCHITECTURE.md` first. It maps every path, says which files are generated, and lists the contributor gotchas. This file holds only the binding rules.
+## Read before work
+
+1. Read [ARCHITECTURE.md](ARCHITECTURE.md) first for structure, data flow, generated boundaries, and contributor gotchas.
+2. Read [README.md](README.md) for user-facing installation and configuration; use [docs/hosts.md](docs/hosts.md) for host-specific operations.
+3. Read [DESIGN.md](DESIGN.md) before changing CLI or status-panel presentation, and [SECURITY.md](SECURITY.md) for private reporting and agent safety.
+4. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the relevant [maintenance guide](docs/maintenance.md) for contributor procedures; read `rules/coding-standards.md` before code edits.
+
+This file holds binding, host-independent contributor rules. The canonical workflow mandate remains `rules/workflow.md`.
+
+## Commands and scoped instructions
+
+There is no root build, development server, lint, or typecheck command. The Node
+checks in **Required checks** validate the repository; CI defines the complete
+set. Run the smallest relevant check while iterating. Installers and host
+commands are documented in [docs/hosts.md](docs/hosts.md).
+
+There are no scoped `AGENTS.md` overrides in this repository. Skill-authoring
+rules remain below so they apply across supported hosts.
 
 ## Never hand-edit
 
