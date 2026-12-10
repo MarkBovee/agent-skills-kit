@@ -1,7 +1,6 @@
 ---
 name: "ask-write-skill"
 description: "Write Skill: Creates and revises skills and guardrails from reusable workflow gaps. Use when making a skill or when agent behavior exposes a routing gap. Common triggers: create skill, revise skill, skill design, trigger-focused, write skills, improve skills, skill improvement, skill gap, workflow improvement, routing gap, missing guardrail, prompt pack improvement, reusable improvement, agent missed, auto improvement."
-disable-model-invocation: true
 ---
 # Writing ASK Skills
 

@@ -108,8 +108,139 @@ run_powershell_installer() {
     -DshHome "$DSH_HOME" >"$log" 2>&1
 }
 
+# Check the native discovery inputs shared by both installer entrypoints.
+assert_copilot_install() {
+  node - "$REPO_ROOT" "$COPILOT_DIR" <<'NODE'
+const assert = require("node:assert/strict")
+const fs = require("node:fs")
+const path = require("node:path")
+const [repo, home] = process.argv.slice(2)
+const { parseFrontmatter } = require(path.join(repo, "core", "router-core.js"))
+const source = path.join(repo, ".github", "skills")
+const root = path.join(home, "skills")
+const instructions = fs.readFileSync(path.join(home, "instructions", "agent-skills-kit.instructions.md"), "utf8")
+assert.equal(parseFrontmatter(instructions).applyTo, "**")
+assert(!instructions.includes("](./skills)") && !instructions.includes("../../rules/"))
+for (const name of fs.readdirSync(source)) {
+  const installed = fs.readFileSync(path.join(root, name, "SKILL.md"), "utf8")
+  assert.equal(parseFrontmatter(installed).name, name)
+  assert.notEqual(parseFrontmatter(installed)["disable-model-invocation"], true)
+  assert.notEqual(parseFrontmatter(installed)["disable-model-invocation"], "true")
+  assert(instructions.includes(path.resolve(root, name, "SKILL.md").replace(/\\/g, "/")))
+}
+assert(fs.existsSync(path.join(root, "ask-design", "scripts", "search.py")))
+assert(fs.existsSync(path.join(root, "ask-design", "data", "styles.csv")))
+assert(fs.existsSync(path.join(root, "ask-deep-research", "research-report-template.md")))
+assert(!fs.readFileSync(path.join(root, "ask-design", "SKILL.md"), "utf8").includes(".github/skills/ask-design"))
+assert(fs.readFileSync(path.join(root, "ask-session-review", "SKILL.md"), "utf8").includes("](./check-existing-issue.sh)"))
+console.log("Native Copilot catalog, automatic metadata, resources and absolute-path instructions passed.")
+NODE
+}
+
+# Exercise the real Copilot adapter from an empty folder without touching real user homes or other hosts.
+check_copilot_scenarios() {
+  local base
+  base="$(mktemp -d "${TMPDIR:-/tmp}/ask-copilot-check.XXXXXX")"
+  local previous_copilot_dir="${COPILOT_DIR:-}"
+  COPILOT_DIR="$base/Copilot home"
+  mkdir -p "$base/empty project" "$base/shared/skills" "$COPILOT_DIR/skills/user-owned"
+  printf 'mine\n' > "$COPILOT_DIR/skills/user-owned/SKILL.md"
+  printf 'personal guidance\n' > "$COPILOT_DIR/copilot-instructions.md"
+  if (cd "$base/empty project" && node "$REPO_ROOT/scripts/install-copilot.js" "$COPILOT_DIR" "$base/shared/skills") >"$base/fresh.log" 2>&1; then
+    check "Copilot fresh install from an empty folder succeeds" true
+    assert_copilot_install || check "Copilot native discovery contract" false
+    mkdir -p "$COPILOT_DIR/skills/ask-retired"
+    printf 'ask-retired\n' >> "$COPILOT_DIR/skills/.ask-managed-skills.txt"
+    printf 'stale\n' > "$COPILOT_DIR/skills/ask-develop/SKILL.md"
+    printf 'stale\n' > "$COPILOT_DIR/instructions/agent-skills-kit.instructions.md"
+    if node "$REPO_ROOT/scripts/install-copilot.js" "$COPILOT_DIR" "$base/shared/skills" >"$base/refresh.log" 2>&1; then
+      check "Copilot managed refresh succeeds" true
+      assert_copilot_install || check "Copilot refreshed discovery contract" false
+    else
+      check "Copilot managed refresh succeeds" false "$(tail -5 "$base/refresh.log")"
+    fi
+    check "Copilot refresh removes retired managed skills" "$([ ! -e "$COPILOT_DIR/skills/ask-retired" ] && printf true || printf false)"
+    assert_grep "Copilot preserves unrelated user skills" "$COPILOT_DIR/skills/user-owned/SKILL.md" mine
+    assert_grep "Copilot preserves personal general instructions" "$COPILOT_DIR/copilot-instructions.md" "personal guidance"
+  else
+    check "Copilot fresh install from an empty folder succeeds" false "$(tail -5 "$base/fresh.log")"
+  fi
+  mkdir -p "$base/collision/skills/ask-develop"
+  printf 'mine\n' > "$base/collision/skills/ask-develop/SKILL.md"
+  if node "$REPO_ROOT/scripts/install-copilot.js" "$base/collision" "$base/shared/skills" >"$base/collision.log" 2>&1; then
+    check "Copilot rejects an unowned same-name skill" false
+  else
+    assert_grep "Copilot explains the ownership collision" "$base/collision.log" "Refusing to overwrite an unowned Copilot skill"
+    assert_grep "Copilot leaves a colliding user skill intact" "$base/collision/skills/ask-develop/SKILL.md" mine
+  fi
+  mkdir -p "$base/legacy" "$base/shared/skills/ask-develop" "$base/shared/skills/user-owned"
+  printf 'canonical\n' > "$base/shared/skills/ask-develop/SKILL.md"
+  printf 'ask-develop\n' > "$base/shared/skills/.ask-managed-skills.txt"
+  printf 'mine\n' > "$base/shared/skills/user-owned/SKILL.md"
+  node -e "require('fs').symlinkSync(process.argv[1], process.argv[2], 'junction')" "$base/shared/skills" "$base/legacy/skills"
+  if node "$REPO_ROOT/scripts/install-copilot.js" "$base/legacy" "$base/shared/skills" >"$base/legacy.log" 2>&1; then
+    check "Copilot migrates a legacy shared-root link" true
+    COPILOT_DIR="$base/legacy"
+    assert_copilot_install || check "Copilot migrated discovery contract" false
+    check "Copilot native root is no longer a shared-root link" "$([ ! -L "$COPILOT_DIR/skills" ] && printf true || printf false)"
+    assert_grep "Copilot migration preserves previously exposed user skills" "$COPILOT_DIR/skills/user-owned/SKILL.md" mine
+    assert_grep "Copilot migration leaves canonical metadata intact" "$base/shared/skills/ask-develop/SKILL.md" canonical
+  else
+    check "Copilot migrates a legacy shared-root link" false "$(tail -5 "$base/legacy.log")"
+  fi
+  mkdir -p "$base/foreign" "$base/foreign-target"
+  node -e "require('fs').symlinkSync(process.argv[1], process.argv[2], 'junction')" "$base/foreign-target" "$base/foreign/skills"
+  if node "$REPO_ROOT/scripts/install-copilot.js" "$base/foreign" "$base/shared/skills" >"$base/foreign.log" 2>&1; then
+    check "Copilot rejects a foreign root link" false
+  else
+    assert_grep "Copilot explains a foreign root link" "$base/foreign.log" "migrate it manually"
+    check "Copilot leaves a foreign root link intact" "$([ -L "$base/foreign/skills" ] && printf true || printf false)"
+  fi
+  printf '../escape\n' > "$base/collision/skills/.ask-managed-skills.txt"
+  if node "$REPO_ROOT/scripts/install-copilot.js" "$base/collision" "$base/shared/skills" >"$base/manifest.log" 2>&1; then
+    check "Copilot rejects an invalid managed manifest" false
+  else
+    assert_grep "Copilot explains invalid manifest entries" "$base/manifest.log" "Invalid managed Copilot skill name"
+  fi
+  # Ownership must be checked before either entrypoint can overwrite a linked canonical root.
+  local installer root
+  for installer in sh ps1; do
+    root="$base/preflight-$installer"
+    mkdir -p "$root/agents/skills/ask-develop" "$root/copilot"
+    printf 'mine\n' > "$root/agents/skills/ask-develop/SKILL.md"
+    node -e "require('fs').symlinkSync(process.argv[1], process.argv[2], 'junction')" "$root/agents/skills" "$root/copilot/skills"
+    if [ "$installer" = sh ]; then
+      if ASK_CLAUDE_MODE_OVERRIDE=off run_claude_installer "$root" "$root/log" ""; then
+        check "Copilot $installer rejects a linked collision before shared sync" false
+      fi
+    elif command -v pwsh >/dev/null 2>&1; then
+      if run_claude_powershell_installer "$root" "$root/log"; then
+        check "Copilot $installer rejects a linked collision before shared sync" false
+      fi
+    else
+      check "PowerShell installer is available for Copilot preflight parity" false "pwsh is required"
+      continue
+    fi
+    assert_grep "Copilot $installer reports the original linked collision" "$root/log" "Refusing to overwrite an unowned Copilot skill"
+    assert_grep "Copilot $installer preserves the original linked user skill" "$root/agents/skills/ask-develop/SKILL.md" mine
+  done
+  mkdir -p "$base/alias-target/skills/ask-develop"
+  printf 'canonical\n' > "$base/alias-target/skills/ask-develop/SKILL.md"
+  printf 'ask-develop\n' > "$base/alias-target/skills/.ask-managed-skills.txt"
+  node -e "require('fs').symlinkSync(process.argv[1], process.argv[2], 'junction')" "$base/alias-target" "$base/alias-home"
+  if node "$REPO_ROOT/scripts/install-copilot.js" "$base/alias-home" "$base/alias-target/skills" >"$base/alias.log" 2>&1; then
+    check "Copilot rejects aliased canonical and native roots" false
+  else
+    assert_grep "Copilot explains aliased roots" "$base/alias.log" "must use separate directories"
+    assert_grep "Copilot preserves aliased canonical skills" "$base/alias-target/skills/ask-develop/SKILL.md" canonical
+  fi
+  COPILOT_DIR="$previous_copilot_dir"
+  rm -rf "$base"
+}
+
 # Assert every installed user-visible surface matches the repo strings.
 assert_installed_strings() {
+  assert_copilot_install || check "installer deploys the native Copilot discovery contract" false
   assert_grep "dsh skill uses its portable name" \
     "$DSH_HOME/skills/ask-develop/SKILL.md" 'name: "develop"' present
   assert_grep "dsh skill retains trigger metadata" \
@@ -439,6 +570,13 @@ main() {
     exit 1
   }
 
+  if [ "${ASK_CHECK_ONLY_COPILOT:-0}" = "1" ]; then
+    check_copilot_scenarios
+    [ "$failures" -eq 0 ] || { echo "$failures check(s) failed." >&2; exit 1; }
+    echo "Copilot installer scenarios passed."
+    exit 0
+  fi
+
   if [ "${ASK_CHECK_ONLY_CLAUDE:-0}" = "1" ]; then
     check_claude_scenarios
     [ "$failures" -eq 0 ] || { echo "$failures check(s) failed." >&2; exit 1; }
@@ -446,6 +584,7 @@ main() {
     exit 0
   fi
 
+  check_copilot_scenarios
   make_sandbox
   trap 'rm -rf "$SANDBOX"' EXIT
 
@@ -462,8 +601,11 @@ main() {
 
   mkdir -p "$DSH_HOME/skills/user-owned"
   printf 'user-owned\n' > "$DSH_HOME/skills/user-owned/SKILL.md"
+  mkdir -p "$COPILOT_DIR/skills/user-owned"
+  printf 'user-owned\n' > "$COPILOT_DIR/skills/user-owned/SKILL.md"
   if command -v pwsh >/dev/null 2>&1; then
     printf 'stale\n' > "$DSH_HOME/skills/ask-develop/SKILL.md"
+    printf 'stale\n' > "$COPILOT_DIR/skills/ask-develop/SKILL.md"
     rm -f "$OPENCODE_DIR/opencode.json" "$OPENCODE_DIR/tui.json"
     if run_powershell_installer "$SANDBOX/install-powershell.log"; then
       check "PowerShell installer succeeds in an isolated home" true
@@ -473,6 +615,8 @@ main() {
     assert_installed_strings
     assert_grep "PowerShell refresh preserves unrelated dsh skills" \
       "$DSH_HOME/skills/user-owned/SKILL.md" 'user-owned' present
+    assert_grep "PowerShell refresh preserves unrelated Copilot skills" \
+      "$COPILOT_DIR/skills/user-owned/SKILL.md" 'user-owned' present
   else
     check "PowerShell installer is available for parity validation" false "pwsh is required"
   fi
@@ -493,6 +637,7 @@ main() {
     printf 'user-owned\n' > "$AGENTS_DIR/skills/ui-ux/SKILL.md"
     printf 'user-owned\n' > "$DSH_HOME/skills/ui-ux/SKILL.md"
     printf 'stale\n' > "$DSH_HOME/skills/ask-develop/SKILL.md"
+    printf 'stale\n' > "$COPILOT_DIR/skills/ask-develop/SKILL.md"
     printf 'ui-ux.md\n' > "$OPENCODE_DIR/commands/.ask-managed-commands.txt"
     printf 'legacy\n' > "$OPENCODE_DIR/commands/ui-ux.md"
     printf 'ui-ux.prompt.md\n' > "$COPILOT_DIR/prompts/.ask-managed-prompts.txt"
@@ -549,6 +694,9 @@ main() {
       "$DSH_HOME/skills/ask-develop/SKILL.md" 'name: "develop"' present
     assert_grep "shell refresh preserves unrelated dsh skills" \
       "$DSH_HOME/skills/user-owned/SKILL.md" 'user-owned' present
+    assert_copilot_install || check "shell refresh repairs the native Copilot catalog" false
+    assert_grep "shell refresh preserves unrelated Copilot skills" \
+      "$COPILOT_DIR/skills/user-owned/SKILL.md" 'user-owned' present
     check "refresh removes legacy OpenCode ui-ux command" \
       "$([ ! -f "$OPENCODE_DIR/commands/ui-ux.md" ] && printf true || printf false)"
     check "refresh installs renamed OpenCode design command" \

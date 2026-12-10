@@ -1,9 +1,10 @@
 ---
 name: "ask-design"
 description: "Design: Designs, redesigns, polishes, and implements UI/UX for web or mobile, landing pages, dashboards, flows, and visual systems. Use for any interface work. Common triggers: design a ui, redesign this page, improve ux, polish the frontend, landing page design, dashboard design, mobile app ui, design system, ui review, redesign the frontend, improve this page, landing page, mobile ui, color palette, typography, font pairing, ui style, accessibility, animation design, data visualization, ux patterns, design system generation."
-disable-model-invocation: true
 ---
 # ASK Design
+
+Replace `<path-to-this-skill>` in commands with the absolute directory containing this loaded `SKILL.md`, and quote the complete script path when it contains spaces. Never resolve bundled scripts from the workspace.
 
 Design intelligence powered by a searchable database of 84 UI styles, 192 color palettes, 74 font pairings, 192 product types with reasoning rules, 98 UX guidelines, and 16 GSAP motion presets across 22 technology stacks.
 
@@ -49,7 +50,7 @@ For a new screen, flow, or component, check the project's own components first, 
 Start with `--design-system` to get comprehensive recommendations:
 
 ```bash
-python3 .github/skills/ask-design/scripts/search.py "<product_type> <industry> <keywords>" --design-system [-p "Project Name"]
+python3 <path-to-this-skill>/scripts/search.py "<product_type> <industry> <keywords>" --design-system [-p "Project Name"]
 ```
 
 This searches product/style/color/landing/typography domains in parallel, applies reasoning rules from `ui-reasoning.csv`, and returns pattern, style, colors, typography, effects, and anti-patterns.
@@ -57,7 +58,7 @@ This searches product/style/color/landing/typography domains in parallel, applie
 **Design Dials** (optional 1-10 sliders that tune output):
 
 ```bash
-python3 .github/skills/ask-design/scripts/search.py "<query>" --design-system --variance <1-10> --motion <1-10> --density <1-10>
+python3 <path-to-this-skill>/scripts/search.py "<query>" --design-system --variance <1-10> --motion <1-10> --density <1-10>
 ```
 
 | Dial | Low (1-3) | Mid (4-7) | High (8-10) |
@@ -69,7 +70,7 @@ python3 .github/skills/ask-design/scripts/search.py "<query>" --design-system --
 ### Step 2b: Persist design system (Master + Overrides pattern)
 
 ```bash
-python3 .github/skills/ask-design/scripts/search.py "<query>" --design-system --persist -p "Project Name" --output-dir "<project-root>"
+python3 <path-to-this-skill>/scripts/search.py "<query>" --design-system --persist -p "Project Name" --output-dir "<project-root>"
 ```
 
 Creates `design-system/<slug>/MASTER.md` and optionally `pages/<page>.md`. When building a page, read MASTER.md first, then check for page override.
@@ -77,7 +78,7 @@ Creates `design-system/<slug>/MASTER.md` and optionally `pages/<page>.md`. When 
 ### Step 3: Supplement with detailed searches
 
 ```bash
-python3 .github/skills/ask-design/scripts/search.py "<keyword>" --domain <domain> [-n <max_results>]
+python3 <path-to-this-skill>/scripts/search.py "<keyword>" --domain <domain> [-n <max_results>]
 ```
 
 | Need | Domain | Example |
@@ -102,7 +103,7 @@ Before presenting the design, run it through the `design-review` skill's anti-de
 ### Step 5: Stack guidelines
 
 ```bash
-python3 .github/skills/ask-design/scripts/search.py "<keyword>" --stack <stack>
+python3 <path-to-this-skill>/scripts/search.py "<keyword>" --stack <stack>
 ```
 
 Stacks: `react`, `nextjs`, `vue`, `svelte`, `astro`, `nuxtjs`, `nuxt-ui`, `angular`, `laravel`, `swiftui`, `react-native`, `flutter`, `jetpack-compose`, `html-tailwind`, `shadcn`, `threejs`, `javafx`, `wpf`, `winui`, `avalonia`, `uno`, `uwp`.

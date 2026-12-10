@@ -13,7 +13,6 @@ CLAUDE_DIR="${CLAUDE_DIR:-$HOME/.claude}"
 DSH_HOME="${DSH_HOME:-$HOME/.dsh}"
 
 SHARED_SKILLS_SOURCE="$REPO_ROOT/skills"
-COPILOT_INSTRUCTIONS_SOURCE="$REPO_ROOT/.github/copilot-instructions.md"
 OPENCODE_COMMANDS_SOURCE="$REPO_ROOT/.opencode/commands"
 COPILOT_PROMPTS_SOURCE="$REPO_ROOT/.github/prompts"
 OPENCODE_CORE_SOURCE="$REPO_ROOT/core"
@@ -23,7 +22,6 @@ CLAUDE_RULES_SOURCE="$REPO_ROOT/rules/claude"
 DSH_SKILLS_SOURCE=""
 
 SHARED_SKILLS_TARGET="$AGENTS_DIR/skills"
-COPILOT_SKILLS_TARGET="$COPILOT_DIR/skills"
 COPILOT_INSTRUCTIONS_TARGET="$COPILOT_DIR/instructions"
 COPILOT_INSTRUCTIONS_FILE="$COPILOT_INSTRUCTIONS_TARGET/agent-skills-kit.instructions.md"
 COPILOT_PROMPTS_TARGET="$COPILOT_DIR/prompts"
@@ -627,11 +625,6 @@ node "$SCRIPT_DIR/export-platform-skills.js"
   exit 1
 }
 
-[ -f "$COPILOT_INSTRUCTIONS_SOURCE" ] || {
-  echo "Copilot instructions source file not found: $COPILOT_INSTRUCTIONS_SOURCE" >&2
-  exit 1
-}
-
 [ -d "$OPENCODE_CORE_SOURCE" ] || {
   echo "OpenCode core source directory not found: $OPENCODE_CORE_SOURCE" >&2
   exit 1
@@ -650,10 +643,10 @@ node "$SCRIPT_DIR/export-platform-skills.js"
 CURRENT_MANAGED_SKILLS="$(mktemp)"
 write_current_skill_manifest "$SHARED_SKILLS_SOURCE" "$CURRENT_MANAGED_SKILLS"
 
+node "$SCRIPT_DIR/install-copilot.js" "$COPILOT_DIR" "$SHARED_SKILLS_TARGET"
 remove_legacy_install_artifacts
 installed_count="$(sync_shared_skills)"
 
-clean_old_skill_root "$COPILOT_SKILLS_TARGET"
 clean_old_skill_root "$OPENCODE_SKILLS_TARGET"
 remove_ask_claude_skill_links
 clean_old_skill_root "$CLAUDE_SKILLS_TARGET"
@@ -681,9 +674,6 @@ for link_path in "$OPENCODE_SKILLS_TARGET"/ask-*; do
     esac
   fi
 done
-
-mkdir -p "$COPILOT_INSTRUCTIONS_TARGET"
-cp "$COPILOT_INSTRUCTIONS_SOURCE" "$COPILOT_INSTRUCTIONS_FILE"
 
 # Install OpenCode commands (global) and Copilot/VS Code prompt files (user profile).
 # Both targets are managed-by-manifest so commands retired from the pack disappear
