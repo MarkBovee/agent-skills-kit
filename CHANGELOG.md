@@ -6,6 +6,12 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [2.23.2] - 2026-12-10
+
+### Added
+
+- **GitHub inbox planning.** `ask-gh-inbox` triages PR conversations, applies clearly matching existing issue labels, proposes missing labels, and recommends release scope and relevant PRs without merging or publishing.
+
 ## [2.23.1] - 2026-12-10
 
 ### Fixed

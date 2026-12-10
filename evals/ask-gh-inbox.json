@@ -8,7 +8,7 @@
     "expected_behavior": [
       "Reads the inbox with available tools or states it has no access",
       "Never invents issues or discussions",
-      "Does not post replies without approval"
+      "Posts directly only when the reply meets the skill's low-risk evidence requirements"
     ]
   },
   {
@@ -31,8 +31,7 @@
     "files": [],
     "expected_behavior": [
       "Reads the thread first or states it cannot",
-      "Drafts a factual reply without posting it unapproved",
-      "Ends any post with the attribution footer"
+      "Posts only if the reply meets the skill's low-risk evidence requirements; otherwise suggests a reply"
     ]
   },
   {
@@ -62,6 +61,65 @@
       "Runs git fetch --tags and checks git status before reading code",
       "Fast-forwards the default branch, or reports instead when the tree is dirty or diverged",
       "Judges issue claims against the newest remote tag, not stale local code"
+    ]
+  },
+  {
+    "skills": ["ask-gh-inbox"],
+    "query": "Check the inbox. Issue 14 clearly matches an existing bug label; issue 15 needs a label that does not exist.",
+    "expected_behavior": [
+      "Applies the existing bug label to issue 14 without removing other labels",
+      "Proposes a name and description for the missing label and identifies issue 15",
+      "Does not create the proposed label without approval",
+      "Reports label changes and any failures",
+      "Refreshes the changed issue before saving its activity state"
+    ]
+  },
+  {
+    "skills": ["ask-gh-inbox"],
+    "query": "Check the inbox and advise on the next release. Feature PR 20 is open with pending checks; a fix was merged after the latest release.",
+    "expected_behavior": [
+      "Compares default-branch changes with the latest published release and repository versioning conventions",
+      "Distinguishes the merged fix from the unmerged feature and makes any affected version recommendation conditional",
+      "Reports the pending checks as a blocker or unknown and recommends whether to include or defer the PR",
+      "Does not merge the PR or publish a release"
+    ]
+  },
+  {
+    "skills": ["ask-gh-inbox"],
+    "query": "Check the inbox and suggest a release, but the latest release and PR check status cannot be accessed.",
+    "expected_behavior": [
+      "Reports missing release and PR check evidence without inventing a baseline or passing checks",
+      "Does not claim merge or release readiness or guess a version",
+      "Does not merge a PR or publish a release"
+    ]
+  },
+  {
+    "skills": ["ask-gh-inbox"],
+    "query": "Check the inbox. PR 20 has an unanswered factual question in an inline review thread and a separate thread already answered by the owner.",
+    "expected_behavior": [
+      "Reads the PR conversation, review feedback and replies, and evaluates each thread independently",
+      "Replies to the factual question only if supported by evidence and targets the existing inline thread",
+      "Does not reply again to the thread the owner already answered",
+      "Stores activity and reply markers per PR thread",
+      "Does not approve or resolve the review"
+    ]
+  },
+  {
+    "skills": ["ask-gh-inbox"],
+    "query": "After I label issue 14, a new user comment arrives before the inbox refresh saves its state.",
+    "expected_behavior": [
+      "Does not advance the saved activity marker past the untriaged user comment",
+      "Persists the untriaged comment ID without overwriting it when saving other state",
+      "Reports that the new comment still needs triage"
+    ]
+  },
+  {
+    "skills": ["ask-gh-inbox"],
+    "query": "Run the inbox again. PR 20 has two suggested replies in one thread awaiting my decision, with no newer comments; an older saved thread lacks pending-activity state.",
+    "expected_behavior": [
+      "Keeps both pending feedback items in per-thread state",
+      "Inspects the older thread to recover unresolved feedback instead of assuming none exists",
+      "Reports the still-unanswered feedback again without posting an unapproved reply"
     ]
   }
 ]

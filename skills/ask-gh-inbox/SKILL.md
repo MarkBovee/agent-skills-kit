@@ -1,7 +1,7 @@
 ---
 name: ask-gh-inbox
 disable-model-invocation: true
-description: "GitHub Inbox: Triages and replies to a repository's issues and discussions. Use when asked to check the GitHub inbox or catch up on repo activity."
+description: "GitHub Inbox: Triages issues, discussions, PRs and releases. Use when checking the GitHub inbox or catching up on repo activity."
 execution_tier: standard
 delegation_default: owner-only
 triggers:
@@ -18,9 +18,9 @@ triggers:
 # ASK GitHub Inbox
 
 Process the current repository's GitHub inbox. Detect the repository from the current
-working directory, fetch issues and discussions, diff against stored state, triage new
-items, reply to users where the action is clear, and persist updated state to the local
-`.gh-inbox-state.json` file.
+working directory, triage issues, discussions, and PR conversations, apply appropriate
+existing issue labels, and assess open PRs and a potential release. Reply where the
+action is clear and persist inbox state to the local `.gh-inbox-state.json` file.
 
 All GitHub replies, issue drafts, and report text must be written in English. Preserve
 user quotes and proper nouns as written. Never infer repository-specific behavior from
@@ -68,6 +68,17 @@ When the default branch is behind its remote, fast-forward it (`git merge --ff-o
 gh issue list --state open --json number,title,updatedAt,comments,labels --limit 50
 ```
 
+Also fetch the repository's existing labels and their descriptions, the latest published
+release and its tag, changes on the default branch since that tag, and open PRs targeting
+the default branch. Inspect release conventions and changelog where available. Paginate
+or raise limits as needed for the assessment; if access or limits prevent a complete
+inventory, state the missing scope rather than treating it as empty. If there is no
+published release or tag, say so and assess available history without inventing a baseline.
+
+For each open PR, fetch and paginate its conversation comments, submitted review bodies,
+and inline review threads and replies, including stable IDs, authors, timestamps, and
+thread roots. Report any inaccessible or incomplete activity; do not treat it as empty.
+
 **Discussions** (number, title, updatedAt, latest comments and replies with author + date):
 
 ```bash
@@ -103,6 +114,9 @@ Stored entries use key `issue-<n>` or `discussion-<n>`, value JSON:
 An item is **new** when a comment or reply is newer than the marker: `activity_at > last_activity_at`.
 `last_activity_by` tells you who had the last word. When it is the repository owner (or you), the
 user is not waiting for an answer, so report the item as changed but do not draft a reply.
+An entry with `pending_triage_ids` must be revisited even if the latest activity is by
+the owner or agent; inspect each saved message in its thread before deciding whether it
+has already been answered.
 
 `last_comment_count` stays an exact check for issues (`comments.length`). For discussions it is only
 comparable while `comments.totalCount` and every fetched `replies.totalCount` fit the query window
@@ -139,7 +153,44 @@ Post a direct reply with `gh issue comment <n> --body "<text>"` (for discussions
 it at a reply already inside the thread is rejected ("Parent comment is already in a thread,
 cannot reply to it"). After posting, mark the item `replied_to: true`.
 
-### 4. Report
+**PR conversations:** Apply the same evidence and reply criteria to newly observed user
+comments and review feedback. Track each conversation or review thread independently,
+and read its live messages before replying; skip if the owner or agent already answered
+the activity. Reply to an inline review comment in its existing thread using the root
+comment ID, not as a new PR comment. For a review body or general conversation, use a
+PR conversation comment that identifies the feedback. If the correct target or history
+is unclear, suggest a reply and report the blocker instead of posting. Do not approve,
+dismiss, or resolve reviews or threads as part of triage.
+
+### 4. Label issues
+
+Assess every fetched open issue, including unchanged issues, against its full context and
+the repository's existing label names, descriptions, and usage. Add an existing label
+without asking only when its meaning and fit are clear; keep all existing labels and do
+not add duplicates or conflicting labels. Do not infer priority, severity, or commitments
+without evidence. When no existing label fits, propose a new name, description, and
+relevant issues in the report; do not create it or apply an uncertain label without
+explicit approval. Report applied labels, suggestions, and any access or update failures.
+
+### 5. Assess PRs and a release
+
+Compare default-branch changes since the latest published release with the project's
+release and versioning conventions. Recommend a release and a version or bump only when
+the evidence supports it; explain the user-visible changes, relevant issues, and
+uncertainties. If there is nothing releasable, say so; if the baseline or evidence is
+incomplete, report that rather than guessing.
+
+Inspect each open PR targeting the default branch for its purpose and release relevance,
+draft/mergeability status, required reviews, and CI/check status where accessible. For
+each release-relevant PR, recommend including it before the release, deferring it, or
+investigating it, with reasons and blockers. Distinguish changes already merged from
+proposed PR changes, and make the version recommendation conditional if unmerged PRs
+would change it. Missing or pending checks, reviews, or mergeability are unknown or
+blockers, not passes. Do not claim merge or release readiness from this triage alone.
+Never merge a PR, create a release or tag, or change release files without explicit
+approval and the repository's required review and release gates.
+
+### 6. Report
 
 Give a compact English summary per item, for example:
 
@@ -150,10 +201,20 @@ Discussion 7 Feature request - reply suggested; issue creation needs approval
 ```
 
 Also list items that changed since the last run but were already replied to, and any
-closed issues that were open before.
+closed issues that were open before. Summarize label actions and proposed labels,
+release recommendation or reason to wait, and release-relevant PR recommendations
+with their blockers. State inaccessible or truncated scope.
 
-### 5. Persist state
+### 7. Persist state
 
+Refresh metadata for items changed by this run before updating state, so label changes
+and replies do not appear as new activity on the next run. Advance activity markers only
+through messages actually triaged or posted by this run. If the refresh reveals another
+user message, leave it beyond the saved marker and report it for the next run; never
+skip it by saving the refreshed latest marker. Store those message IDs in the item's
+`pending_triage_ids` array, retaining them until actually triaged, even if a later
+owner or agent message becomes the latest activity. If a refresh fails, report it and
+do not advance that item's markers past the last successfully triaged activity.
 Update `.gh-inbox-state.json` with one entry per scanned item:
 
 ```bash
@@ -163,19 +224,32 @@ from pathlib import Path
 
 path = Path(".gh-inbox-state.json")
 state = json.loads(path.read_text()) if path.exists() else {}
-state["issue-<n>"] = {
+state.setdefault("issue-<n>", {}).update({
     "last_updated_at": "<iso>",
     "last_comment_count": <int>,
     "last_activity_at": "<iso>",
     "last_activity_by": "<login>",
     "replied_to": <bool>,
-}
+})
 path.write_text(json.dumps(state, indent=2) + "\n")
 PY
 ```
 
 Use the same shape for discussions. Do this for every scanned item, not just the new
 ones. Preserve existing `replied_to: true` values unless a reply was never posted.
+
+For each `pr-<n>`, store a `threads` object keyed by a stable conversation, review, or
+inline thread ID. Each entry records `last_activity_at`, `last_activity_id`,
+`last_activity_by`, `replied_activity_id` (the user activity answered, or null), and
+`pending_activity_ids` (all feedback still needing a decision or reply). Compare new
+activity within its own thread, not against the latest comment on the PR. Revisit and
+report each pending item even when there is no newer activity; remove its ID only after
+it is answered or the owner explicitly decides no reply is needed. If a stored thread
+has no `pending_activity_ids` field, inspect its live history to recover unresolved
+feedback before treating the pending list as empty.
+Preserve unscanned thread entries and record only successfully observed activity; do not
+advance a thread after a failed fetch or post. Recheck the live thread before posting to
+avoid duplicates, including on a first scan or after a state write failure.
 
 ## Use with
 
@@ -186,5 +260,7 @@ ones. Preserve existing `replied_to: true` values unless a reply was never poste
 
 - Replying twice to the same thread (check `replied_to` and the live thread before posting)
 - Fabricating answers about behavior, support, compatibility, or planned work
-- Closing, labeling, assigning, or modifying issues without explicit approval
+- Closing, assigning, removing labels from, or otherwise modifying issues without
+  explicit approval, except for adding clearly applicable existing labels as above
+- Creating labels, merging PRs, or publishing releases without explicit approval
 - Guessing when repository metadata, discussion access, local state, or a reply target is unclear — stop and report the blocker

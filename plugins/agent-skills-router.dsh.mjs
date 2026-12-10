@@ -69,7 +69,7 @@ const PANEL_STATE_VERSION = 1
 // fails on drift between this table and those generated files.
 const COMPANION_COMMANDS = [
   ["design-review", "Review a design, UI, or copy for AI-generated patterns and quality"],
-  ["gh-inbox", "Check the current repository's GitHub issues and discussions, triage activity, reply when clear, and persist inbox state"],
+  ["gh-inbox", "Triage GitHub issues, discussions and PR conversations, label issues, and assess a potential release"],
 ]
 
 // Slash-command surface: one picker entry per kit skill. Beslisboom rows are
