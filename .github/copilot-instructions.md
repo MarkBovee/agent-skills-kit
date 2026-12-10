@@ -38,7 +38,7 @@ Apply the current project's coding standards; the ASK review skill checks the ha
 - ask-design: Design: Designs, redesigns, polishes, and implements UI/UX for web or mobile, landing pages, dashboards, flows, and visual systems. Use for any interface work.
 - ask-design-review: Design Review: Reviews an existing design, UI, or page copy for an AI-generated look and quality issues. Use when asked if it looks AI-made or before shipping.
 - ask-develop: Develop: Drives normal implementation work in small, validated iterations. Use to add, fix, refactor, or build a feature when no more specific ASK skill fits.
-- ask-gh-inbox: GitHub Inbox: Triages and replies to a repository's issues and discussions. Use when asked to check the GitHub inbox or catch up on repo activity.
+- ask-gh-inbox: GitHub Inbox: Triages issues, discussions, PRs and releases. Use when checking the GitHub inbox or catching up on repo activity.
 - ask-handoff: Handoff: Writes a short brief so a fresh agent can continue the work. Use when pausing, switching agents or sessions, or when context is nearly full.
 - ask-improve: Improve: Audits a codebase (correctness, security, performance, tech debt), plans and runs fixes, or does a focused refactor. Use for audits and cleanups.
 - ask-intake: Intake: Grills fuzzy ideas into decisions, scopes the work, and plans multi-file changes. Use when scope is unclear or a plan needs stress-testing.
