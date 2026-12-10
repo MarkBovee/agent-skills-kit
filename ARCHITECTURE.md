@@ -61,7 +61,7 @@ Other hosts reuse this core:
 - **OpenCode:** `plugins/agent-skills-router/server.mjs` audits the first prompt and emits compact status; `tui.tsx` and `sidebar-status.js` only read state.
 - **dsh:** `plugins/agent-skills-router.dsh.mjs` is installed as an ask-kit preset row with `router-core.js` vendored beside it; helpers must stay at module scope, outside `apply()`.
 - **Codex:** native discovery of `~/.agents/skills`; no router.
-- **Copilot:** VS Code Agent Plugin through the same `.claude-plugin/` manifest, plus generated skills and instructions.
+- **Copilot:** generated, automatically selectable skills in native `~/.copilot/skills`, plus modular personal instructions with an absolute-path inventory. `scripts/install-copilot.js` is the shared adapter for both installers; canonical Claude metadata remains router-driven. The `.claude-plugin/` bundle is an optional User-scope installation whose hook support must be verified per harness.
 
 ## Rules pipeline
 
@@ -75,6 +75,8 @@ Other hosts reuse this core:
 ## Installation
 
 `scripts/install.sh` and `scripts/install.ps1` must stay behaviorally aligned and idempotent. They generate dsh skills into a unique staging directory, synchronize managed skills, and remove the staging directory; no dsh skills are tracked in the repository. For Claude, `ASK_CLAUDE_MODE` picks `plugin` (CLI marketplace install), `skills` (per-skill links that never replace user directories), `off`, or `auto`. The installers also write the Claude rules above. `scripts/bootstrap.*` and `scripts/update.*` resolve the latest stable `vX.Y.Z` tag. Releases are cut from `main` after merge, never before.
+
+Both installers invoke `scripts/install-copilot.js` after export but before shared sync, so a linked-root ownership collision is rejected before canonical synchronization can overwrite it. It copies the Copilot export (not canonical manual-only skills) into the personal native root, synchronizes manifest-owned entries, rejects unowned name collisions and aliased canonical roots, and writes all-file personal instructions with installed absolute paths. A legacy root linked to the shared install is migrated while preserving non-managed entries and the canonical target. No editor settings or workspace files are modified. `ASK_CHECK_ONLY_COPILOT=1` selects the focused native-artifact scenarios in `scripts/check-installed-artifacts.sh`; the full check also verifies both installer entrypoints.
 
 ## Checks
 

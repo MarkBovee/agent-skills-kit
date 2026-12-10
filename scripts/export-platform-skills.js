@@ -64,11 +64,10 @@ function buildSkillDocument(frontmatterEntries, body) {
 }
 
 // Build the Copilot-facing skill document with the metadata Copilot cares about.
-function buildCopilotSkill(skillName, description, triggers, disableModelInvocation, body) {
+function buildCopilotSkill(skillName, description, triggers, body) {
   return buildSkillDocument([
     ["name", skillName],
     ["description", buildPortableDescription(description, triggers, 1000)],
-    ["disable-model-invocation", disableModelInvocation ? true : undefined],
   ], body)
 }
 
@@ -167,7 +166,7 @@ function transformBody(body, platform, skillName) {
   // Keep runtime references valid after the source skills are copied into platform-specific directories.
   // dsh keeps the canonical relative form: the skill's own directory is the resource base, so
   // `./check-existing-issue.sh` resolves against it without rewriting.
-  if (skillName === "ask-session-review") {
+  if (skillName === "ask-session-review" && platform !== "copilot") {
     transformed = transformed.replace(
       /\[check-existing-issue\.sh\]\(\.\/check-existing-issue\.sh\)/g,
       ".github/skills/ask-session-review/check-existing-issue.sh",
@@ -175,6 +174,9 @@ function transformBody(body, platform, skillName) {
   }
 
   if (skillName === "ask-design") {
+    if (platform === "copilot") {
+      return transformed.replace("# ASK Design", "# ASK Design\n\nReplace `<path-to-this-skill>` in commands with the absolute directory containing this loaded `SKILL.md`, and quote the complete script path when it contains spaces. Never resolve bundled scripts from the workspace.")
+    }
     const replacement = platform === "dsh"
       ? "."
       : ".github/skills/ask-design"
@@ -223,16 +225,15 @@ async function listSkillDirectories() {
 // Build a compact always-on Copilot instructions file that points the agent at the skills.
 function buildCopilotInstructions(skills) {
   const preview = skills
-    .slice(0, 8)
     // Map each item through the local transformation.
-    .map((skill) => `- ${skill.name}: ${toSingleLine(skill.description, 100)}`)
+    .map((skill) => `- ask-${skill.name}: ${toSingleLine(skill.description, 1024)}`)
     .join("\n")
 
   return `# Agent Skills Kit for GitHub Copilot
 
-This repository ships portable workflow skills under [.github/skills](./skills).
+ASK supplies portable workflow skills. Copilot discovers project skills in \`.github/skills\` and personal skills in \`~/.copilot/skills\`.
 
-- Use the router to select the best matching skill before substantial work, then read its \`SKILL.md\` directly; use \`develop\` only as default.
+- Select the best matching ASK skill from the skill catalog before substantial work; load its \`SKILL.md\` and use \`ask-develop\` only as default. A separate router plugin is not required.
 - Large, exhaustive, compatibility-sensitive, or release-sensitive work: load \`intake\`, write a plan, classify must/should/could, and complete plan-check.
 - Delegate independent research, validation, review, and audit. Never self-declare release readiness; require independent evidence.
 - Meaningful code change: load \`code-review\`; skip only obvious, low-risk edits. Capture reusable workflow gaps with \`write-skill\`.
@@ -241,10 +242,10 @@ This repository ships portable workflow skills under [.github/skills](./skills).
 
 ## Host-neutral discovery
 
-1. Use the host skill root. Canonical source: \`skills/*/SKILL.md\`; shared install: \`~/.agents/skills/*/SKILL.md\`.
-2. Route first, then read the most specific matching \`SKILL.md\` directly. Use \`develop\` only without a specific match.
+1. Use the discovered skill location or the installed file index below, not a path assumed to exist in the current repository.
+2. Select first, then load the most specific matching \`SKILL.md\`. Use \`ask-develop\` only without a specific match.
 3. Add implied companions only: \`design\` → \`design-review\`; run \`verification\` before risk-required review or audit gates; use \`research\` for bounded facts, \`deep-research\` for autonomous multi-source work.
-4. Routers select and load skills by reading their files; do not invoke hidden leaf skills through a native skill action.
+4. Copilot skills support automatic selection and slash commands. Resolve bundled resources relative to the loaded skill directory, never the workspace.
 5. Workflow evidence markers belong in tool or subagent results; never include them in final user-facing responses.
 
 ## Coding standards
@@ -257,7 +258,7 @@ This repository ships portable workflow skills under [.github/skills](./skills).
 - Named data shapes over loose payloads.
 - Language rules: const over let, ===, Python type hints, shell pipefail.
 
-Full standard at [rules/coding-standards.md](../../rules/coding-standards.md) in the repo.
+Apply the current project's coding standards; the ASK review skill checks the hard rules above.
 
 ## Installed skills
 
@@ -303,7 +304,7 @@ async function exportSkills(dshDestination) {
     await copyDirectory(sourceDir, target)
     const document = dshDestination
       ? buildDshSkill(displayName, description, triggers, disableModelInvocation, transformBody(sourceSkill, "dsh", skillName))
-      : buildCopilotSkill(skillId, description, triggers, disableModelInvocation, transformBody(sourceSkill, "copilot", skillName))
+      : buildCopilotSkill(skillId, description, triggers, transformBody(sourceSkill, "copilot", skillName))
     await fs.writeFile(path.join(target, "SKILL.md"), document, "utf8")
   }
 

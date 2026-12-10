@@ -6,6 +6,12 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [2.23.1] - 2026-12-10
+
+### Fixed
+
+- **Global Copilot skill discovery.** Both installers now deploy the Copilot-specific skill catalog to the native personal skills directory, with automatic selection enabled independently of the Claude router. Global instructions include every skill's installed absolute path and an all-files activation pattern. Refreshes preserve unrelated user skills, reject unowned name collisions, and migrate a legacy shared-root link without modifying canonical skills. Bundled resource references no longer assume the current project contains ASK.
+
 ## [2.23.0] - 2026-12-08
 
 ### Added

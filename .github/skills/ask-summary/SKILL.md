@@ -1,7 +1,6 @@
 ---
 name: "ask-summary"
 description: "Summary: Explains what changed and what is proven, walks through code, or re-pitches unclear output. Use when work is done or the user asks what changed. Common triggers: summarize the changes, summarise the changes, summarize what you, recap the changes, what did you change, what changed, what did you build, explain what you built, walk me through, explain this so i can own it, wait what, wait, what, i don't understand, explain that simpler, re-pitch, repitch, leg uit wat je gedaan hebt, vat samen wat je, wat is er veranderd."
-disable-model-invocation: true
 ---
 # ASK Summary
 

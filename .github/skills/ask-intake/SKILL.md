@@ -1,7 +1,6 @@
 ---
 name: "ask-intake"
 description: "Intake: Grills fuzzy ideas into decisions, scopes the work, and plans multi-file changes. Use when scope is unclear or a plan needs stress-testing. Common triggers: brainstorm, brainstormen, fuzzy idea, design tradeoff, unsure what to build, product direction, idee uitwerken, ambiguous request, unclear scope, behavior-changing work, fuzzy requirements, what should we build, wat moeten we bouwen, wat moeten we maken, best approach, how should we approach this, not sure where to start, start by clarifying, start with questions, ik weet niet waar te beginnen, hoe pakken we dit aan, plan, plannen, multi-file work, multi-phase work, migration, sequencing risk, staged refactor, stages, service by service, per service, dependency chain, sequential steps, per laag, stap voor stap, start planning, start with a plan, werk voorplannen, we moeten dit aanpakken, laten we dit doen, we moeten, laten we, pair programming, samenwerken, samen aanpakken, grill me, grill this plan, stress-test this pla..."
-disable-model-invocation: true
 ---
 # ASK Kickoff
 

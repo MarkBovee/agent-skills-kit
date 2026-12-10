@@ -16,7 +16,6 @@ $ErrorActionPreference = "Stop"
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot ".." )).Path
 $sharedSkillsSource = Join-Path $repoRoot "skills"
-$copilotInstructionsSource = Join-Path $repoRoot ".github\copilot-instructions.md"
 $opencodeCommandsSource = Join-Path $repoRoot ".opencode\commands"
 $copilotPromptsSource = Join-Path $repoRoot ".github\prompts"
 $opencodeCoreSource = Join-Path $repoRoot "core"
@@ -26,7 +25,6 @@ $claudeRulesSource = Join-Path $repoRoot "rules\claude"
 $dshSkillsSource = ""
 
 $sharedSkillsTarget = Join-Path $AgentsDir "skills"
-$copilotSkillsTarget = Join-Path $CopilotDir "skills"
 $copilotInstructionsTarget = Join-Path $CopilotDir "instructions"
 $copilotInstructionsFile = Join-Path $copilotInstructionsTarget "agent-skills-kit.instructions.md"
 $copilotPromptsTarget = Join-Path $CopilotDir "prompts"
@@ -653,10 +651,6 @@ if (-not (Test-Path -LiteralPath $sharedSkillsSource)) {
     throw "Shared skills source directory not found: $sharedSkillsSource"
 }
 
-if (-not (Test-Path -LiteralPath $copilotInstructionsSource)) {
-    throw "Copilot instructions source file not found: $copilotInstructionsSource"
-}
-
 if (-not (Test-Path -LiteralPath $opencodeCoreSource)) {
     throw "OpenCode core source directory not found: $opencodeCoreSource"
 }
@@ -680,10 +674,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Failed to generate platform exports." }
 
     $currentSkillNames = Get-ManagedSkillNames -SourcePath $sharedSkillsSource
+    & $node.Source (Join-Path $PSScriptRoot "install-copilot.js") $CopilotDir $sharedSkillsTarget
+    if ($LASTEXITCODE -ne 0) { throw "Failed to install native Copilot skills and instructions." }
     Remove-LegacyInstallArtifacts
     $installedSkills = Sync-SharedSkills -CurrentSkillNames $currentSkillNames
 
-    Clear-OldSkillRoot -TargetPath $copilotSkillsTarget -CurrentSkillNames $currentSkillNames
     Clear-OldSkillRoot -TargetPath $opencodeSkillsTarget -CurrentSkillNames $currentSkillNames
     Remove-AskClaudeSkillLinks
     Clear-OldSkillRoot -TargetPath $claudeSkillsTarget -CurrentSkillNames $currentSkillNames
@@ -705,9 +700,6 @@ try {
         }) {
         Remove-Item -LiteralPath $staleLink.FullName -Force
     }
-
-    New-Item -ItemType Directory -Force -Path $copilotInstructionsTarget | Out-Null
-    Copy-Item -LiteralPath $copilotInstructionsSource -Destination $copilotInstructionsFile -Force
 
     # Install OpenCode commands (global) and Copilot/VS Code prompt files (user profile).
     # Both targets are managed-by-manifest so commands retired from the pack disappear

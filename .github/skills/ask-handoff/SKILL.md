@@ -1,7 +1,6 @@
 ---
 name: "ask-handoff"
 description: "Handoff: Writes a short brief so a fresh agent can continue the work. Use when pausing, switching agents or sessions, or when context is nearly full. Common triggers: write a handoff, handoff document, handoff brief, hand over to a fresh agent, overdracht schrijven, continue in a new session, fresh agent, context is full, pick this up later."
-disable-model-invocation: true
 ---
 # ASK Handoff
 

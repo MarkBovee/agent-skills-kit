@@ -19,7 +19,7 @@ Install and wiring details for every host. The short version lives in the [READM
 
 Stable installs resolve the latest `vX.Y.Z` tag before copying managed assets. The bootstrap entrypoints are fetched from `main`, but the managed checkout prefers the newest stable tag and only falls back to the current checkout when no stable tag exists yet. The `design` skill ships Python scripts and CSV data and needs Python 3.8+.
 
-The managed installer now does one thing: install all shared skills into `~/.agents/skills`, which Codex discovers natively, install Copilot instructions and prompt files, install the OpenCode router/plugin and slash commands, wire Claude Code (plugin or per-skill links plus generated rules, never replacing user skills), and when dsh is present install the dsh-optimized skill variant into `~/.dsh/skills` plus routing guidance into `~/.dsh/AGENTS.md`.
+The managed installer installs shared skills into `~/.agents/skills`, which Codex discovers natively, the Copilot variant plus instructions and prompt files into `~/.copilot`, the OpenCode router/plugin and slash commands, Claude Code wiring (plugin or per-skill links plus generated rules), and when dsh is present its optimized skills plus routing guidance.
 
 If you want non-default locations, set environment variables before running the installer:
 
@@ -83,22 +83,32 @@ Custom roots use the unified installer via environment variables instead of plat
 
 Installed paths:
 
-* `~/.agents/skills/`
-* `~/.copilot/instructions/`
+* `~/.copilot/skills/ask-*/SKILL.md`: generated Copilot skills, automatically selectable and available as slash commands.
+* `~/.copilot/instructions/agent-skills-kit.instructions.md`: modular user instructions with `applyTo: "**"` and every installed skill's absolute path.
+* `~/.copilot/prompts/`: workflow prompt files.
 
-VS Code / Copilot now consumes the shared skill root from `~/.agents/skills/`. The Copilot-specific part that remains native is `~/.copilot/instructions/`.
+Rerun the bootstrap or update command once to install these user-level assets. No `.github` folder, project configuration or manual prompt is needed in each new project. `COPILOT_DIR` (PowerShell: `-CopilotDir`) overrides the personal installation root; the generated instruction index uses that actual path. Copilot must be configured to use that custom home; ASK does not change the agent's home or editor settings.
 
-The repository also ships a VS Code Agent Plugin under `.claude-plugin/`, with native skills under `skills/` and lifecycle hooks under `hooks/`. Install it from the GitHub repository through `Chat: Install Plugin From Source`, or register a local checkout with `chat.pluginLocations`:
+Canonical `~/.agents/skills` remains available to other hosts. Do not rely on that location alone for Copilot: the legacy VS Code Local harness also reads it, but the native Copilot location is `~/.copilot/skills`. The Copilot export intentionally omits `disable-model-invocation: true`; canonical Claude skills retain router-driven loading. See the [skill-location reference](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) and [personal-instruction reference](https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference#_user-instructions).
 
-```json
-{
-  "chat.pluginLocations": {
-    "/path/to/agent-skills-kit": true
-  }
-}
-```
+Refreshes replace only manifest-owned Copilot skills, remove retired managed entries and preserve unrelated user skills and personal general instructions. An unowned skill with an ASK name stops installation with its path rather than being overwritten; move or rename it before retrying. A legacy skills-root link to the configured shared root becomes a real directory, preserving previously exposed user entries and leaving canonical skills unchanged. Other linked roots require manual migration.
 
-The plugin hook routes requests to the appropriate skill file; it does not invoke native leaf skills. The plugin manifest and hooks are maintained source assets; `scripts/validate-plugin.js` checks their contract and version alignment. `SessionStart` provides the router table, and `UserPromptSubmit` recomputes its route per prompt. Hooks are preview functionality in VS Code. Inspect hook activity in Agent Debug Logs.
+### Verify in a new folder
+
+1. Select the **Copilot** harness, open an empty folder and start a fresh session.
+2. Run **Chat: Open Customizations**. Confirm that ASK skills and user instructions are listed under **User**.
+3. Give a representative task without mentioning ASK, such as asking for an implementation plan. Inspect skill activity and Agent Debug Logs for the matching ASK skill and instruction inclusion.
+4. Repeat in another project. Discovery, instruction inclusion and following the workflow are separate checks; installed files alone do not prove model compliance. `applyTo: "**"` targets files the agent works with, not a guarantee of inclusion for every file-free conversation.
+
+Run `ASK_CHECK_ONLY_COPILOT=1 bash ./scripts/check-installed-artifacts.sh` for an isolated installed-artifact check. The full check also runs both installer entrypoints and stale refreshes. Neither check starts an actual VS Code chat.
+
+User scope means the home on the machine where the agent runs. WSL, Remote SSH and containers may use different homes: install ASK there too. Personal harness folders do not roam through VS Code Settings Sync. Enterprise policy can restrict customizations.
+
+### Optional plugin bundle
+
+The repository also ships an agent plugin under `.claude-plugin/`. Use **Chat: Install Plugin from Source**, choose **User** rather than **Workspace**, and enter `https://github.com/MarkBovee/agent-skills-kit`. Plugin support depends on the selected harness, version and policy; enable `chat.plugins.enabled` if appropriate. Review the supplied hooks before approving installation.
+
+The native personal-skill installation above does not depend on Claude-compatible router hooks. Do not assume every Claude lifecycle event runs in Copilot; inspect Agent Debug Logs. Plugin skills retain canonical router-driven metadata, so test the chosen installation separately and avoid redundant copies when using the plugin. See [agent plugins](https://code.visualstudio.com/docs/agent-customization/agent-plugins).
 
 ## Claude Code
 
@@ -214,9 +224,9 @@ After a dsh update, start a fresh session with the `ask-kit` preset, verify a ro
 
 ## Shared root policy
 
-Skills are now centralized in `~/.agents/skills/`. The remaining editor-specific surfaces are:
+Canonical skills are centralized in `~/.agents/skills/`. Host-specific discovery surfaces are:
 
-* VS Code / Copilot still uses `~/.copilot/instructions/` for user instructions
+* Copilot uses its generated variant in `~/.copilot/skills/` and user instructions in `~/.copilot/instructions/`
 
 * OpenCode still uses its own config/plugin surfaces under `~/.config/opencode/`
 * dsh uses `~/.dsh/skills/` for its optimized skill variant and `~/.dsh/AGENTS.md` for routing guidance
