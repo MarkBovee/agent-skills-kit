@@ -7,8 +7,10 @@ triggers:
   - documentation migration
   - consolidate repository documentation
   - reorganize repository documentation
+  - reorganize the documentation
   - documentatie herstructureren
   - documentatie migreren
+  - herorden de documentatie
 ---
 
 # Repository Documentation Migration

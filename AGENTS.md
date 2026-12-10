@@ -11,6 +11,16 @@ Workflow skill pack. Claude Code is the primary harness; OpenCode, Codex, GitHub
 
 This file holds binding, host-independent contributor rules. The canonical workflow mandate remains `rules/workflow.md`.
 
+## Commands and scoped instructions
+
+There is no root build, development server, lint, or typecheck command. The Node
+checks in **Required checks** validate the repository; CI defines the complete
+set. Run the smallest relevant check while iterating. Installers and host
+commands are documented in [docs/hosts.md](docs/hosts.md).
+
+There are no scoped `AGENTS.md` overrides in this repository. Skill-authoring
+rules remain below so they apply across supported hosts.
+
 ## Never hand-edit
 
 - `.github/skills`, `.github/prompts`, `.github/copilot-instructions.md`, `.opencode/commands`: run `node ./scripts/export-platform-skills.js`. dsh skills are generated in installer staging, not tracked.

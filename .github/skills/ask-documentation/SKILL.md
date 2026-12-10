@@ -1,6 +1,6 @@
 ---
 name: "ask-documentation"
-description: "Documentation: Reorganizes repository documentation around verified sources. Use when migrating or consolidating project-wide docs. Common triggers: documentation migration, consolidate repository documentation, reorganize repository documentation, documentatie herstructureren, documentatie migreren."
+description: "Documentation: Reorganizes repository documentation around verified sources. Use when migrating or consolidating project-wide docs. Common triggers: documentation migration, consolidate repository documentation, reorganize repository documentation, reorganize the documentation, documentatie herstructureren, documentatie migreren, herorden de documentatie."
 ---
 # Repository Documentation Migration
 

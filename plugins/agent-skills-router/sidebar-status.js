@@ -8,7 +8,7 @@ import { homedir } from "node:os"
 // OpenCode's TUI loader does not synthesize CommonJS named exports.
 export const ASK_SKILL_NAMES = new Set([
   "agent-workflows", "code-review", "debugging", "deep-research", "design",
-  "design-review", "develop", "gh-inbox", "handoff", "improve", "intake", "observability",
+  "design-review", "develop", "documentation", "gh-inbox", "handoff", "improve", "intake", "observability",
   "pixel-art", "research", "session-review", "summary", "text-writing", "verification", "write-skill",
 ])
 

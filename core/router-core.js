@@ -199,10 +199,12 @@ const TEXT_WRITING_PHRASES = [
   "schrijf de tekst", "schrijf de teksten", "herschrijf de tekst", "teksten herschrijven",
 ]
 // Match project-wide documentation migrations without hijacking ordinary docs edits.
-const DOCUMENTATION_PHRASES = [
-  "documentation migration", "consolidate repository documentation",
-  "reorganize repository documentation", "documentatie herstructureren", "documentatie migreren",
+const DOCUMENTATION_ACTION_PHRASES = [
+  "consolidate repository documentation",
+  "reorganize repository documentation", "reorganize the documentation",
+  "documentatie herstructureren", "documentatie migreren", "herorden de documentatie",
 ]
+const DOCUMENTATION_PHRASES = ["documentation migration", ...DOCUMENTATION_ACTION_PHRASES]
 // First path segment under the project root (or under a dot-directory like .github) that holds agent guidance, generated output, or local planning.
 const NON_PROSE_ROOT_DIRECTORIES = new Set(["skills", "rules", "commands", "prompts", "agents", "plans"])
 // Host and tool directories that never hold project prose, wherever they sit: this also keeps the agent's own notes
@@ -919,15 +921,19 @@ function cascadeRoute(query, skills, sessionState) {
     if (!skill) return null
     return { matchedSkills: [skill], executionProfile: buildExecutionProfile(skill, q) }
   }
+  const isDocumentationRequest = matchingPhrases(q, DOCUMENTATION_PHRASES).length > 0
+  const isDocumentationFinalCheck = isDocumentationRequest
+    && (matchingPhrases(q, REVIEW_PHRASES).length > 0
+      || (matchingPhrases(q, COMPLETION_PHRASES).length > 0 && matchingPhrases(q, DOCUMENTATION_ACTION_PHRASES).length === 0))
   return (
     (describesFailure(q) ? tryRoute(BUG_PHRASES, SKILL_DEBUGGING) : null) || // 1. Execute (only when a failure is described)
     tryRoute(IMPROVE_PHRASES, SKILL_IMPROVE) ||                // 2. Improve
     tryRoute(LARGE_BRIEF_PHRASES, SKILL_INTAKE) ||             // 3. Start (large brief)
     tryRoute(EXPLICIT_DEEP_RESEARCH_PHRASES, SKILL_DEEP_RESEARCH) || // 4. Research
-    (matchingPhrases(q, DOCUMENTATION_PHRASES).length > 0
+    (isDocumentationRequest && !isDocumentationFinalCheck
       ? tryRoute(WRITE_SKILL_PHRASES, SKILL_WRITE_SKILL) || tryRoute(DOCUMENTATION_PHRASES, SKILL_DOCUMENTATION)
       : null) ||
-    tryRoute(AMBIGUITY_PHRASES, SKILL_INTAKE) ||               // 6. Start
+    (!isDocumentationFinalCheck ? tryRoute(AMBIGUITY_PHRASES, SKILL_INTAKE) : null) || // 6. Start
     tryRoute(COMPARATIVE_DEEP_RESEARCH_PHRASES, SKILL_DEEP_RESEARCH) || // 7. Research
     tryRoute(RESEARCH_PHRASES, SKILL_RESEARCH) ||              // 8. Research
     tryRoute(HANDOFF_PHRASES, SKILL_HANDOFF) ||                // 8a. Validate (handoff brief, before completion claims)

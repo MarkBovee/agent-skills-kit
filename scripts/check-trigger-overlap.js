@@ -102,6 +102,10 @@ const ROUTING_CASES = [
   ["plan a documentation migration", "documentation"],
   ["consolidate repository documentation", "documentation"],
   ["documentatie herstructureren", "documentation"],
+  ["herschrijf en herorden de documentatie", "documentation"],
+  ["review the documentation migration", "code-review"],
+  ["documentation migration is done, verify it", "verification"],
+  ["consolidate repository documentation and verify the links", "documentation"],
   // Product — design
   ["design a ui", "design"],
   ["redesign this page", "design"],
