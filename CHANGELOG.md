@@ -6,6 +6,12 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [2.24.0] - 2026-12-10
+
+### Added
+
+- **Repository documentation migration.** `ask-documentation` inventories and verifies project documentation, proposes an approval-gated migration, and preserves specialized guidance and generated sources.
+
 ## [2.23.2] - 2026-12-10
 
 ### Added
@@ -41,7 +47,6 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 ### Added
 
 - **Hi-bit shading and finer grids in pixel art.** `ask-pixel-art` keeps one pixel size per scene: a layer moved to a finer grid is redrawn natively, keeps its forms and spends the extra pixels on light, checked side by side against the coarse version. Light is a value per pixel turned into a ramp step last, with in-between steps and dither only along turns; light pools fade in narrower bands with a checker on each edge. Inspection enlarges every joint in every light state so nothing floats, and art the user drew themselves is used pixel for pixel. The scenes reference adds methods for clouds, mountains and near conifers.
-
 ## [2.20.0] - 2026-12-05
 
 ### Added

@@ -1,0 +1,40 @@
+[
+  {
+    "skills": ["ask-documentation"],
+    "query": "Consolidate this repository's documentation into five root guides.",
+    "files": [],
+    "expected_behavior": [
+      "Inventories existing documentation and checks claims against code before proposing changes",
+      "Presents a concrete migration plan and waits for explicit approval before editing",
+      "Preserves unique knowledge and distinguishes generated or machine-consumed files"
+    ]
+  },
+  {
+    "skills": ["ask-documentation"],
+    "query": "Reorganize the documentation in this CLI repository; some instructions are generated.",
+    "files": [],
+    "expected_behavior": [
+      "Describes CLI output conventions instead of inventing a UI design system",
+      "Identifies generated files and proposes regenerating them from their authoritative sources",
+      "Waits for approval before making any file changes"
+    ]
+  },
+  {
+    "skills": ["ask-documentation"],
+    "query": "Migrate a monorepo's docs and add scoped agent instructions only where necessary.",
+    "files": [],
+    "expected_behavior": [
+      "Proposes scoped instructions only for evidence-backed local differences and checks host support",
+      "Preserves security disclosure and records only verified security controls without secret values",
+      "Keeps specialized policy and reference documents when their consumers require them"
+    ]
+  },
+  {
+    "skills": ["ask-documentation"],
+    "query": "I decline the proposed documentation migration.",
+    "files": [],
+    "expected_behavior": [
+      "Stops without creating, changing, moving, or deleting files"
+    ]
+  }
+]

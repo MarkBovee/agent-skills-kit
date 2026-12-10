@@ -1,20 +1,23 @@
 # Architecture
 
-How agent-skills-kit (ASK) fits together. Claude Code is the primary harness; OpenCode, Codex, GitHub Copilot, and dsh are supported through the same canonical sources. `README.md` explains installation and usage and links here for file-level detail; `AGENTS.md` holds the binding contributor rules.
+How agent-skills-kit (ASK) fits together. Claude Code is the primary harness; OpenCode, Codex, GitHub Copilot, and dsh are supported through the same canonical sources. [README.md](README.md) covers installation and usage; [AGENTS.md](AGENTS.md) holds binding contributor rules, [DESIGN.md](DESIGN.md) covers presentation, and [SECURITY.md](SECURITY.md) covers safety and reporting.
 
 ## Source of truth and generated output
 
 | Path | Role | Edit by hand? |
 | --- | --- | --- |
-| `skills/<name>/SKILL.md` | The 19 canonical workflow skills (`ask-<name>` ids; `references/` for rare-case detail) | Yes |
+| `skills/<name>/SKILL.md` | Canonical workflow skills (`ask-<name>` ids; `references/` for rare-case detail) | Yes |
 | `commands/<name>.md` | Canonical slash commands | Yes |
+| `evals/` | Behavior scenarios for the canonical skills | Yes |
 | `core/router-core.js` | Shared routing, lifecycle, state, frontmatter, and skill-path helpers | Yes |
+| `core/git-guard.js` | Claude hook's Git command safety-net decisions | Yes |
 | `hooks/hooks.json`, `scripts/agent-skills-hook.js`, `hooks/plan-status-pane.tsx`, `types/` | Claude Code hooks and the plan status mod | Yes |
 | `agents/` | Claude Code subagents: `ask-worker` (Sonnet, runs routed workflow skills from a Haiku session or for large or parallel work, and may edit), read-only `ask-reviewer`, `ask-auditor`, `ask-researcher` (Sonnet), and `ask-runner` (Haiku, runs a listed set of test, check, or deploy commands and never edits) | Yes |
 | `.claude-plugin/` | Plugin manifest and marketplace entry | Yes |
 | `plugins/agent-skills-router/`, `plugins/agent-skills-router.dsh.mjs`, `plugins/dsh-*` | OpenCode server/TUI router and dsh router preset, widget, panel prototype | Yes |
 | `rules/workflow.md`, `rules/coding-standards.md`, `rules/agent-skills-kit.md` | Shared workflow mandate, full coding standards, OpenCode router rules | Yes |
 | `scripts/` | Installers, updater, exporters, and every check | Yes |
+| `docs/`, `assets/` | Human-facing guides and README artwork | Yes |
 | `.github/skills`, `.github/prompts`, `.github/copilot-instructions.md`, `.opencode/commands` | Copilot and OpenCode exports | No: `scripts/export-platform-skills.js` |
 | `rules/claude/` | Path-scoped Claude coding standards | No: `scripts/export-claude-coding-standards.js` |
 
@@ -58,10 +61,21 @@ The Claude hook prefers the shared install and falls back to the copy bundled in
 
 Other hosts reuse this core:
 
-- **OpenCode:** `plugins/agent-skills-router/server.mjs` audits the first prompt and emits compact status; `tui.tsx` and `sidebar-status.js` only read state.
+- **OpenCode:** `plugins/agent-skills-router/server.mjs` audits the first prompt and emits compact status; `tui.tsx` and `sidebar-status.js` present that state and reconstruct plan gates from native session history, without routing prompts.
 - **dsh:** `plugins/agent-skills-router.dsh.mjs` is installed as an ask-kit preset row with `router-core.js` vendored beside it; helpers must stay at module scope, outside `apply()`.
 - **Codex:** native discovery of `~/.agents/skills`; no router.
 - **Copilot:** generated, automatically selectable skills in native `~/.copilot/skills`, plus modular personal instructions with an absolute-path inventory. `scripts/install-copilot.js` is the shared adapter for both installers; canonical Claude metadata remains router-driven. The `.claude-plugin/` bundle is an optional User-scope installation whose hook support must be verified per harness.
+
+## Status data flow
+
+The OpenCode server publishes session status; its TUI reads that snapshot and
+native message history for loaded skills and plan-gate evidence. Claude's plan
+mod instead runs `scripts/plan-status.js --json` against the session directory
+and renders the resulting plan snapshot. For dsh, the router appends
+`ask-kit/state` events and registers the `askKit` projection; the web panel
+subscribes to that projection and presents it without routing. These are
+host-specific views, not interchangeable stores. See [DESIGN.md](DESIGN.md)
+for their visible behavior and the component READMEs for installation details.
 
 ## Rules pipeline
 

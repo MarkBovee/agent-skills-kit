@@ -21,13 +21,21 @@ Stable installs resolve the latest `vX.Y.Z` tag before copying managed assets. T
 
 The managed installer installs shared skills into `~/.agents/skills`, which Codex discovers natively, the Copilot variant plus instructions and prompt files into `~/.copilot`, the OpenCode router/plugin and slash commands, Claude Code wiring (plugin or per-skill links plus generated rules), and when dsh is present its optimized skills plus routing guidance.
 
-If you want non-default locations, set environment variables before running the installer:
+For the Bash installer, set environment variables before running it to choose
+non-default locations:
 
 * `AGENTS_DIR`
 * `COPILOT_DIR`
 * `OPENCODE_DIR`
 * `CLAUDE_DIR`
 * `DSH_HOME`
+
+The PowerShell installer accepts `-AgentsDir`, `-CopilotDir`, `-OpencodeDir`,
+`-ClaudeDir`, and `-DshHome` parameters instead; it also reads `DSH_HOME`
+when `-DshHome` is not supplied. `ASK_CLAUDE_MODE` selects Claude wiring in
+either installer. `ASK_SKILLS_DIR` changes the router's skill root, which
+should match the installed location. See [README.md](../README.md#environment-and-configuration)
+for a short configuration overview.
 
 Codex needs no separate installer path or config patch. Native Codex skill discovery scans the shared `~/.agents/skills/` root. ASK never copies skills into `~/.codex/skills` and never edits Codex-owned configuration.
 
@@ -125,7 +133,7 @@ Install as a plugin (recommended):
 
 | Piece | Behavior |
 | --- | --- |
-| 18 `ask-` skills | Hidden from automatic model invocation (`disable-model-invocation`). The router picks one and the agent reads its `SKILL.md`; you can also run any of them as a slash command. |
+| `ask-` skills | Hidden from automatic model invocation (`disable-model-invocation`). The router picks one and the agent reads its `SKILL.md`; you can also run any of them as a slash command. |
 | `SessionStart` hook | Routing table with the exact `SKILL.md` path per workflow plus the workflow mandate. Announced again after compaction. |
 | `PreCompact`, `PostCompact` hooks | `PreCompact` records a ledger of workflow state, read skills, branch, changed files, and plan files; `SessionStart(compact)` hands it back once. `PostCompact` reports a summary that lacks the template sections (Objective, Requirements, Decisions, Work State, Next Move, Relevant Files, Important Context). |
 | `SubagentStart` hook | Hands the same routing table to subagents, which do not inherit session context. |
@@ -204,6 +212,11 @@ The `ask-kit` preset mounts `plugins/agent-skills-router.dsh.mjs` as a Cordis ro
 Reinstall refreshes only the managed files (`plugins/ask-kit-router.mjs`, `vendor/router-core.js`); the copied composition, the appended router row, and any edits you made are left alone — delete `~/.dsh/.agent-presets/ask-kit/` and reinstall to rebase on the current `standard` preset or re-add a removed row. Select the preset per session from dsh's picker; removing the directory removes it from the roster.
 
 dsh also loads the canonical shared skills from `~/.agents/skills/` (rank 500); the generated variant installed to `~/.dsh/skills/` (rank 400) shadows them for dsh sessions, so the trigger-augmented descriptions win. Project checkout skill discovery remains available through `~/.agents/skills/` as appropriate; the repository does not track `.dsh/skills/` copies.
+
+The installed dsh web panel displays the session's router projection beneath
+the composer. Restart dsh web after installing or updating it; the
+[panel README](../plugins/dsh-panel-widget/README.md) describes its package and
+state bridge.
 
 dsh skill roots and ranks (preview, see API exposure below): optional `<project>/.dsh/skills` (100) or `<project>/.agents/skills` (200) when dsh discovers project roots → configured `customSkillDirs` (300) → `~/.dsh/skills` (400) → `~/.agents/skills` (500). The repository does not track or export project `.dsh/skills/`; installed dsh skills come from temporary installer generation.
 

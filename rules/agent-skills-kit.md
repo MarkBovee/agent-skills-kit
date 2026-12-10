@@ -19,6 +19,7 @@ Coordinate multi-agent, parallel tasks                → agent-workflows
 Create or revise a skill                              → write-skill
 Draw or animate pixel art, sprites                    → pixel-art
 Design or polish UI/UX                                → design
+Migrate or consolidate repository documentation      → documentation
 Write text that reads human, not AI                   → text-writing
 Instrument logging, metrics, tracing, alerting        → observability
 Normal software work (default)                        → develop

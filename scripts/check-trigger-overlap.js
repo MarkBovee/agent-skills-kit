@@ -97,6 +97,11 @@ const ROUTING_CASES = [
   ["create skill", "write-skill"],
   ["skill gap", "write-skill"],
   ["write skills", "write-skill"],
+  ["create skill for documentation migration", "write-skill"],
+  // Repository-wide migration has a dedicated workflow; routine docs edits do not.
+  ["plan a documentation migration", "documentation"],
+  ["consolidate repository documentation", "documentation"],
+  ["documentatie herstructureren", "documentation"],
   // Product — design
   ["design a ui", "design"],
   ["redesign this page", "design"],

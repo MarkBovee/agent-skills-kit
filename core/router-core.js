@@ -21,6 +21,7 @@ const SKILL_SESSION_REVIEW = "session-review"
 const SKILL_AGENT_WORKFLOWS = "agent-workflows"
 const SKILL_WRITE_SKILL = "write-skill"
 const SKILL_TEXT_WRITING = "text-writing"
+const SKILL_DOCUMENTATION = "documentation"
 const SKILL_RESEARCH = "research"
 const SKILL_DEEP_RESEARCH = "deep-research"
 const SKILL_OBSERVABILITY = "observability"
@@ -34,7 +35,7 @@ const ASK_SKILL_NAMES = new Set([
   SKILL_AGENT_WORKFLOWS, SKILL_CODE_REVIEW, SKILL_DEBUGGING, SKILL_DEEP_RESEARCH,
   SKILL_DESIGN, SKILL_DESIGN_REVIEW, SKILL_DEVELOP, SKILL_GH_INBOX, SKILL_IMPROVE,
   SKILL_INTAKE, SKILL_OBSERVABILITY, SKILL_PIXEL_ART, SKILL_RESEARCH, SKILL_SESSION_REVIEW,
-  SKILL_SUMMARY, SKILL_HANDOFF, SKILL_TEXT_WRITING, SKILL_VERIFICATION, SKILL_WRITE_SKILL,
+  SKILL_SUMMARY, SKILL_HANDOFF, SKILL_TEXT_WRITING, SKILL_DOCUMENTATION, SKILL_VERIFICATION, SKILL_WRITE_SKILL,
 ])
 const VALID_EXECUTION_TIERS = new Set(["light", "standard", "deep"])
 const VALID_DELEGATION_MODES = new Set(["auto", "prefer-subagent", "owner-only"])
@@ -196,6 +197,11 @@ const TEXT_WRITING_PHRASES = [
   "copywriting", "schrijf als mens", "niet ai", "menselijk laten klinken",
   "text-writing", "text writing",
   "schrijf de tekst", "schrijf de teksten", "herschrijf de tekst", "teksten herschrijven",
+]
+// Match project-wide documentation migrations without hijacking ordinary docs edits.
+const DOCUMENTATION_PHRASES = [
+  "documentation migration", "consolidate repository documentation",
+  "reorganize repository documentation", "documentatie herstructureren", "documentatie migreren",
 ]
 // First path segment under the project root (or under a dot-directory like .github) that holds agent guidance, generated output, or local planning.
 const NON_PROSE_ROOT_DIRECTORIES = new Set(["skills", "rules", "commands", "prompts", "agents", "plans"])
@@ -829,6 +835,7 @@ const OVERVIEW_ROWS = [
   { label: "Create or revise a skill",                 skill: SKILL_WRITE_SKILL },
   { label: "Draw or animate pixel art, sprites",       skill: SKILL_PIXEL_ART },
   { label: "Design or polish UI/UX",                   skill: SKILL_DESIGN },
+  { label: "Migrate or consolidate repository documentation", skill: SKILL_DOCUMENTATION },
   { label: "Write text that reads human, not AI",      skill: SKILL_TEXT_WRITING },
   { label: "Instrument logging, metrics, tracing, alerting", skill: SKILL_OBSERVABILITY },
   { label: "Normal software work (default)",           skill: SKILL_DEVELOP },
@@ -917,6 +924,9 @@ function cascadeRoute(query, skills, sessionState) {
     tryRoute(IMPROVE_PHRASES, SKILL_IMPROVE) ||                // 2. Improve
     tryRoute(LARGE_BRIEF_PHRASES, SKILL_INTAKE) ||             // 3. Start (large brief)
     tryRoute(EXPLICIT_DEEP_RESEARCH_PHRASES, SKILL_DEEP_RESEARCH) || // 4. Research
+    (matchingPhrases(q, DOCUMENTATION_PHRASES).length > 0
+      ? tryRoute(WRITE_SKILL_PHRASES, SKILL_WRITE_SKILL) || tryRoute(DOCUMENTATION_PHRASES, SKILL_DOCUMENTATION)
+      : null) ||
     tryRoute(AMBIGUITY_PHRASES, SKILL_INTAKE) ||               // 6. Start
     tryRoute(COMPARATIVE_DEEP_RESEARCH_PHRASES, SKILL_DEEP_RESEARCH) || // 7. Research
     tryRoute(RESEARCH_PHRASES, SKILL_RESEARCH) ||              // 8. Research
@@ -981,7 +991,7 @@ module.exports = {
   SKILL_AGENT_WORKFLOWS, SKILL_CODE_REVIEW, SKILL_DEBUGGING,
   SKILL_SESSION_REVIEW, SKILL_IMPROVE, SKILL_DEVELOP, SKILL_INTAKE, SKILL_DESIGN,
   SKILL_VERIFICATION, SKILL_WRITE_SKILL, SKILL_SUMMARY, SKILL_HANDOFF, COMPLETION_PHRASES, SKILL_DESIGN_REVIEW,
- SKILL_TEXT_WRITING, SKILL_RESEARCH, SKILL_DEEP_RESEARCH, SKILL_OBSERVABILITY, SKILL_PIXEL_ART, REVIEW_COMPLETION_MARKER, hasReviewCompletionSignal, hasTerminalReviewCompletion, parseReviewCompletion, reviewCompletionMatches, reviewEvidenceAccepted, blockWorkflowForMissingDiffIdentity, reviewModeForRisk,
+ SKILL_TEXT_WRITING, SKILL_DOCUMENTATION, SKILL_RESEARCH, SKILL_DEEP_RESEARCH, SKILL_OBSERVABILITY, SKILL_PIXEL_ART, REVIEW_COMPLETION_MARKER, hasReviewCompletionSignal, hasTerminalReviewCompletion, parseReviewCompletion, reviewCompletionMatches, reviewEvidenceAccepted, blockWorkflowForMissingDiffIdentity, reviewModeForRisk,
   buildSkillOverview, buildCompactSkillOverview, cascadeRoute, buildExecutionProfile, buildRoutingStatus, pendingReviewRequirements, activeSkillEntries, skillDisplayName, loadSkills, reviewNudgeLines,
   createEmptySessionState, getSessionState, setSessionState,
     findSkill, isAskSkill, isAskSkillName, ASK_SKILL_NAMES, askSkillsRoot, askSkillFileRef, skillReadAction, askSkillNameFromPath, hasPhraseSignal, matchingPhrases, routingHintLines, isProseFilePath, isMechanicalEditPath,

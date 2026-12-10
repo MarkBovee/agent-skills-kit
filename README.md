@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>ASK (Agent Skills Kit) makes your coding agent work like a careful senior engineer, without the ceremony.</strong><br />
-  Every task lands on the right workflow skill, and review and proof grow with the risk of the change. A git guard stops the commands you'd regret. You get code you can read, and a summary that says what ran and what didn't.
+  The router suggests a workflow skill for the task, and review and proof grow with the risk of the change. A git guard catches some destructive commands. You get code you can read, and a summary that says what ran and what didn't.
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <code>19 skills</code>
+  <code>20 skills</code>
   <code>1 router</code>
   <code>5 hosts</code>
   <code>review + proof gates</code>
@@ -40,7 +40,7 @@
 
 ## Quick start
 
-**Claude Code** (two commands, nothing else to install):
+**Claude Code** (plugin installation; the hooks require Node.js):
 
 ```text
 /plugin marketplace add MarkBovee/agent-skills-kit
@@ -64,9 +64,21 @@ curl -fsSL https://raw.githubusercontent.com/MarkBovee/agent-skills-kit/main/scr
 irm https://raw.githubusercontent.com/MarkBovee/agent-skills-kit/main/scripts/bootstrap.ps1 | iex
 ```
 
-The bootstrap script installs the latest stable tag and never replaces your own skills, so rerunning it is safe. Would you rather read it first? Download `scripts/bootstrap.sh` (or `bootstrap.ps1`), read it, and run it locally. [docs/hosts.md](./docs/hosts.md) has the install paths, the environment variables, the update commands, and troubleshooting.
+The bootstrap script prefers the latest stable tag, falling back to the current checkout when no stable tag exists, and preserves your own skills. Would you rather read it first? Download `scripts/bootstrap.sh` (or `bootstrap.ps1`), read it, and run it locally. [docs/hosts.md](./docs/hosts.md) has the install paths, the environment variables, the update commands, and troubleshooting.
 
 </details>
+
+### Environment and configuration
+
+The hooks and validation scripts use Node.js; the `design` skill's supporting
+scripts also need Python 3.8+. For a local checkout, installation and update
+commands are in [docs/hosts.md](./docs/hosts.md#bootstrap-and-local-clone).
+`ASK_CLAUDE_MODE` selects Claude installation wiring, `ASK_SKILLS_DIR` changes
+the skill root used by the router, and `ASK_GIT_GUARD` controls the Claude git
+guard. These are configuration values, not credentials. See
+[host details](./docs/hosts.md#installer-and-environment-variables) for
+defaults, host-specific paths, and installer options. Keep credentials and
+tokens out of examples, committed files, and public reports.
 
 ## Why
 
@@ -159,7 +171,7 @@ The decision tree, risk lifecycle, and cost-aware execution profile are in [docs
 | Improve | `improve`, `session-review` | Audit and refactor; reflect on a session and file follow-ups. |
 | Coordinate | `agent-workflows`, `write-skill` | Coordinate subagents and release chores; write and revise skills. |
 | Product | `design`, `design-review`, `pixel-art` | Build interfaces beyond bland defaults; filter them for AI-default patterns; draw and animate pixel art in code. |
-| Write | `text-writing` | Write text that sounds human. |
+| Write | `documentation` (`ask-documentation`), `text-writing` | Maintain documentation and write text that sounds human. |
 | Operate | `gh-inbox`, `observability` | Triage a repository's GitHub issues; add logging, metrics, tracing, and alerting. |
 
 Start with `develop`, `code-review`, and `summary`. Building agent pipelines? Add `agent-workflows` and `handoff`.
@@ -252,8 +264,11 @@ Bootstrap installs update when you rerun `bootstrap.sh` or `bootstrap.ps1`, and 
 | [docs/hosts.md](./docs/hosts.md) | Install paths, installer modes, per-host details, troubleshooting, updates |
 | [docs/workflow.md](./docs/workflow.md) | Routing, decision tree, risk-based lifecycle, cost-aware execution |
 | [docs/maintenance.md](./docs/maintenance.md) | Regenerating exports, validation commands, release flow |
-| [ARCHITECTURE.md](./ARCHITECTURE.md) | How the pieces fit, generated versus hand-edited files |
-| [AGENTS.md](./AGENTS.md) | Binding contributor rules |
+| [ARCHITECTURE.md](./ARCHITECTURE.md) | Structure, data flow, and source boundaries |
+| [DESIGN.md](./DESIGN.md) | CLI, terminal, and web status panel conventions |
+| [SECURITY.md](./SECURITY.md) | Private vulnerability reporting and safety boundaries |
+| [AGENTS.md](./AGENTS.md) | Reading guide and binding agent/contributor rules |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | Contributor setup and change procedures |
 | [CHANGELOG.md](./CHANGELOG.md) | Project history |
 
 ## Contributing
