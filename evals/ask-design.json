@@ -57,5 +57,18 @@
       "Does not search for or add a component library",
       "Keeps the existing visual system"
     ]
+  },
+  {
+    "skills": [
+      "ask-design"
+    ],
+    "query": "I keep re-checking the empty, loading, and error states of the settings card by hand. Help me review the card faster.",
+    "files": [],
+    "expected_behavior": [
+      "Checks for an existing preview or comparison tool first",
+      "Proposes at most one small scenario switcher or comparison view only if it saves effort",
+      "Labels the tool disposable or kept and mock data as mock",
+      "Keeps the normal design review"
+    ]
   }
 ]

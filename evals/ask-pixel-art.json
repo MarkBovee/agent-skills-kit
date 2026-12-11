@@ -136,5 +136,17 @@
       "Fades light inside a form through in-between steps while silhouettes and form edges stay crisp",
       "Compares the coarse and fine renders side by side at the same display size"
     ]
+  },
+  {
+    "skills": [
+      "ask-pixel-art"
+    ],
+    "query": "I have compared the day, night, and rain palettes of the scene by hand three times. Make this faster.",
+    "files": [],
+    "expected_behavior": [
+      "Reuses an existing preview or contact-sheet tool if one exists",
+      "Otherwise writes one small disposable script that renders every state side by side from the native source",
+      "Keeps the native source separate from the preview output"
+    ]
   }
 ]

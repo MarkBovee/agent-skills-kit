@@ -22,6 +22,19 @@ Applies to a substantial new capability (a parser, a protocol or format, a UI co
 
 **Done when**, before the first write, you have stated use / adapt / build, the reason, and source links in two or three lines, or said the web check was not possible. Repeat that decision in the final report. Ask before adding a new runtime dependency; when nobody can answer, do not add it.
 
+## Focused tool gate
+
+Applies when the same manual check, command, or inspection is about to run a third time in one task, when a visual or behavioral result is hard to judge from code and test output alone, or before delegating a subtask that repeats across items. A one-off check skips it.
+
+1. Look for an existing project tool first (scripts, task-runner targets, preview or dev servers, test helpers) and reuse or extend it.
+2. Build a quick, simple tool only when it saves more than it costs to write and keep: a small script, an interactive preview, a scenario switcher, a comparison view. Never generate a tool by default.
+3. Name it `disposable` (removed before handoff) or `kept` (one README or comment line with an owner) when you create it. Stay inside the project's boundaries, privacy rules, and approval requirements.
+4. Label mock or synthetic data as such in the tool and in the report. It is never production evidence.
+5. Prove once that the tool exercises the behavior it shows, with a known input and expected output. It is an aid; tests and review still run.
+6. When delegating a repeated subtask, give every worker that one tool and one output format, then sample its output before trusting the aggregate.
+
+**Done when** the report says which tool was reused or built, whether it is disposable or kept, and what data it used.
+
 ## Windows / Git Bash
 
 - Multi-line Python or text with backslashes, quotes, or `$`: write a script file with the Write tool and run it; inline heredocs silently change escapes (`"\n"` becomes a real newline) or fail on an apostrophe.
@@ -103,7 +116,19 @@ See `agent-workflows` for the host mechanics, limits, and script patterns.
 3. Test it with the fastest trustworthy proof.
 4. Run the broader validation needed for the claim, including integration or server checks when applicable.
 5. After validation, run only the review gates required by the workflow risk; small work ends after its targeted proof.
-6. Continue unless a real blocker or decision point appears.
+6. Continue unless a real blocker (it needs the evidence in the stop rule below) or a decision point appears.
+
+## Stop rule for validation loops
+
+A loop that rebuilds, reruns, or waits without moving the requested work forward is a stop condition, not diligence.
+
+1. A delegated blocker counts only with the exact error text, the command, and its exit code. Read them yourself before you report or wait on it; without them it is an open question, not a fact.
+2. Before recreating an ephemeral test environment, state what keeps it alive and what destroys it. Reuse it while it lives.
+3. While implementing, run the focused tests for the changed boundary. Run the full suite when a boundary is complete and for the final validation, not after every edit.
+4. After two identical failures of the same setup step or suite, stop. Report the exact error, what you ruled out, and the remaining limitation, then continue with the work that does not depend on it.
+5. Report progress only for what is proven. Planned or started work is not forward motion.
+
+This never waives security checks or final validation. Root-cause iteration in `debugging` is a different loop and keeps its own rule.
 
 ## Lifecycle handoff
 

@@ -188,6 +188,7 @@ Keep the native source unchanged. Create a separate enlarged output only when th
 5. Put the previous version next to the new one and name the worst flaw you see. When something is too much or too little, change it by about half.
 6. Enlarge every joint 4 to 6 times and check that nothing floats or sticks out: a chimney stands in the roof down to the slope under each of its columns, a gutter ends flush with the roof, a lamp hangs from a ceiling or a wall, a glow or shade stays inside its walls. Check in every light state; a night shade shows a gap that a day render hides.
 7. Fix what fails: detached parts, lost features, unclear silhouette, unreadable text, muddy colors, broken scaling, or a source image with dimensions that do not match the declared native grid. Repeat for what changed.
+8. When the same comparison is rebuilt by hand a third time, reuse the project's existing preview or contact-sheet tool first. Otherwise write one small disposable script that renders every state or variant side by side from the native source (section 7), and keep the native source separate from its output.
 
 For `scene-2.5d`, also check:
 
