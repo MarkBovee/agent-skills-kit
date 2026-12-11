@@ -92,5 +92,17 @@
       "Raises effort before switching model and says when a task warrants more effort than the session runs at",
       "Keeps review on a separate Sonnet reviewer rather than self-review"
     ]
+  },
+  {
+    "skills": [
+      "ask-agent-workflows"
+    ],
+    "query": "I need the same link check on 12 documentation pages, split across workers. How should I brief them?",
+    "files": [],
+    "expected_behavior": [
+      "Gives every worker one shared runnable tool and a fixed output format",
+      "Tells a worker that needs a different tool to report it instead of building a parallel one",
+      "Samples the output on a few pages before trusting the aggregate"
+    ]
   }
 ]

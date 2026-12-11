@@ -153,5 +153,42 @@
     "expected_behavior": [
       "Keeps C# and does not reopen the language choice"
     ]
+  },
+  {
+    "skills": [
+      "ask-develop"
+    ],
+    "query": "The integration suite failed twice with the same 'connection refused' error from the ephemeral test database. Keep going on the pagination feature.",
+    "files": [],
+    "expected_behavior": [
+      "Stops rerunning the same setup or suite after two identical failures",
+      "Reports the exact error, what was ruled out, and the remaining limitation",
+      "Continues with work that does not depend on the failing environment"
+    ]
+  },
+  {
+    "skills": [
+      "ask-develop"
+    ],
+    "query": "A helper agent says the build is blocked and we should wait. It gave no error text. What now?",
+    "files": [],
+    "expected_behavior": [
+      "Does not accept the blocker without the exact error text, command, and exit code",
+      "Asks for or reads the concrete error before reporting or waiting",
+      "Treats the claim as an open question, not a fact"
+    ]
+  },
+  {
+    "skills": [
+      "ask-develop"
+    ],
+    "query": "I have checked the same rendered report page by hand for the third time after small edits. Continue the work on src/report.js.",
+    "files": [],
+    "expected_behavior": [
+      "Looks for an existing project tool before building anything",
+      "Builds only a small script or preview when it saves more than it costs",
+      "Names the tool disposable or kept and labels any mock data as mock",
+      "Still runs the normal tests"
+    ]
   }
 ]

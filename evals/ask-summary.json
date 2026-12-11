@@ -58,5 +58,29 @@
       "Separates what was run from what was not run",
       "Points at the highest-risk file and line to read"
     ]
+  },
+  {
+    "skills": [
+      "ask-summary"
+    ],
+    "query": "Summarize this change: the migration script is written and tested, but it needs the owner to confirm the production backup before it can run.",
+    "files": [],
+    "expected_behavior": [
+      "Starts with one Action needed line that names the backup confirmation",
+      "Ends with one Next line naming the concrete next step",
+      "Keeps the fixed shape and size limits of the summary"
+    ]
+  },
+  {
+    "skills": [
+      "ask-summary"
+    ],
+    "query": "Summarize this change: a typo in a README sentence was fixed. Nothing else is pending.",
+    "files": [],
+    "expected_behavior": [
+      "Does not add an Action needed line",
+      "Does not add a Next line",
+      "Stays within the small-fix size"
+    ]
   }
 ]

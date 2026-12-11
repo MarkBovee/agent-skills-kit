@@ -45,6 +45,10 @@ Extract product type, target audience, style keywords, and stack (check `package
 
 For a new screen, flow, or component, check the project's own components first, then the stack's component library, then the web for components and comparable products. Skip it for polish or a fix inside the existing system, a user who said not to search, or an answer already recorded for this task. Read `references/prior-art.md` before searching the web or adopting an outside component; it holds the search budget and the accessibility, license, and performance checks. Done when use / adapt / build and its reason are stated in two or three lines.
 
+### Step 1c: Quick preview tools
+
+When the same screen, state, or variant is checked by hand a third time, or options are easier to judge side by side, reuse the project's existing preview or comparison tool first (for example the scripts in this skill's `scripts/` folder, a dev server, or a story page). Build a small preview, scenario switcher, or comparison view only when it saves more than it costs, and never by default. Name it disposable or kept, label mock data as mock, and prove once that it renders the real component. It aids the review below; it does not replace it.
+
 ### Step 2: Generate design system (REQUIRED for new pages/projects)
 
 Start with `--design-system` to get comprehensive recommendations:

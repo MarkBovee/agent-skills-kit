@@ -83,6 +83,7 @@ Input and report size repeat per agent, so cap both.
 5. When a follow-up depends on a finished agent's context, `SendMessage` it instead of starting a new agent; a delta gate resumes the finished reviewer or auditor so it keeps its context.
 6. If a gate hits an API rate limit, report it and wait; do not relaunch immediately.
 7. Have agents save reusable scratch scripts to a named scratchpad path and report the path.
+8. When one subtask repeats across many items (the same check on every file, screen, or record), write or pick one small runnable tool first and give every worker that tool plus a fixed output format. A worker that needs a different tool reports it instead of building a parallel one, and the coordinator samples the output on a few items before trusting the aggregate. Item 7 still covers one-off scratch scripts.
 
 ## Dynamic workflows
 

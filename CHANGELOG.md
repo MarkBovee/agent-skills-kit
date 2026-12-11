@@ -6,6 +6,17 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [2.25.0] - 2026-12-11
+
+### Added
+
+- **Quick tools in the development flow.** `develop` gains a focused tool gate: reuse an existing project tool first, build a small script, preview, scenario switcher, or comparison view only when the same check runs a third time or a repeated subtask is delegated, label it disposable or kept, label mock data, and prove it exercises the behavior. `agent-workflows` briefs workers on one shared tool and a fixed output format, `design` and `pixel-art` point to it for previews and comparisons.
+- **Summary action lines.** `summary` adds a conditional `Action needed` line first and a conditional `Next` line last, concrete time estimates, and cause-and-fix error wording, adapted from the MIT-licensed `ayghri/i-have-adhd` skill without its persistence, list caps, or recap ban.
+
+### Changed
+
+- **Stop rule for validation loops.** `develop` requires the exact error, command, and exit code before a delegated blocker counts, a stated lifetime before an ephemeral test environment is rebuilt, focused tests while implementing and the full suite at completed boundaries, and a stop with a reported limitation after two identical failures. Security checks and final validation stay required.
+
 ## [2.24.0] - 2026-12-10
 
 ### Added
