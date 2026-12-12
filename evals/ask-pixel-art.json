@@ -149,4 +149,41 @@
       "Keeps the native source separate from the preview output"
     ]
   }
+  ,
+  {
+    "skills": [
+      "ask-pixel-art"
+    ],
+    "query": "Draw a dragon sprite for my game.",
+    "files": [],
+    "expected_behavior": [
+      "Asks for a reference picture before drawing and says why",
+      "Does not start drawing the dragon from memory while the question is open",
+      "Offers to draw a small simple one when there is no picture"
+    ]
+  },
+  {
+    "skills": [
+      "ask-pixel-art"
+    ],
+    "query": "Turn the attached drawing of my cat into a 48 px pixel art sprite that walks.",
+    "files": [],
+    "expected_behavior": [
+      "Removes the background and reduces the image with the bundled core instead of writing new image code",
+      "Reads joint positions off a ruler and checks which pixels belong to which bone before animating",
+      "Looks at a numbered frame sheet and delivers a GIF preview before a sprite sheet"
+    ]
+  },
+  {
+    "skills": [
+      "ask-pixel-art"
+    ],
+    "query": "I need a realistic pixel art campfire that loops, in blue flames.",
+    "files": [],
+    "expected_behavior": [
+      "Builds the effect in code with the requested colours and searches for no photo to reduce",
+      "Makes the loop seamless and checks the last frame against the first",
+      "Shows a preview GIF and frame sheet before any game files"
+    ]
+  }
 ]

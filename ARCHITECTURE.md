@@ -8,6 +8,7 @@ How agent-skills-kit (ASK) fits together. Claude Code is the primary harness; Op
 | --- | --- | --- |
 | `skills/<name>/SKILL.md` | Canonical workflow skills (`ask-<name>` ids; `references/` for rare-case detail) | Yes |
 | `commands/<name>.md` | Canonical slash commands | Yes |
+| `skills/ask-pixel-art/scripts/pixel.js` | Third-party pixel-art core, an unchanged copy from [mankidev/codixel](https://github.com/mankidev/codixel) (MIT, `scripts/LICENSE` records the commit) | No: copy a newer upstream file, record its commit, and run `scripts/check-pixel-core.js` |
 | `evals/` | Behavior scenarios for the canonical skills | Yes |
 | `core/router-core.js` | Shared routing, lifecycle, state, frontmatter, and skill-path helpers | Yes |
 | `core/git-guard.js` | Claude hook's Git command safety-net decisions | Yes |

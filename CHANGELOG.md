@@ -6,12 +6,18 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
-## [2.26.0] - 2026-12-12
+## [3.0.0] - 2026-12-12
 
-Guidance trimmed for current models. The behavior changes below are not measured with evals.
+Pixel art gets a code core, and guidance is trimmed for current models. None of the behavior changes below are measured with evals.
+
+### Added
+
+- **Pixel-art core.** `ask-pixel-art` ships `scripts/pixel.js`: PNG and GIF, sprite sheets, reference image to sprite, bones and spines, fire, smoke, beams and explosions, and scene drawing. It is an unchanged copy of `core/pixel.js` from [mankidev/codixel](https://github.com/mankidev/codixel) at `604a9dc` (MIT, © 2026 mankidev). Whether results match Codixel has not been measured.
+- Pixel-art references for the core API, reference images, animation, effects, and craft, three new eval scenarios, and `check-pixel-core.js` in CI.
 
 ### Changed
 
+- **Pixel art asks for a picture first** for a creature, character, face, vehicle, or other organic subject, before drawing it from memory.
 - **Delegation is conditional.** `agent-workflows` and `improve` no longer default to a subagent, and the router no longer turns `light` skills into `prefer-subagent`; delegate when independence, parallel work, or a cleaner main context pays for it. The hook's chore hint is worded as an option.
 - **One comment check.** The intent-comment rule stays; `develop`, `verification`, and `improve` no longer repeat the check. The repository's comment check covers it, or review where there is none.
 - **Smell scan.** `verification` scans from `significant` work up; the combined review checks changed lines for unbounded loops, N+1 queries, sync-over-async, and swallowed exceptions.
