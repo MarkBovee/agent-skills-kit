@@ -8,7 +8,9 @@
 const {
   COMPLETION_PHRASES,
   buildRoutingStatus,
+  buildExecutionProfile,
   getSessionState,
+  loadSkills,
   routingHintLines,
 } = require("../core/router-core")
 
@@ -30,6 +32,16 @@ function check(label, condition, detail) {
   console.error(`FAIL: ${label}${detail ? ` — ${detail}` : ""}`)
 }
 
+// Delegation stays conditional: a light skill with `auto` must not be turned into a subagent preference.
+// Load the real skills and assert the profile the router would inject.
+async function checkWorkflowsDelegation() {
+  const skills = await loadSkills([SKILLS_PATH])
+  // Pick the coordinator skill by its bare name.
+  const workflowsSkill = skills.find((skill) => skill.name === "agent-workflows")
+  const mode = buildExecutionProfile(workflowsSkill, "coordinate parallel agents").delegationMode
+  check("agent-workflows profile keeps delegation on auto", mode === "auto", mode)
+}
+
 // Record a router load by simulating a successful read of the selected ASK file.
 function readSkill(plugin, skill, sessionID) {
   return plugin["tool.execute.after"](
@@ -48,6 +60,7 @@ async function completeValidation(plugin, generation) {
 
 // Run this script's complete validation workflow.
 async function main() {
+  await checkWorkflowsDelegation()
   process.env.ASK_SKILLS_DIR = SKILLS_PATH
   const { AgentSkillsRouter } = await import(PLUGIN_PATH)
   const plugin = await AgentSkillsRouter()

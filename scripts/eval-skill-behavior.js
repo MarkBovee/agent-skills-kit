@@ -2,7 +2,8 @@
 // Behavior eval for Claude Code: runs each evals/ask-<name>.json query through `claude -p` with this
 // checkout as the plugin (or without it for --baseline), then has a judge model grade the transcript
 // against expected_behavior. It spends real tokens, so it is a manual tool, not a CI check. Usage:
-//   node ./scripts/eval-skill-behavior.js [--model haiku|sonnet|opus] [--judge haiku] [--skill debugging,develop] [--baseline] [--allow-opus] [--max-turns 8] [--dump dir]
+//   node ./scripts/eval-skill-behavior.js [--model haiku|sonnet|opus] [--judge haiku] [--skill debugging,develop] [--case text] [--repeat 3]
+//     [--baseline] [--allow-opus] [--max-turns 8] [--dump dir]
 
 const fs = require("node:fs")
 const os = require("node:os")
@@ -23,7 +24,7 @@ const JUDGE_TIMEOUT_MS = 2 * 60 * 1000
 
 // Parse the command-line flags into a typed options object with defaults.
 function parseOptions(argv) {
-  const options = { model: "haiku", judge: "haiku", skill: "", baseline: false, maxTurns: 8, dumpDir: "" }
+  const options = { model: "haiku", judge: "haiku", skill: "", caseText: "", repeat: 1, baseline: false, maxTurns: 8, dumpDir: "" }
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index]
     if (flag === "--baseline") {
@@ -41,11 +42,14 @@ function parseOptions(argv) {
     else if (flag === "--skill") options.skill = value.replace(/ask-/g, "")
     else if (flag === "--max-turns") options.maxTurns = Number(value)
     else if (flag === "--dump") options.dumpDir = value
+    else if (flag === "--case") options.caseText = value
+    else if (flag === "--repeat") options.repeat = Number(value)
     else continue
     index += 1
   }
   if ((/opus/i.test(options.model) || /opus/i.test(options.judge)) && !options.allowOpus) throw new Error("Opus runs are expensive; pass --allow-opus to use it")
   if (!Number.isInteger(options.maxTurns) || options.maxTurns < 1) throw new Error("--max-turns must be a positive integer")
+  if (!Number.isInteger(options.repeat) || options.repeat < 1) throw new Error("--repeat must be a positive integer")
   return options
 }
 
@@ -89,15 +93,42 @@ function assertRunSucceeded(run, what, { hasResultLine = false } = {}) {
   // Quote the line that names the failure, not the head of a JSON stream.
   const authLine = output.split("\n").find((line) => AUTH_PATTERN.test(line))
   if (authLine) throw new Error(`${what}: claude is not signed in; run \`claude auth login\` and retry. (${authLine.trim().slice(0, 200)})`)
-  const finishedWithResult = hasResultLine && /^\{"type":"result"/m.test(run.stdout || "")
+  const finishedWithResult = hasResultLine && findResult(run.stdout || "") !== null
   if (run.status !== 0 && !finishedWithResult) throw new Error(`${what}: claude exited with ${run.status}. Output: ${output.trim().slice(0, 200)}`)
 }
 
-// Run one query in a fresh fixture, with the plugin unless this is the baseline run.
-function runQuery(query, options, parentDir) {
+// Return the parsed final result event of a stream-json transcript, or null; key order differs between CLI versions.
+function findResult(stdout) {
+  for (const line of stdout.split("\n").reverse()) {
+    if (!line.includes('"type":"result"')) continue
+    try {
+      const event = JSON.parse(line)
+      if (event.type === "result") return event
+    } catch {
+      continue
+    }
+  }
+  return null
+}
+
+// Read cost, token, turn, and duration figures from the result event; zeros when there is none.
+function readStats(stdout) {
+  const result = findResult(stdout) || {}
+  const usage = result.usage || {}
+  const keys = ["input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens"]
+  // Add one usage counter to the running total.
+  const addUsage = (sum, key) => sum + (usage[key] || 0)
+  const tokens = keys.reduce(addUsage, 0)
+  return { costUsd: result.total_cost_usd || 0, tokens, turns: result.num_turns || 0, ms: result.duration_ms || 0, capped: result.subtype === "error_max_turns" }
+}
+
+// Run one case in a fresh fixture, with the plugin unless this is the baseline run.
+function runQuery(evalCase, options, parentDir) {
+  const { query } = evalCase
   const workDir = createFixture(parentDir)
   const settings = JSON.stringify({ enabledPlugins: { [INSTALLED_PLUGIN_ID]: false } })
-  const args = ["-p", query, "--settings", settings,
+  // Project and local sources only, so the user's own rules and settings cannot mask the skill text under test.
+  const args = ["-p", query, "--settings", settings, "--setting-sources", "project,local",
     "--model", options.model, "--max-turns", String(options.maxTurns), "--output-format", "stream-json", "--verbose",
     "--allowedTools", ALLOWED_TOOLS, "--strict-mcp-config"]
   // The router prefers an installed ~/.agents/skills copy, so name this checkout or the run grades an older release.
@@ -106,7 +137,8 @@ function runQuery(query, options, parentDir) {
   if (!options.baseline) args.push("--plugin-dir", REPO_ROOT, "--append-system-prompt", skillSource)
   const run = spawnSync("claude", args, { cwd: workDir, encoding: "utf8", input: "", timeout: CASE_TIMEOUT_MS, maxBuffer: 64 * 1024 * 1024 })
   assertRunSucceeded(run, `case "${query.slice(0, 50)}"`, { hasResultLine: true })
-  return renderTranscript(run.stdout || "")
+  const stdout = run.stdout || ""
+  return { transcript: renderTranscript(stdout), ...readStats(stdout) }
 }
 
 // Render one expected behavior as a numbered rubric line.
@@ -120,7 +152,7 @@ function gradeTranscript(evalCase, transcript, options, judgeDir) {
   const rubric = expected.map(numberedLine).join("\n")
   const prompt = `Grade this agent transcript. For each numbered expected behavior answer true only if the transcript clearly shows it.\n` +
     `Reply with a JSON array of ${expected.length} booleans and nothing else.\n\nTask: ${evalCase.query}\n\nExpected:\n${rubric}\n\nTranscript:\n${transcript}`
-  const run = spawnSync("claude", ["-p", prompt, "--model", options.judge, "--max-turns", "1", "--output-format", "text"],
+  const run = spawnSync("claude", ["-p", prompt, "--model", options.judge, "--setting-sources", "project,local", "--max-turns", "1", "--output-format", "text"],
     { cwd: judgeDir, encoding: "utf8", input: "", timeout: JUDGE_TIMEOUT_MS })
   assertRunSucceeded(run, `judge for "${evalCase.query.slice(0, 50)}"`)
   const match = (run.stdout || "").match(/\[[^\]]*\]/)
@@ -142,7 +174,33 @@ function dumpTranscript(dir, skill, evalCase, transcript, verdicts) {
   fs.writeFileSync(path.join(dir, name), `${evalCase.query}\n${JSON.stringify(verdicts)}\n\n${transcript}\n`)
 }
 
-// Run every selected case, print a per-case line, and finish with a total score.
+// Run and grade one case once, print its line, and return the figures for the totals.
+function runCase(skill, evalCase, options, parentDir) {
+  const run = runQuery(evalCase, options, parentDir)
+  if (LIMIT_PATTERN.test(run.transcript)) throw new Error(`usage limit reached at "${evalCase.query.slice(0, 50)}"; scores so far are partial`)
+  const verdicts = gradeTranscript(evalCase, run.transcript, options, parentDir)
+  if (options.dumpDir) dumpTranscript(options.dumpDir, skill, evalCase, run.transcript, verdicts)
+  const passed = verdicts.filter(Boolean).length // count the behaviors the judge confirmed
+  const status = passed === verdicts.length ? "OK  " : "MISS"
+  const figures = `$${run.costUsd.toFixed(3)} ${Math.round(run.tokens / 1000)}k ${run.turns}t ${Math.round(run.ms / 1000)}s${run.capped ? " capped" : ""}`
+  console.log(`${status} ${skill.padEnd(16)} ${passed}/${verdicts.length} ${figures.padEnd(28)} ${evalCase.query.slice(0, 60)}`)
+  return { passed, total: verdicts.length, costUsd: run.costUsd, tokens: run.tokens, capped: run.capped ? 1 : 0 }
+}
+
+// Run every selected case once and sum the figures.
+function runOnce(evals, options, parentDir) {
+  const sum = { passed: 0, total: 0, costUsd: 0, tokens: 0, capped: 0 }
+  for (const { skill, cases } of evals) {
+    for (const evalCase of cases) {
+      if (!evalCase.query.includes(options.caseText)) continue
+      const figures = runCase(skill, evalCase, options, parentDir)
+      for (const key of Object.keys(sum)) sum[key] += figures[key]
+    }
+  }
+  return sum
+}
+
+// Run the selection --repeat times and print each total plus the score spread.
 function main() {
   const options = parseOptions(process.argv.slice(2))
   const probe = spawnSync("claude", ["--version"], { encoding: "utf8" })
@@ -150,26 +208,21 @@ function main() {
   const evals = loadEvals(options.skill)
   if (evals.length === 0) throw new Error(`no evals found for: ${options.skill}`)
 
-  const parentDir = fs.mkdtempSync(path.join(os.tmpdir(), "ask-behavior-eval-"))
-  let passed = 0
-  let total = 0
+  // On Windows the temp directory sits inside the user profile, whose rules would load as project rules.
+  const fixtureBase = process.platform === "win32" && process.env.PUBLIC ? process.env.PUBLIC : os.tmpdir()
+  const parentDir = fs.mkdtempSync(path.join(fixtureBase, "ask-behavior-eval-"))
+  const scores = []
   try {
-    for (const { skill, cases } of evals) {
-      for (const evalCase of cases) {
-        const transcript = runQuery(evalCase.query, options, parentDir)
-        if (LIMIT_PATTERN.test(transcript)) throw new Error(`usage limit reached at "${evalCase.query.slice(0, 50)}"; scores so far are partial`)
-        const verdicts = gradeTranscript(evalCase, transcript, options, parentDir)
-        if (options.dumpDir) dumpTranscript(options.dumpDir, skill, evalCase, transcript, verdicts)
-        const hits = verdicts.filter(Boolean).length // count the behaviors the judge confirmed
-        passed += hits
-        total += verdicts.length
-        console.log(`${hits === verdicts.length ? "OK  " : "MISS"} ${skill.padEnd(16)} ${hits}/${verdicts.length} ${evalCase.query.slice(0, 60)}`)
-      }
+    for (let run = 1; run <= options.repeat; run += 1) {
+      const sum = runOnce(evals, options, parentDir)
+      scores.push(sum.passed)
+      console.log(`\nrun ${run}: score ${sum.passed}/${sum.total}, cost $${sum.costUsd.toFixed(2)}, tokens ${Math.round(sum.tokens / 1000)}k, capped ${sum.capped}`)
     }
   } finally {
     fs.rmSync(parentDir, { recursive: true, force: true })
   }
-  console.log(`\nscore ${passed}/${total} (model ${options.model}, judge ${options.judge}, ${options.baseline ? "baseline" : "with skills"})`)
+  const source = options.baseline ? "baseline" : "with skills"
+  console.log(`score min ${Math.min(...scores)} max ${Math.max(...scores)} (model ${options.model}, judge ${options.judge}, ${source})`)
 }
 
 // Report a stopped run as one clear line and a non-zero exit instead of a stack trace.

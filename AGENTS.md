@@ -64,7 +64,7 @@ Commit regenerated output together with the source change. CI fails on a diff.
 
 ## Workflow
 
-The canonical mandate is `rules/workflow.md`; installers copy it into each host's rules, so it is not repeated here. In short: pick the most specific workflow skill before substantial work, delegate independent research, validation, review, and audit, and never declare release readiness without independent evidence.
+The canonical mandate is `rules/workflow.md`; installers copy it into each host's rules, so it is not repeated here. In short: pick the most specific workflow skill before substantial work, delegate research, validation, review, and audit when risk requires it or a separate context materially improves the evidence, and never declare release readiness without independent evidence.
 
 ### Evidence reuse
 

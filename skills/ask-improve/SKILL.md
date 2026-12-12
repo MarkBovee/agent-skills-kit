@@ -3,7 +3,7 @@ name: ask-improve
 disable-model-invocation: true
 description: "Improve: Audits a codebase (correctness, security, performance, tech debt), plans and runs fixes, or does a focused refactor. Use for audits and cleanups."
 execution_tier: standard
-delegation_default: prefer-subagent
+delegation_default: auto
 triggers:
   - improve
   - audit
@@ -46,7 +46,7 @@ Skip when:
 ## Audit flow
 
 1. **Recon**: detect repo layout, conventions, commands, existing docs/ADRs, intent signals (TODOs, flags, stubs, PRDs, roadmap)
-2. **Audit**: run category audits, including code-smell scanning and applicable hard coding/style rules. Inspect every function-like construct in scope for required intent comments and run the repository's source-comment check when available; each finding is evidence-grounded (`file:line`)
+2. **Audit**: run category audits, including code-smell scanning and applicable hard coding/style rules. Each finding is evidence-grounded (`file:line`)
 3. **Plan**: convert findings into self-contained, executor-ready plans with drift checks, verification gates, hard boundaries, and escape hatches
 4. **Follow-through**: `execute <plan>`, `reconcile`, `next`, `branch`
 

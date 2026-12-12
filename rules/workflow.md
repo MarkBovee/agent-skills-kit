@@ -8,7 +8,7 @@
 - Where the host runs dynamic workflows, offer one (what it does, agent count, rough cost) instead of hand-coordinated subagents when the work fans out over about ten or more independent items that each need judgment, or needs many independent cross-checks; purely mechanical edits stay a Batch or scripted pass. Start it only after the user opts in; a task that merely fits is not an opt-in. Settle scope first, name a model tier per stage, and keep the review and audit gates outside the run.
 - Never declare merge, release, or tag readiness from self-review alone. Release-sensitive work needs independent validation, review, audit, and release-gate evidence from outside implementer context.
 - Keep repository-specific names task-local, never generic workflow behavior.
-- Gate once on the final diff, never while iterating. Every review or audit dispatch states scope paths, a tool-call ceiling, and the validation evidence already gathered, and asks for P0/P1 only; P2 notes become follow-ups, not new rounds. A delta gate runs only for a behavior change and only the gate that matches the finding.
+- Gate once on the final diff, never while iterating. Every review or audit dispatch states scope paths and the validation evidence already gathered, and asks for P0/P1 only (a tool-call ceiling is an optional safety net); P2 notes become follow-ups, not new rounds. A delta gate runs only for a behavior change and only the gate that matches the finding.
 - Run evals and their judges on the smallest model tier that can do the job (`light`; Haiku on Claude). Use a larger one only with a stated reason and the user's approval.
 
 ## Compact instructions

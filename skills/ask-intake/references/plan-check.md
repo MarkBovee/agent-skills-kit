@@ -5,7 +5,7 @@ The plan-check gate for significant and release-sensitive work. A goldfish runs 
 ## Dispatch (planner side)
 
 1. Write the plan document first; the goldfish checks the file, not a summary.
-2. Start a fresh read-only subagent. Give it the plan path, the commit the plan was written against, this file's path, a tool-call ceiling, and nothing else: no recap of the conversation, no "the user wants", no hints about known weak spots.
+2. Start a fresh read-only subagent. Give it the plan path, the commit the plan was written against, this file's path, and nothing else (a tool-call ceiling is an optional safety net): no recap of the conversation, no "the user wants", no hints about known weak spots.
 3. Record the result as one `PLAN_CHECK` row in the plan's gate ledger (`Gate | Result | By | Diff`): the result, who ran it with the tokens it cost in the By cell, and `<plan path>@<commit>` as the Diff.
 4. Fix every P0/P1 in the plan, or record why it does not apply. P2 notes become follow-ups, not a new round. Run the goldfish again only when a fix changes scope or the checklist shape.
 

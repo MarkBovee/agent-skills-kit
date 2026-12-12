@@ -108,7 +108,7 @@ write_current_skill_manifest() {
 
   for skill_dir in "$source_dir"/*; do
     [ -d "$skill_dir" ] || continue
-    basename "$skill_dir" >> "$output_path"
+    skill_dir="${skill_dir%/}"; printf '%s\n' "${skill_dir##*/}" >> "$output_path"
   done
 }
 
@@ -156,7 +156,7 @@ write_current_file_manifest() {
 
   for file_path in "$source_dir"/*; do
     [ -f "$file_path" ] || continue
-    basename "$file_path" >> "$output_path"
+    printf '%s\n' "${file_path##*/}" >> "$output_path"
   done
 }
 

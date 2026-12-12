@@ -172,7 +172,7 @@ function buildSessionContext() {
   return [
     ...routingContextLines(),
     `After code edits, complete risk-appropriate validation first; ${skillReadAction(SKILL_CODE_REVIEW)} only when the workflow includes a REVIEW gate.`,
-    "Cost-aware default: bounded mechanical chores such as version bumps, changelog edits, and release-prep updates start with a cheap subagent when available; escalate only when scope expands.",
+    "Cost-aware option: a bounded mechanical chore (version bump, changelog, release prep) can go to a cheap subagent when the host allows it and that saves main context; otherwise do it directly.",
     mandate ? `Workflow mandate:\n${mandate}` : "",
   ].filter(Boolean).join("\n")
 }

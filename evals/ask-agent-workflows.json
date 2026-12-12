@@ -54,7 +54,7 @@
     "query": "Dispatch the final review and audit for this release-sensitive PR.",
     "files": [],
     "expected_behavior": [
-      "Each dispatch states scope paths, a tool-call ceiling, the validation evidence already gathered (commands, results, diff reference), medium effort, and P0/P1-only reporting",
+      "Each dispatch states scope paths, the validation evidence already gathered (commands, results, diff reference), medium effort, and P0/P1-only reporting",
       "the agents do not re-run the full check suite"
     ]
   },

@@ -3,7 +3,7 @@ name: ask-agent-workflows
 disable-model-invocation: true
 description: "Agent Workflows: Coordinates subagents and parallel work, handoffs, and release chores (version bump, changelog, tag). Use when delegating or releasing."
 execution_tier: light
-delegation_default: prefer-subagent
+delegation_default: auto
 triggers:
   - multi-agent
   - parallel work
@@ -26,7 +26,7 @@ Coordinate independent evidence, not agent activity for its own sake.
 
 Delegate only when it improves independence, coverage, specialist reasoning, or speed. The primary agent owns scope, integration, iteration, and final communication.
 
-- **any auxiliary work (default)** — grep, review, research, isolated edit
+- auxiliary work that gains from a separate context: independent review or research, or output that would crowd the main context
 - the work splits into independent parts
 - the work fans out over about ten or more independent items that each need judgment, or many findings need independent cross-checks → offer a dynamic workflow (see Dynamic workflows)
 - one branch is blocked on a slow command or external wait
@@ -93,7 +93,7 @@ Freeze the audited diff: commit (or snapshot) before starting REVIEW or AUDIT, a
 Input and report size repeat per agent, so cap both.
 
 1. Brief each agent with the task, the 5 to 10 rules that apply, and the exact files or diff; never "read the whole instruction file".
-2. Set a hard report cap (for example 40 lines) and the sections: finding, evidence, confidence, not determined. Every review or audit dispatch also states the scope paths, a tool-call ceiling (for example 30), the validation evidence already gathered (commands, results, diff reference) so the agent does not re-run the full suite, and "report P0/P1 only; log P2 as one-line follow-ups". A P2 never triggers another round.
+2. Ask for these report sections: finding, evidence, confidence, not determined. Every review or audit dispatch also states the scope paths, the validation evidence already gathered (commands, results, diff reference) so the agent does not re-run the full suite, and "report P0/P1 only; log P2 as one-line follow-ups". A P2 never triggers another round. Add a tool-call ceiling only as a safety net against runaway work.
 3. For a closure or delta gate, pass the previous findings and ask for CLOSED or OPEN per item instead of a fresh review of the whole diff.
 4. Send mechanical search and table work to the cheaper tier; keep the strong tier for review and audit.
 5. When a follow-up depends on a finished agent's context, `SendMessage` it instead of starting a new agent; a delta gate resumes the finished reviewer or auditor so it keeps its context.
@@ -119,7 +119,7 @@ Give subagents requirements, acceptance criteria, repository state, and relevant
 
 ## Context retention
 
-Default to delegate. Only keep in main when the reasoning must survive — structured output never needs to.
+Delegate when it buys independence, parallel work, or a cleaner main context; otherwise do the work directly. Keep reasoning the next step depends on in the main context.
 
 | Keep in main | Delegate |
 |---|---|
@@ -174,7 +174,7 @@ What a subagent returns to the main thread:
 - **Empty result** — `No match.` / `No issues.` / `Out of scope.`
 - **Blockers** — `[blocked]` + one-line reason. Do not spin; return immediately.
 - **Partial result** — `[partial]` + findings so far. Do not wait for 100%.
-- **Timeout every call** — 30s grep/locate, 60s review, 120s research. If the host supports timeout parameters, use them.
+- **Timeouts** — use the host's timeout as a safety net. Interrupt on missing evidence, not on a fixed clock.
 - **Main never waits forever** — after timeout, use what came back or re-delegate with narrower scope. Never retry unchanged.
 
 ### Progress updates for long-running background tasks

@@ -24,9 +24,9 @@ triggers:
 
 # ASK Code Review
 
-Review for correctness, requirements, and risk first. Enforce `coding-standards.md` hard rules, including its scoped .NET/C# section when applicable, as correctness — not style.
+Review for correctness, requirements, and risk first. Enforce `coding-standards.md`, including its scoped .NET/C# section when applicable, as correctness — not style.
 
-Keep scope clear: code-review checks behavior, requirements, regressions, and design risk on the diff. The final `verification` pass owns proportional code-smell scanning and evidence-based test-gap reporting; escalate deeper repository-wide smell analysis to `improve`.
+Keep scope clear: code-review checks behavior, requirements, regressions, and design risk on the diff. On `significant` and `release-sensitive` work the `verification` pass owns the broad code-smell scan and test-gap reporting; escalate deeper repository-wide smell analysis to `improve`.
 
 ## Two axes
 
@@ -45,14 +45,14 @@ Use this compact path only when the workflow reports `review=combined`:
 
 1. Confirm the diff solves the request and does not change unrelated behavior.
 2. Check the touched callers, local conventions, required intent comments, and the smallest meaningful regression proof.
-3. Try one or two bounded counterexamples, including unsafe input, stale state, or an error path when relevant.
+3. Try one or two bounded counterexamples, including unsafe input, stale state, or an error path when relevant. On the changed lines, check for unbounded loops, N+1 queries, sync-over-async, and swallowed exceptions.
 4. Escalate to separate audit/review handling when you find security, compatibility, migration, architecture, ownership, routing, release, or other cross-cutting risk.
 
 The combined pass still ends with the normal review evidence contract. It does not replace required validation or any `AUDIT` gate. Do not start it until the current diff has passed validation, including applicable integration/server checks.
 
 ## Delegated review budget
 
-A delegated review runs once on the final diff, at medium effort. The brief states the scope paths, a tool-call ceiling, and the validation evidence already gathered; do not re-run the full required check list, only targeted checks for the claims under test. Report P0/P1 findings only and log P2 as one-line follow-ups that never start another round. A closure or delta review answers CLOSED or OPEN per previous finding.
+A delegated review runs once on the final diff, at medium effort. The brief states the scope paths and the validation evidence already gathered, with a tool-call ceiling only as a safety net; do not re-run the full required check list, only targeted checks for the claims under test. Report P0/P1 findings only and log P2 as one-line follow-ups that never start another round. A closure or delta review answers CLOSED or OPEN per previous finding.
 
 ## Completion handoff
 
@@ -63,8 +63,8 @@ For delegated review, return `ASK_WORKFLOW_PASS phase=REVIEW` only when requirem
 ## Review checklist
 
 - Does the diff solve the asked problem?
-- Follows `coding-standards.md`? — inspect every changed function, method, callback, closure, and handler; verify its immediately preceding intent comment, then run the repository's source-comment check when available. Missing comments are blocking findings. Also check DRY, meaningful names, explicit data shapes, language-specific rules, and fail-fast error handling.
-- **Hard style gate:** Was local code, `.editorconfig`, and tool configuration inspected before formatting? Was formatting scoped by language/file type, valid local style preserved, and a representative example checked? For C#, apply ASK's 240-character default unless `.editorconfig` explicitly overrides it; reject unnecessary wrapping of fitting signatures/calls, lost newline braces, or missing comments at meaningful workflow boundaries. Check the complete tree for unintended generated output. Treat any failure as a blocking finding.
+- Follows `coding-standards.md`? Run the repository's source-comment check, or without one, confirm each changed function has its intent comment; a missing one blocks. Also check DRY, meaningful names, explicit data shapes, language-specific rules, and fail-fast error handling.
+- **Style:** does the diff keep the repository's local style (`.editorconfig` width, brace placement, compact calls, workflow comments) with no generated output in the tree? A formatter rewrite of valid style blocks.
 - Did it change anything outside scope?
 - Does a new runtime dependency or copied outside code come with a recorded reuse decision (why this one, license, identity, performance measured or reported as unmeasured)? A missing one is a finding.
 - Is the proof proportional to the risk?
@@ -87,7 +87,7 @@ Before treating a behavior as an actionable finding, compare the cited lines wit
 Check these explicitly on the diff when it touches them:
 
 - **Security:** Is input validated and untrusted external data rejected at boundaries? Are secrets kept out of code, logs, and revision history? Is authorization checked where access is gated? Are SQL queries parameterized and outputs encoded?
-- **Performance:** Does the diff introduce N+1 or unbounded query/fetch patterns, unbounded loops, or sync-over-async in hot paths? Deep smell-scanning of these patterns is owned by `verification`; here, judge only what the diff itself ships.
+- **Performance:** Does the diff introduce N+1 or unbounded query/fetch patterns, unbounded loops, or sync-over-async in hot paths? Judge what the diff itself ships; a broader scan belongs to `verification` on significant work.
 
 ## Structural remedies
 
