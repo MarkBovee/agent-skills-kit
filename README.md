@@ -170,7 +170,7 @@ The decision tree, risk lifecycle, and cost-aware execution profile are in [docs
 | Hand over | `summary`, `handoff` | Explain what changed and what is proven so you own the result; brief the next agent. |
 | Improve | `improve`, `session-review` | Audit and refactor; reflect on a session and file follow-ups. |
 | Coordinate | `agent-workflows`, `write-skill` | Coordinate subagents and release chores; write and revise skills. |
-| Product | `design`, `design-review`, `pixel-art` | Build interfaces beyond bland defaults; filter them for AI-default patterns; draw and animate pixel art in code. |
+| Product | `design`, `design-review`, `pixel-art` | Build interfaces beyond bland defaults; filter them for AI-default patterns; draw and animate pixel art in code, from a reference image or from scratch. |
 | Write | `documentation` (`ask-documentation`), `text-writing` | Maintain documentation and write text that sounds human. |
 | Operate | `gh-inbox`, `observability` | Triage a repository's GitHub issues; add logging, metrics, tracing, and alerting. |
 
@@ -278,3 +278,5 @@ Edit `skills/*/SKILL.md`, then run `node ./scripts/export-platform-skills.js`; g
 ## License
 
 MIT, see [LICENSE](./LICENSE). Copyright (c) 2026 Mark Bovee.
+
+The pixel-art core in `skills/ask-pixel-art/scripts/pixel.js` comes from [mankidev/codixel](https://github.com/mankidev/codixel), MIT, Copyright (c) 2026 mankidev ([license](./skills/ask-pixel-art/scripts/LICENSE)).

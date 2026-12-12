@@ -209,6 +209,11 @@ function checkReviewAuditGuidance() {
   }
 }
 
+// Compare whole files by content: exports are written with LF, a Windows checkout may hold CRLF sources.
+function normalizeLineEndings(content) {
+  return content.replace(/\r\n/g, "\n")
+}
+
 // Verify model routing stays explicit in canonical skills and generated exports.
 function checkModelRoutingGuidance() {
   const routingPath = "skills/ask-agent-workflows/references/model-routing.md"
@@ -248,7 +253,7 @@ function checkModelRoutingGuidance() {
     const generatedRouting = fs.readFileSync(generatedRoutingPath, "utf8")
     const generatedWorkflow = fs.readFileSync(generatedWorkflowPath, "utf8")
     const generatedDevelop = fs.readFileSync(generatedDevelopPath, "utf8")
-    check(`${platform} export preserves the model routing reference`, generatedRouting === routingGuidance)
+    check(`${platform} export preserves the model routing reference`, normalizeLineEndings(generatedRouting) === normalizeLineEndings(routingGuidance))
     check(`${platform} export preserves the delegation routing rule`,
       readMarkdownSection(generatedWorkflow, "Subagent tier & budget") === routingSection)
     check(`${platform} export preserves the develop routing rule`,

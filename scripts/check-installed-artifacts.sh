@@ -36,6 +36,38 @@ check() {
   fi
 }
 
+# Git Bash without Developer Mode copies instead of linking, so link assertions cannot hold there.
+can_symlink() {
+  local probe result=1
+  probe="$(mktemp -d "${TMPDIR:-/tmp}/ask-link-probe.XXXXXX")"
+  mkdir "$probe/target"
+  ln -s "$probe/target" "$probe/link" 2>/dev/null && [[ -L "$probe/link" ]] && result=0
+  rm -rf "$probe"
+  return "$result"
+}
+
+# Record a link assertion, or say it was skipped where the platform cannot create links.
+check_link() {
+  if can_symlink; then check "$1" "$2"; else echo "  skip  $1 (no symlink support)"; fi
+}
+
+# Fake npm for scenarios that never load the OpenCode plugin: a real install takes minutes on Windows.
+make_npm_shim() {
+  local dir="$1"
+  mkdir -p "$dir"
+  cat > "$dir/npm" <<'EOF'
+#!/usr/bin/env sh
+while [ "$#" -gt 0 ]; do
+  if [ "$1" = "--prefix" ]; then prefix="$2"; fi
+  shift
+done
+mkdir -p "$prefix/node_modules/@opencode/plugin"
+printf '{"version":"2.0.3"}\n' > "$prefix/node_modules/@opencode/plugin/package.json"
+printf '{}\n' > "$prefix/package-lock.json"
+EOF
+  chmod +x "$dir/npm"
+}
+
 # Assert `grep -qF` on a file matches the expected outcome ("present"/"absent").
 assert_grep() {
   local label="$1" file="$2" needle="$3" expect="${4:-present}"
@@ -281,12 +313,12 @@ assert_installed_strings() {
     "$(node -e "const p=require(process.argv[1]); process.stdout.write(p.version==='2.0.3'?'true':'false')" "$OPENCODE_DIR/node_modules/@opencode/plugin/package.json")"
   check "installed OpenCode router has no source node_modules" \
     "$([ ! -d "$OPENCODE_DIR/plugins/agent-skills-router/node_modules" ] && printf true || printf false)"
-  if node --input-type=module -e "import(process.argv[1]).then((m)=>{if(m.default?.id!=='agent-skills-router')process.exit(1)}).catch(()=>process.exit(1))" "$OPENCODE_DIR/plugins/agent-skills-router/server.mjs"; then
+  if node --input-type=module -e "import u from 'node:url'; import(u.pathToFileURL(process.argv[1]).href).then((m)=>{if(m.default?.id!=='agent-skills-router')process.exit(1)}).catch(()=>process.exit(1))" "$OPENCODE_DIR/plugins/agent-skills-router/server.mjs"; then
     check "installed OpenCode router imports from the target root" true
   else
     check "installed OpenCode router imports from the target root" false
   fi
-  if node --input-type=module -e "import(process.argv[1]).then((m)=>{if(typeof m.mergeActiveSkills!=='function')process.exit(1)}).catch(()=>process.exit(1))" "$OPENCODE_DIR/plugins/agent-skills-router/sidebar-status.js"; then
+  if node --input-type=module -e "import u from 'node:url'; import(u.pathToFileURL(process.argv[1]).href).then((m)=>{if(typeof m.mergeActiveSkills!=='function')process.exit(1)}).catch(()=>process.exit(1))" "$OPENCODE_DIR/plugins/agent-skills-router/sidebar-status.js"; then
     check "installed OpenCode TUI helper imports from the target root" true
   else
     check "installed OpenCode TUI helper imports from the target root" false
@@ -388,7 +420,7 @@ run_claude_installer() {
     OPENCODE_DIR="$root/opencode" \
     CLAUDE_DIR="$root/claude" \
     ASK_CLAUDE_MODE="${ASK_CLAUDE_MODE_OVERRIDE:-auto}" \
-    PATH="${shim_dir:+$shim_dir:}$PATH" \
+    PATH="${shim_dir:+$shim_dir:}${NPM_SHIM_DIR:+$NPM_SHIM_DIR:}$PATH" \
     bash "${INSTALLER_ROOT:-$REPO_ROOT}/scripts/install.sh" "$@" >"$log" 2>&1
 }
 
@@ -419,16 +451,17 @@ EOF
   chmod +x "$dir/claude"
 }
 
-# Exercise the Claude Code install paths: fresh, user-owned skills, legacy link, plugin, fallback, uninstall.
-check_claude_scenarios() {
+# Claude Code install paths in skills mode: fresh, user-owned skills, legacy link, uninstall.
+check_claude_skills_scenarios() {
   local base
   base="$(mktemp -d "${TMPDIR:-/tmp}/ask-claude-check.XXXXXX")"
-  echo "Claude Code installer scenarios (sandbox: $base)…"
+  local NPM_SHIM_DIR="$base/npm-shim"
+  make_npm_shim "$NPM_SHIM_DIR"
 
   # Scenario A: fresh machine, skills mode creates the Claude dir, links skills, writes generated rules.
   local a="$base/a"; mkdir -p "$a"
   ASK_CLAUDE_MODE_OVERRIDE=skills run_claude_installer "$a" "$a/log" "" || check "claude fresh install succeeds" false "$(tail -5 "$a/log" | tr '\n' ' ')"
-  check "claude fresh install links ask-develop" "$([ -L "$a/claude/skills/ask-develop" ] && printf true || printf false)"
+  check_link "claude fresh install links ask-develop" "$([ -L "$a/claude/skills/ask-develop" ] && printf true || printf false)"
   check "claude skill root stays a real directory" "$([ -d "$a/claude/skills" ] && [ ! -L "$a/claude/skills" ] && printf true || printf false)"
   assert_grep "claude rules come from the shared workflow mandate" "$a/claude/rules/agent-skills-kit.md" "# ASK Workflow Mandate" present
   assert_grep "claude rules explain the ask- ids" "$a/claude/rules/agent-skills-kit.md" 'the id `ask-<name>`' present
@@ -446,7 +479,7 @@ check_claude_scenarios() {
   ASK_CLAUDE_MODE_OVERRIDE=skills run_claude_installer "$b" "$b/log" "" || check "claude install with user skill succeeds" false
   ASK_CLAUDE_MODE_OVERRIDE=skills run_claude_installer "$b" "$b/log2" "" || check "claude refresh with user skill succeeds" false
   check "claude install preserves a user-owned skill" "$([ -f "$b/claude/skills/my-own/SKILL.md" ] && printf true || printf false)"
-  check "claude install still links ASK skills next to it" "$([ -L "$b/claude/skills/ask-intake" ] && printf true || printf false)"
+  check_link "claude install still links ASK skills next to it" "$([ -L "$b/claude/skills/ask-intake" ] && printf true || printf false)"
   check "claude install preserves a user-owned command" "$([ -f "$b/claude/commands/my-own.md" ] && [ -f "$b/claude/commands/intake.md" ] && [ "$(cat "$b/claude/commands/research.md")" = mine ] && printf true || printf false)"
 
   # Scenario C: legacy whole-directory link to the shared root is migrated without touching the shared root.
@@ -456,7 +489,25 @@ check_claude_scenarios() {
   ASK_CLAUDE_MODE_OVERRIDE=skills run_claude_installer "$c" "$c/log" "" || check "claude legacy-link migration succeeds" false
   check "claude legacy whole-directory link becomes a real directory" "$([ -d "$c/claude/skills" ] && [ ! -L "$c/claude/skills" ] && printf true || printf false)"
   check "claude migration keeps the shared root intact" "$([ -f "$c/agents/skills/other-tool-skill/SKILL.md" ] && printf true || printf false)"
-  check "claude migration hides foreign shared skills from Claude" "$([ ! -e "$c/claude/skills/other-tool-skill" ] && printf true || printf false)"
+  check_link "claude migration hides foreign shared skills from Claude" "$([ ! -e "$c/claude/skills/other-tool-skill" ] && printf true || printf false)"
+
+  # Scenario F: uninstall removes only ASK-owned pieces.
+  ASK_CLAUDE_MODE_OVERRIDE=skills run_claude_installer "$b" "$b/log3" "" --uninstall-claude || check "claude uninstall succeeds" false
+  check_link "claude uninstall removes ASK skill links" "$([ ! -e "$b/claude/skills/ask-intake" ] && printf true || printf false)"
+  check "claude uninstall removes ASK commands and keeps user-owned ones" "$([ ! -e "$b/claude/commands/intake.md" ] && [ -f "$b/claude/commands/my-own.md" ] && [ -f "$b/claude/commands/research.md" ] && printf true || printf false)"
+  check "claude uninstall removes generated rules" "$([ ! -e "$b/claude/rules/agent-skills-kit.md" ] && printf true || printf false)"
+  check "claude uninstall removes generated coding standards" "$([ ! -e "$b/claude/rules/coding-standards.md" ] && [ ! -e "$b/claude/rules/coding-standards-csharp.md" ] && printf true || printf false)"
+  check "claude uninstall keeps the user-owned skill" "$([ -f "$b/claude/skills/my-own/SKILL.md" ] && printf true || printf false)"
+
+  rm -rf "$base"
+}
+
+# Claude plugin route: install, fallback, and release-worktree registration.
+check_claude_plugin_scenarios() {
+  local base
+  base="$(mktemp -d "${TMPDIR:-/tmp}/ask-claude-check.XXXXXX")"
+  local NPM_SHIM_DIR="$base/npm-shim"
+  make_npm_shim "$NPM_SHIM_DIR"
 
   # Scenario D: with a claude CLI the plugin route is used and no per-skill links are created.
   local d="$base/d"; mkdir -p "$d"
@@ -471,18 +522,28 @@ check_claude_scenarios() {
   local e="$base/e"; mkdir -p "$e"
   make_claude_shim "$e/shim" yes
   run_claude_installer "$e" "$e/log" "$e/shim" || check "claude plugin fallback install succeeds" false "$(tail -5 "$e/log" | tr '\n' ' ')"
-  check "claude plugin failure falls back to per-skill links" "$([ -L "$e/claude/skills/ask-develop" ] && printf true || printf false)"
+  check_link "claude plugin failure falls back to per-skill links" "$([ -L "$e/claude/skills/ask-develop" ] && printf true || printf false)"
 
   # Scenario G: an ephemeral release worktree is never registered as a directory marketplace, and a dangling
   # registration left by an earlier run is replaced.
   local g="$base/g"; mkdir -p "$g"
   make_claude_shim "$g/shim" no
   printf 'Configured marketplaces:\n\n  ❯ agent-skills-kit\n    Source: Directory (%s/agent-skills-kit-release-gone)\n' "$g" > "$g/shim/marketplace-list.txt"
-  ln -s "$REPO_ROOT" "$g/agent-skills-kit-release-abc123"
+  node -e "require('fs').symlinkSync(process.argv[1], process.argv[2], 'junction')" "$REPO_ROOT" "$g/agent-skills-kit-release-abc123"
   INSTALLER_ROOT="$g/agent-skills-kit-release-abc123" run_claude_installer "$g" "$g/log" "$g/shim" || check "claude release-worktree install succeeds" false "$(tail -5 "$g/log" | tr '\n' ' ')"
   assert_grep "claude release install registers the GitHub source" "$g/shim/calls.log" "plugin marketplace add MarkBovee/agent-skills-kit" present
   assert_grep "claude release install never registers the temporary path" "$g/shim/calls.log" "marketplace add $g" absent
   assert_grep "claude release install removes the dangling marketplace" "$g/shim/calls.log" "plugin marketplace remove agent-skills-kit" present
+
+  rm -rf "$base"
+}
+
+# Claude marketplace registration and the bootstrap/update heal step.
+check_claude_marketplace_scenarios() {
+  local base
+  base="$(mktemp -d "${TMPDIR:-/tmp}/ask-claude-check.XXXXXX")"
+  local NPM_SHIM_DIR="$base/npm-shim"
+  make_npm_shim "$NPM_SHIM_DIR"
 
   # Scenario H: a live user-chosen directory marketplace is left registered.
   local h="$base/h"; mkdir -p "$h/mine"
@@ -526,18 +587,25 @@ check_claude_scenarios() {
   assert_grep "claude bootstrap.ps1 runs the marketplace heal after installing" "$REPO_ROOT/scripts/bootstrap.ps1" "Repair-ClaudeMarketplace" present
   assert_grep "claude update.ps1 runs the marketplace heal after installing" "$REPO_ROOT/scripts/update.ps1" "Repair-ClaudeMarketplace" present
 
-  # Scenario F: uninstall removes only ASK-owned pieces.
-  ASK_CLAUDE_MODE_OVERRIDE=skills run_claude_installer "$b" "$b/log3" "" --uninstall-claude || check "claude uninstall succeeds" false
-  check "claude uninstall removes ASK skill links" "$([ ! -e "$b/claude/skills/ask-intake" ] && printf true || printf false)"
-  check "claude uninstall removes ASK commands and keeps user-owned ones" "$([ ! -e "$b/claude/commands/intake.md" ] && [ -f "$b/claude/commands/my-own.md" ] && [ -f "$b/claude/commands/research.md" ] && printf true || printf false)"
-  check "claude uninstall removes generated rules" "$([ ! -e "$b/claude/rules/agent-skills-kit.md" ] && printf true || printf false)"
-  check "claude uninstall removes generated coding standards" "$([ ! -e "$b/claude/rules/coding-standards.md" ] && [ ! -e "$b/claude/rules/coding-standards-csharp.md" ] && printf true || printf false)"
-  check "claude uninstall keeps the user-owned skill" "$([ -f "$b/claude/skills/my-own/SKILL.md" ] && printf true || printf false)"
+  rm -rf "$base"
+}
+
+# Claude shared-link ownership across both installers.
+check_claude_ownership_scenarios() {
+  local base
+  base="$(mktemp -d "${TMPDIR:-/tmp}/ask-claude-check.XXXXXX")"
+  local NPM_SHIM_DIR="$base/npm-shim"
+  make_npm_shim "$NPM_SHIM_DIR"
 
   # Scenario H: only links into the shared skills root are ASK-owned. A refresh removes a retired link and keeps a user link
   # in a sibling directory that merely shares the root's prefix, in both installers.
   local installer h
-  for installer in sh ps1; do
+  local link_installers="sh ps1"
+  if ! can_symlink; then
+    echo "  skip  claude shared-link ownership scenarios (no symlink support)"
+    link_installers=""
+  fi
+  for installer in $link_installers; do
     h="$base/h-$installer"; mkdir -p "$h/agents/skills-backup/live" "$h/elsewhere/live" "$h/claude"
     if [ "$installer" = sh ]; then
       ASK_CLAUDE_MODE_OVERRIDE=skills run_claude_installer "$h" "$h/log" "" || check "claude $installer first install succeeds" false
@@ -547,8 +615,8 @@ check_claude_scenarios() {
       check "PowerShell installer is available for Claude link parity" false "pwsh is required"
       continue
     fi
-    ln -s "$h/agents/skills-backup/live" "$h/claude/skills/ask-user-sibling"
-    ln -s "$h/elsewhere/live" "$h/claude/skills/ask-user-elsewhere"
+    MSYS=winsymlinks:sys ln -s "$h/agents/skills-backup/live" "$h/claude/skills/ask-user-sibling"
+    MSYS=winsymlinks:sys ln -s "$h/elsewhere/live" "$h/claude/skills/ask-user-elsewhere"
     ln -s "$h/agents/skills/ask-retired" "$h/claude/skills/ask-retired"
     if [ "$installer" = sh ]; then
       ASK_CLAUDE_MODE_OVERRIDE=skills run_claude_installer "$h" "$h/log2" "" || check "claude $installer refresh succeeds" false
@@ -564,27 +632,8 @@ check_claude_scenarios() {
   rm -rf "$base"
 }
 
-main() {
-  command -v node >/dev/null 2>&1 || {
-    echo "node is required to run the installer check." >&2
-    exit 1
-  }
-
-  if [ "${ASK_CHECK_ONLY_COPILOT:-0}" = "1" ]; then
-    check_copilot_scenarios
-    [ "$failures" -eq 0 ] || { echo "$failures check(s) failed." >&2; exit 1; }
-    echo "Copilot installer scenarios passed."
-    exit 0
-  fi
-
-  if [ "${ASK_CHECK_ONLY_CLAUDE:-0}" = "1" ]; then
-    check_claude_scenarios
-    [ "$failures" -eq 0 ] || { echo "$failures check(s) failed." >&2; exit 1; }
-    echo "Claude Code installer scenarios passed."
-    exit 0
-  fi
-
-  check_copilot_scenarios
+# Install, PowerShell refresh, and stale-install migration in one isolated home.
+check_install_refresh() {
   make_sandbox
   trap 'rm -rf "$SANDBOX"' EXIT
 
@@ -644,9 +693,10 @@ main() {
     printf 'legacy\n' > "$COPILOT_DIR/prompts/ui-ux.prompt.md"
     # A retired skill leaves a dangling OpenCode link once its shared copy is removed; a user-owned dangling ask-* link must stay.
     mkdir -p "$OPENCODE_DIR/skills"
-    ln -s "$AGENTS_DIR/skills/ask-ui-ux" "$OPENCODE_DIR/skills/ask-ui-ux"
-    ln -s /nonexistent/ask-user-owned "$OPENCODE_DIR/skills/ask-user-owned"
-    ln -s "$AGENTS_DIR/skills-backup/ask-user-sibling" "$OPENCODE_DIR/skills/ask-user-sibling"
+    # winsymlinks:sys lets Git Bash create links to missing targets; Linux ignores the variable.
+    MSYS=winsymlinks:sys ln -s "$AGENTS_DIR/skills/ask-ui-ux" "$OPENCODE_DIR/skills/ask-ui-ux"
+    MSYS=winsymlinks:sys ln -s /nonexistent/ask-user-owned "$OPENCODE_DIR/skills/ask-user-owned"
+    MSYS=winsymlinks:sys ln -s "$AGENTS_DIR/skills-backup/ask-user-sibling" "$OPENCODE_DIR/skills/ask-user-sibling"
     mkdir -p "$OPENCODE_DIR/plugins/core"
     printf 'stale router core\n' > "$OPENCODE_DIR/plugins/core/router-core.js"
     printf 'user-owned plugin core\n' > "$OPENCODE_DIR/plugins/core/user-owned.js"
@@ -722,8 +772,59 @@ main() {
     "$REPO_ROOT/scripts/install.ps1" "$STALE_PRESET_DESCRIPTION" present
 
   assert_no_stale_strings
+}
 
-  check_claude_scenarios
+# Copy the working tree so a group installs without sharing the repo export lock or touching this checkout.
+clone_repo() {
+  local copy="$1/agent-skills-kit"
+  mkdir -p "$copy"
+  (cd "$REPO_ROOT" && git ls-files -z -co --exclude-standard | tar --null -T - -cf -) | tar -xf - -C "$copy"
+  git init -q "$copy"  # the installer reads the git ref of its own checkout
+  printf '%s\n' "$copy"
+}
+
+# Run independent scenario groups concurrently, then replay their output and count their failures.
+run_groups() {
+  local work group index=0
+  local -a pids=()
+  work="$(mktemp -d "${TMPDIR:-/tmp}/ask-groups.XXXXXX")"
+  for group in "$@"; do
+    mkdir -p "$work/$group"
+    ( REPO_ROOT="$(clone_repo "$work/$group")"; "$group" ) >"$work/$group.log" 2>&1 &
+    pids+=("$!")
+  done
+  for group in "$@"; do
+    local crashed=0
+    wait "${pids[$index]}" || crashed=1
+    cat "$work/$group.log"
+    failures=$((failures + $(grep -c '^  FAIL' "$work/$group.log" || true) + crashed))
+    index=$((index + 1))
+  done
+  rm -rf "$work"
+}
+
+main() {
+  command -v node >/dev/null 2>&1 || {
+    echo "node is required to run the installer check." >&2
+    exit 1
+  }
+
+  if [ "${ASK_CHECK_ONLY_COPILOT:-0}" = "1" ]; then
+    check_copilot_scenarios
+    [ "$failures" -eq 0 ] || { echo "$failures check(s) failed." >&2; exit 1; }
+    echo "Copilot installer scenarios passed."
+    exit 0
+  fi
+
+  if [ "${ASK_CHECK_ONLY_CLAUDE:-0}" = "1" ]; then
+    run_groups check_claude_skills_scenarios check_claude_plugin_scenarios check_claude_marketplace_scenarios check_claude_ownership_scenarios
+    [ "$failures" -eq 0 ] || { echo "$failures check(s) failed." >&2; exit 1; }
+    echo "Claude Code installer scenarios passed."
+    exit 0
+  fi
+
+  run_groups check_install_refresh check_copilot_scenarios check_claude_skills_scenarios \
+    check_claude_plugin_scenarios check_claude_marketplace_scenarios check_claude_ownership_scenarios
 
   echo
   if [ "$failures" -eq 0 ]; then

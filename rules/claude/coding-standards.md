@@ -2,7 +2,7 @@
 
 Language-agnostic. Applies to every file in every project unless an explicit repo-local convention overrides.
 
-## Repository Style Preservation (Hard Gate)
+## Repository Style Preservation
 
 Before formatting, refactoring, reviewing, or verifying code:
 
@@ -14,7 +14,7 @@ Before formatting, refactoring, reviewing, or verifying code:
 6. After formatting, inspect a representative user-named example and validate the intended build, tests, or formatter check. Reject the change if it rewrites valid local style.
 7. Before handoff, inspect the complete Git tree and reject unintended generated output, including tracked `bin/` or `obj/` files.
 
-This gate is mandatory. A formatter run without the inspection, scoped execution, representative check, and clean-tree check above is an invalid workflow.
+A formatter run that skips the inspection, the scoped execution, the representative check, or the clean-tree check tends to rewrite the repository's style, so complete all four before handoff.
 
 ## Core Principles
 
@@ -22,8 +22,8 @@ This gate is mandatory. A formatter run without the inspection, scoped execution
 - **Small focused functions.** One clear level of abstraction per function. Use guard clauses and early returns to keep control flow flat. Orchestrator functions may be larger when coordinating phases, but delegate real work to named helpers.
 - **Pure helpers.** Prefer side-effect-free helpers when practical. Keep orchestration separate from object construction, formatting, parsing, and normalization.
 - **Meaningful names.** Use intention-revealing names for identifiers, variables, parameters, and return values. Avoid generic `data`, `result`, `code`, `updated`.
-- **Intent comments above every function (hard rule).** Every function, method, helper, closure handler, route handler, protocol dispatcher, and static utility gets a short comment above it stating its purpose. This is non-negotiable for reviewability. For non-obvious behavior, add a brief docstring covering parameters, return value, side effects, and any preconditions or invariants.
-- **Prove comments, do not assume them.** Before a review, audit, or handoff passes, inspect every changed function-like construct against this rule and run the repository's source-comment check when one exists. A missing comment is a blocking finding, never a style nit or follow-up.
+- **Intent comments above every function.** Every function, method, helper, closure handler, route handler, protocol dispatcher, and static utility gets a short comment above it stating its purpose, so a reviewer can follow the code without reverse-engineering it. For non-obvious behavior, add a brief docstring covering parameters, return value, side effects, and any preconditions or invariants.
+- **Check comments once.** Run the repository's source-comment check on the change; without one, check the changed functions during review, or before handoff when the flow has no review. A missing comment blocks handoff.
 - **Inline `why` comments are encouraged, not optional.** Comment on *why* a decision, workaround, non-obvious tradeoff, or non-trivial branch exists — but stay focused on intent, never line-by-line narration of what the code already says. When in doubt whether a future reader would ask "why", add the comment.
 - **File-level purpose comment (when applicable).** When a file has a non-obvious general purpose beyond its name (shared module, core router, platform export target, etc.), add a short comment near the top stating the file's intent. Skip when the filename and content already make it self-evident.
 - **Markup structure comments.** In HTML and other markup, add concise start/end comments around major sections and meaningful components. Label repeated groups or items when it improves navigation and maintenance, but do not annotate every element or repeat what the tag and class already make obvious. Keep source markup readable; generated output may be minified only when comments and content-sensitive blocks are preserved as required.
@@ -47,7 +47,7 @@ This gate is mandatory. A formatter run without the inspection, scoped execution
 Language-specific rules live in `coding-standards-<language>.md` and load when a matching file is read or edited. Extensionless scripts match no pattern, so read `coding-standards-shell.md` yourself before editing one.
 
 - **No fully qualified type names** where imports resolve them.
-- **No `dynamic` or its equivalents.** Use strongly-typed classes, `object` with safe casting, or language-native discriminated unions.
+- **No `dynamic` or its equivalents.** Use named types or discriminated unions. `object` with safe casting only at a boundary where the shape is not known.
 - **Control flow.** Prefer switch/pattern matching over long `if/else` chains. Guard clauses and early returns.
 - **Constructor and initialization.** Prefer optional params with defaults, factory methods, or builders over touching many files.
 

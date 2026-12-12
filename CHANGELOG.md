@@ -6,6 +6,33 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [3.0.0] - 2026-12-12
+
+Pixel art gets a code core, and guidance is trimmed for current models. None of the behavior changes below are measured with evals.
+
+### Added
+
+- **Pixel-art core.** `ask-pixel-art` ships `scripts/pixel.js`: PNG and GIF, sprite sheets, reference image to sprite, bones and spines, fire, smoke, beams and explosions, and scene drawing. It is an unchanged copy of `core/pixel.js` from [mankidev/codixel](https://github.com/mankidev/codixel) at `604a9dc` (MIT, © 2026 mankidev). Whether results match Codixel has not been measured.
+- Pixel-art references for the core API, reference images, animation, effects, and craft, three new eval scenarios, and `check-pixel-core.js` in CI.
+
+### Changed
+
+- **Pixel art asks for a picture first** for a creature, character, face, vehicle, or other organic subject, before drawing it from memory.
+- **Delegation is conditional.** `agent-workflows` and `improve` no longer default to a subagent, and the router no longer turns `light` skills into `prefer-subagent`; delegate when independence, parallel work, or a cleaner main context pays for it. The hook's chore hint is worded as an option.
+- **One comment check.** The intent-comment rule stays; `develop`, `verification`, and `improve` no longer repeat the check. The repository's comment check covers it, or review where there is none.
+- **Smell scan.** `verification` scans from `significant` work up; the combined review checks changed lines for unbounded loops, N+1 queries, sync-over-async, and swallowed exceptions.
+- **Gate briefs.** A tool-call ceiling is an optional safety net, the 40-line report cap is gone, and fixed 30/60/120 second subagent timeouts are replaced by the host's timeout.
+- **`object` rule.** The two coding-standards rules no longer contradict each other: `object` with safe casting is allowed only at a boundary where the shape is not known.
+- **Plain wording** instead of "hard gate" and "non-negotiable" in the style and comment rules.
+- **`develop` is shorter.** Staged delegation and dynamic workflows moved to `references/staged-and-dynamic.md`.
+
+### Fixed
+
+- `install.sh` passes paths to Node as arguments, so it works under Git Bash on Windows.
+- `check-installed-artifacts.sh` runs on Windows, runs its scenario groups in parallel in separate repository copies, and skips link assertions where symlinks are unavailable.
+- `check-workflow-lifecycle.js` accepts CRLF sources.
+- `eval-skill-behavior.js` keeps the user's own rules out of a run and reports cost, tokens, and turns; adds `--repeat` and `--case`.
+
 ## [2.25.0] - 2026-12-11
 
 ### Added

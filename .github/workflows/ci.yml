@@ -89,6 +89,9 @@ jobs:
       - name: Validate ASK widget live state
         run: node ./scripts/check-widget-live-state.js
 
+      - name: Smoke-test the pixel-art core
+        run: node ./scripts/check-pixel-core.js
+
       - name: Check release readiness
         run: node ./scripts/check-release-readiness.js
 

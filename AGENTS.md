@@ -64,7 +64,7 @@ Commit regenerated output together with the source change. CI fails on a diff.
 
 ## Workflow
 
-The canonical mandate is `rules/workflow.md`; installers copy it into each host's rules, so it is not repeated here. In short: pick the most specific workflow skill before substantial work, delegate independent research, validation, review, and audit, and never declare release readiness without independent evidence.
+The canonical mandate is `rules/workflow.md`; installers copy it into each host's rules, so it is not repeated here. In short: pick the most specific workflow skill before substantial work, delegate research, validation, review, and audit when risk requires it or a separate context materially improves the evidence, and never declare release readiness without independent evidence.
 
 ### Evidence reuse
 
@@ -88,7 +88,7 @@ Do not repeat intake, plan-check, review, or audit for a diff those gates alread
 ```bash
 node -e "import('./plugins/agent-skills-router/server.mjs')"
 node ./scripts/export-platform-skills.js
-for check in router-nudges workflow-lifecycle dsh-plugin widget-live-state panel-widget opencode-v2-plugin research-workflow tier-vocabulary skill-best-practices trigger-overlap claude-code test-policy tmp-usage code-comments evidence-aware-communication model-agnostic-guidance plan-status; do node "./scripts/check-$check.js"; done
+for check in router-nudges workflow-lifecycle dsh-plugin widget-live-state panel-widget opencode-v2-plugin research-workflow tier-vocabulary pixel-core skill-best-practices trigger-overlap claude-code test-policy tmp-usage code-comments evidence-aware-communication model-agnostic-guidance plan-status; do node "./scripts/check-$check.js"; done
 node ./scripts/export-claude-coding-standards.js --check
 node ./scripts/validate-plugin.js
 node ./scripts/check-release-readiness.js --require-version-entry

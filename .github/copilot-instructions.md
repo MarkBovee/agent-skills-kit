@@ -44,7 +44,7 @@ Apply the current project's coding standards; the ASK review skill checks the ha
 - ask-improve: Improve: Audits a codebase (correctness, security, performance, tech debt), plans and runs fixes, or does a focused refactor. Use for audits and cleanups.
 - ask-intake: Intake: Grills fuzzy ideas into decisions, scopes the work, and plans multi-file changes. Use when scope is unclear or a plan needs stress-testing.
 - ask-observability: Observability: Adds or improves logging, metrics, tracing, and alerting. Use when telemetry cannot explain a production issue.
-- ask-pixel-art: Pixel Art: Draws 2D sprites and 2.5D volumetric isometric scenes in code, without an art editor. Use for pixel art, sprites or dimensional cutaway scenes.
+- ask-pixel-art: Pixel Art: Draws sprites, animations, effects and 2.5D scenes in code, from a reference image or from scratch. Use for pixel art, sprites, GIFs or cutaways.
 - ask-research: Research: Does bounded fact-finding across the repository, docs, code, or external sources. Use when a question needs evidence before an answer or decision.
 - ask-session-review: Session Review: Reflects on skill usage and gaps and files GitHub issues from bugs, findings, or follow-ups. Use after completing work.
 - ask-summary: Summary: Explains what changed and what is proven, walks through code, or re-pitches unclear output. Use when work is done or the user asks what changed.

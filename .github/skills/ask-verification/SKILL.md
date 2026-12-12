@@ -20,8 +20,7 @@ Match the proof to the claim. Bigger claim, stronger evidence.
 - **Installer or deployer changed:** run the installer into an isolated home and verify the installed copies of user-visible surfaces match the repo, including a refresh over a stale existing install — a green repo-side suite says nothing about what actually got deployed
 - **Deployed candidate (smoke, acceptance, or live check):** first confirm that the running artifact is the candidate, after the last restart. Use what the running system itself reports (a version in its own output, a file hash comparison), never the deploy tool's success message; a restart, auto-updater, second deploy, or cache can swap it afterwards. On a mismatch, or when the identity cannot be read, the evidence is void: redeploy or make it readable, then repeat the check
 - **Small workflow:** prove the specific change with the smallest trustworthy check; do not add a separate review, audit, or smell-scan pass. Keep checks for security and error handling that are directly relevant to the changed path.
-- **Normal or higher-risk code change:** run a proportional smell scan after the main proof. Scan changed files for unbounded loops, sync-over-async, swallowed exceptions, missing cancellation, duplicated I/O or N+1 queries, hardcoded configuration, runtime artifacts, silent unknown-event handling, and relevant test gaps (report them; add tests only within the test budget). Expand to a repository-wide scan for cross-module changes, audits, or explicit tech-debt work.
-- **Coding-rule compliance:** inspect all changed function-like constructs for required intent comments and run the repository's source-comment check when it exists. Treat a missing comment or a skipped check as failed validation, not optional style feedback.
+- **Significant or release-sensitive code change:** run a proportional smell scan after the main proof. Scan changed files for unbounded loops, sync-over-async, swallowed exceptions, missing cancellation, duplicated I/O or N+1 queries, hardcoded configuration, runtime artifacts, silent unknown-event handling, and relevant test gaps (report them; add tests only within the test budget). Expand to a repository-wide scan for cross-module changes, audits, or explicit tech-debt work. Normal work gets the changed-line checks in the combined review.
 - **Long-poll or deploy→restart→verify loops:** wait one full cycle once, bundle all state assertions into a single verification pass, and fail fast to a diagnostic set (a few key values) instead of repeating full waits. Do not re-run the full cycle for every surfaced sub-issue; investigate root cause off the accumulated state, fix, then re-verify once.
 
 ### Rules
@@ -33,8 +32,8 @@ Match the proof to the claim. Bigger claim, stronger evidence.
 5. Say plainly what was not checked.
 6. Report review debt as stale or mismatched when evidence does not match current edit generation or diff identity; never count it as satisfying the review gate.
 7. Do not inflate a partial check into a full-success statement.
-7. Treat repository-style preservation as a release gate: confirm the active file and nearby local style were inspected, formatting was scoped by language/file type, and a representative example still matches. For C#, verify ASK's 240-character default was applied unless `.editorconfig` explicitly overrides it; fitting signatures and calls must remain compact, newline braces must remain intact, and comments must mark meaningful workflow boundaries. Confirm that the complete Git tree has no unintended generated output or tracked `bin/`/`obj/` files. If any part is missing, do not claim completion.
-8. **Discover the repository's own proof commands** from manifests, CI workflows, and documented commands; never assume a default runner.
+8. Confirm formatting kept the local style and the tree holds no unintended generated output.
+9. **Discover the repository's own proof commands** from manifests, CI workflows, and documented commands; never assume a default runner.
 
 ## Quality floor
 

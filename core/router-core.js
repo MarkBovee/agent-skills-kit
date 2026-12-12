@@ -817,7 +817,6 @@ function buildExecutionProfile(matchedSkill, query) {
   if (!matchedSkill) return null
   let executionTier = matchedSkill.executionTier || "standard"
   let delegationMode = matchedSkill.delegationDefault || "auto"
-  if (executionTier === "light" && delegationMode === "auto") delegationMode = "prefer-subagent"
   if (executionTier === "deep" && delegationMode === "auto") delegationMode = "owner-only"
   return { executionTier, agentTier: agentTierForExecutionTier(executionTier), delegationMode, matchedSkill: matchedSkill.name }
 }

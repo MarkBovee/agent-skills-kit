@@ -11,6 +11,7 @@ Read this for a scene, a background, weather, or anything with more than one sub
 - Vegetation
 - Sky, water, and weather
 - Objects that carry information
+- Scenes with the core
 - Scene check
 
 ## 2.5D scene geometry
@@ -87,6 +88,19 @@ Use cast shadows and ambient occlusion to explain volume. Shadows do not have to
 - A state shown in the art (charge level, flow direction, plugged in, spinning) comes from the data, and the same state is available as text.
 - Cables and hoses pass in front of the object they connect to and end on their socket.
 - Labels sit on their own plate above the art, so contrast holds in every weather and theme.
+
+## Scenes with the core
+
+With `scripts/pixel.js` (see `core-api.md`):
+
+- Rock, earth, and wood: `P.surface` with a height function such as `P.rockHeight`, never a flat color with noise.
+- Trees: grow them with `P.branchTree` and `P.conifer`, mixed in kind and size and overlapping, never round blobs. Far layers take `haze`.
+- Water mirrors what is above it (`P.reflect`); mist and spray are see-through (`P.mist`).
+- Animal and human bodies: `P.solid` over `P.cap` and `P.ell`, legs with `P.ik`. Gems and glass: `P.Gem`, keeping the bright parts small.
+- One light direction for the whole scene, top left unless the user says otherwise.
+- Look at how fast the real thing moves before writing code; too fast is the common mistake. A cart rolls at walking speed, water drifts, leaves barely move.
+- Camera sideways: near layers move faster than far ones and the sky stays still. When the user asks for a smooth camera, a separate delivery variant may build the frame 4 times larger and shift whole layers with `P.blitScaled`; objects keep their own pixel grid, and the native frames stay the artwork.
+- Long loops: render an MP4 when a video tool is already available, and keep the GIF smaller; report its size.
 
 ## Scene check
 

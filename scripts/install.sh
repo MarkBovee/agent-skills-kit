@@ -391,7 +391,7 @@ sync_dsh_skills() {
 
   for skill_dir in "$DSH_SKILLS_SOURCE"/*; do
     [ -d "$skill_dir" ] || continue
-    skill_name="$(basename "$skill_dir")"
+    skill_name="${skill_dir%/}"; skill_name="${skill_name##*/}"
     rm -rf "$DSH_SKILLS_TARGET/$skill_name"
     cp -R "$skill_dir" "$DSH_SKILLS_TARGET/$skill_name"
     installed_count=$((installed_count + 1))
@@ -435,7 +435,7 @@ sync_shared_skills() {
 
   for skill_dir in "$SHARED_SKILLS_SOURCE"/*; do
     [ -d "$skill_dir" ] || continue
-    skill_name="$(basename "$skill_dir")"
+    skill_name="${skill_dir%/}"; skill_name="${skill_name##*/}"
     rm -rf "$SHARED_SKILLS_TARGET/$skill_name"
     cp -R "$skill_dir" "$SHARED_SKILLS_TARGET/$skill_name"
     installed_count=$((installed_count + 1))
@@ -571,7 +571,7 @@ install_claude_coding_standards() {
   local file
   for file in "$CLAUDE_RULES_SOURCE"/*.md; do
     [ -f "$file" ] || { echo "Claude coding standards not found: $CLAUDE_RULES_SOURCE" >&2; exit 1; }
-    cp "$file" "$CLAUDE_RULES_TARGET/$(basename "$file")"
+    cp "$file" "$CLAUDE_RULES_TARGET/${file##*/}"
   done
 }
 
@@ -583,8 +583,8 @@ remove_claude_rules() {
   fi
   # Only files identical to the generated ones are ours; a user-edited copy stays.
   for file in "$CLAUDE_RULES_SOURCE"/*.md; do
-    if cmp -s "$file" "$CLAUDE_RULES_TARGET/$(basename "$file")" 2>/dev/null; then
-      rm -f "$CLAUDE_RULES_TARGET/$(basename "$file")"
+    if cmp -s "$file" "$CLAUDE_RULES_TARGET/${file##*/}" 2>/dev/null; then
+      rm -f "$CLAUDE_RULES_TARGET/${file##*/}"
     fi
   done
   # Earlier installs copied the full canonical file instead of the split set.
@@ -656,7 +656,7 @@ clean_old_skill_root "$CLAUDE_SKILLS_TARGET"
 mkdir -p "$OPENCODE_SKILLS_TARGET"
 for skill_dir in "$SHARED_SKILLS_TARGET"/*/; do
   [ -d "$skill_dir" ] || continue
-  skill_name="$(basename "$skill_dir")"
+  skill_name="${skill_dir%/}"; skill_name="${skill_name##*/}"
   link_path="$OPENCODE_SKILLS_TARGET/$skill_name"
   target_path="$skill_dir"
   if [ -L "$link_path" ] && [ "$(readlink "$link_path")" = "$target_path" ]; then
@@ -712,7 +712,8 @@ done
 # V2 plugins import their host API from the global OpenCode package root.
 installed_plugin_version=""
 if [ -f "$OPENCODE_DIR/node_modules/@opencode/plugin/package.json" ]; then
-  installed_plugin_version="$(node -p "require('$OPENCODE_DIR/node_modules/@opencode/plugin/package.json').version" 2>/dev/null || true)"
+  # Paths go to node as arguments: Git Bash converts POSIX paths in arguments, not inside inline code.
+  installed_plugin_version="$(node -p 'require(require("path").resolve(process.argv[1])).version' "$OPENCODE_DIR/node_modules/@opencode/plugin/package.json" 2>/dev/null || true)"
 fi
 if [ "$installed_plugin_version" != "2.0.3" ] || [ ! -f "$OPENCODE_DIR/package-lock.json" ]; then
   command -v npm >/dev/null 2>&1 || { echo "npm is required to install @opencode/plugin" >&2; exit 1; }
@@ -733,7 +734,7 @@ if [ ! -f "$OPENCODE_JSON" ]; then
   printf '{}\n' > "$OPENCODE_JSON"
 fi
 node -e "
-    var fs=require('fs'), path=require('path'), f='$OPENCODE_JSON';
+    var fs=require('fs'), path=require('path'), f=process.argv[2];
     var c=JSON.parse(fs.readFileSync(f,'utf-8'));
     c.instructions=Array.isArray(c.instructions)?c.instructions:(c.instructions==null?[]:[c.instructions]);
     var rules=['./rules/coding-standards.md','./rules/agent-skills-kit.md'];
@@ -749,7 +750,7 @@ node -e "
     var ocPath=path.resolve(process.argv[1])+'/**';
     if(c.permission.external_directory[ocPath]!=='allow'){c.permission.external_directory[ocPath]='allow';}
     fs.writeFileSync(f,JSON.stringify(c,null,2)+'\n');
-  " "$OPENCODE_DIR"
+  " "$OPENCODE_DIR" "$OPENCODE_JSON"
 
 # TUI plugins have no directory auto-discovery: OpenCode only loads TUI entries
 # listed in tui.json. Register the router's sidebar entry here and retire the
@@ -759,7 +760,7 @@ if [ ! -f "$OPENCODE_TUI_JSON" ]; then
   printf '{}\n' > "$OPENCODE_TUI_JSON"
 fi
 node -e "
-    var fs=require('fs'), f='$OPENCODE_TUI_JSON';
+    var fs=require('fs'), f=process.argv[1];
     var c=JSON.parse(fs.readFileSync(f,'utf-8'));
     c.plugin=Array.isArray(c.plugin)?c.plugin:[];
     var p='./plugins/agent-skills-router/tui.tsx';
@@ -767,7 +768,7 @@ node -e "
     c.plugin=c.plugin.filter(function(entry){return entry!==legacy&&entry!==p;});
     c.plugin.push(p);
     fs.writeFileSync(f,JSON.stringify(c,null,2)+'\n');
-  "
+  " "$OPENCODE_TUI_JSON"
 
 # Wire Claude Code: plugin via the claude CLI when available, otherwise per-skill links; never replace user skills.
 claude_mode="$(resolve_claude_mode)"
