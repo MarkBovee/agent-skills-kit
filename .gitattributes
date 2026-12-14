@@ -4,4 +4,6 @@
 .github/skills/** text eol=lf
 .github/prompts/** text eol=lf
 .github/copilot-instructions.md text eol=lf
+plugins/copilot-agent-plugin/skills/** text=auto eol=lf
+plugins/copilot-agent-plugin/com.github.copilot/rules/** text=auto eol=lf
 .opencode/commands/** text eol=lf

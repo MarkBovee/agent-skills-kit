@@ -23,7 +23,7 @@ rules remain below so they apply across supported hosts.
 
 ## Never hand-edit
 
-- `.github/skills`, `.github/prompts`, `.github/copilot-instructions.md`, `.opencode/commands`: run `node ./scripts/export-platform-skills.js`. dsh skills are generated in installer staging, not tracked.
+- `.github/skills`, `.github/prompts`, `.github/copilot-instructions.md`, `.opencode/commands`, `plugins/copilot-agent-plugin/skills`, `plugins/copilot-agent-plugin/com.github.copilot/rules`: run `node ./scripts/export-platform-skills.js`. dsh skills are generated in installer staging, not tracked.
 - `rules/claude/`: run `node ./scripts/export-claude-coding-standards.js`; the source is `rules/coding-standards.md`.
 
 Commit regenerated output together with the source change. CI fails on a diff.
@@ -88,6 +88,7 @@ Do not repeat intake, plan-check, review, or audit for a diff those gates alread
 ```bash
 node -e "import('./plugins/agent-skills-router/server.mjs')"
 node ./scripts/export-platform-skills.js
+node ./scripts/check-copilot-plugin.js
 for check in router-nudges workflow-lifecycle dsh-plugin widget-live-state panel-widget opencode-v2-plugin research-workflow tier-vocabulary pixel-core skill-best-practices trigger-overlap claude-code test-policy tmp-usage code-comments evidence-aware-communication model-agnostic-guidance plan-status; do node "./scripts/check-$check.js"; done
 node ./scripts/export-claude-coding-standards.js --check
 node ./scripts/validate-plugin.js

@@ -49,8 +49,27 @@
 
 Start a new session. The first prompt gets a routing hint and the workflow risk with its gates. The short slash commands such as `/summary` also need the bootstrap install below; with the plugin alone, use `/agent-skills-kit:ask-summary`.
 
+**GitHub Copilot in VS Code** (separate plugin, can be installed alongside Claude Code):
+
+1. Select the **Copilot** harness and open **Chat: Open Customizations**.
+2. Select **Browse** > **Configure Marketplaces** > **Add Marketplace**, then enter `MarkBovee/agent-skills-kit`.
+3. Return to **Browse**, select the ASK marketplace, and install `agent-skills-kit-copilot`.
+4. Start a new Copilot session and look for `/ask-develop` in the skill menu.
+
+The marketplace plugin will be available from the repository after its changes
+are released. Until then, to test this checkout, use **Chat: Install Plugin from
+Source** and select the local `plugins/copilot-agent-plugin` folder. This tests
+the package, not marketplace discovery or updates. VS Code installation and
+skill selection have not yet been verified in a Copilot session.
+
+The Copilot plugin includes the skills and workflow guidance, but not Claude
+Code's hooks, git guard, plan panel, or subagents. If you already installed ASK's
+personal Copilot skills through bootstrap, choose one Copilot installation
+method to avoid duplicate skills; the Claude Code installation can remain.
+See [host details](./docs/hosts.md#copilot-marketplace-plugin) for updates and removal.
+
 <details>
-<summary><strong>Codex, GitHub Copilot, OpenCode, dsh</strong>, and the shared skills root</summary>
+<summary><strong>Codex, OpenCode, dsh, and personal Copilot skills</strong>: bootstrap installation</summary>
 
 <br />
 
@@ -187,7 +206,7 @@ Claude Code first: new workflow behavior is designed and validated there. OpenCo
 | Claude Code | Plugin and marketplace: hooks, subagents, native skills, rules |
 | OpenCode | Router plugin with a TUI sidebar, managed skills, slash commands |
 | Codex | Native discovery of `~/.agents/skills/`; no config changes |
-| GitHub Copilot / VS Code | Agent plugin, generated skills, instructions, prompt files |
+| GitHub Copilot / VS Code | Copilot marketplace plugin, generated skills, instructions, prompt files; [installation and limitations](./docs/hosts.md#copilot-marketplace-plugin) |
 | DeepSeek Harness (dsh) | Generated skills, routing guidance, optional router preset |
 
 ## Safety and transparency

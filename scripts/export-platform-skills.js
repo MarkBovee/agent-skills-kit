@@ -12,6 +12,10 @@ const OPENCODE_COMMANDS_DIR = path.join(REPO_ROOT, ".opencode", "commands")
 const COPILOT_PROMPTS_DIR = path.join(REPO_ROOT, ".github", "prompts")
 const COPILOT_SKILLS_DIR = path.join(REPO_ROOT, ".github", "skills")
 const COPILOT_INSTRUCTIONS_PATH = path.join(REPO_ROOT, ".github", "copilot-instructions.md")
+const COPILOT_PLUGIN_DIR = path.join(REPO_ROOT, "plugins", "copilot-agent-plugin")
+const COPILOT_PLUGIN_SKILLS_DIR = path.join(COPILOT_PLUGIN_DIR, "skills")
+const COPILOT_PLUGIN_RULE_PATH = path.join(COPILOT_PLUGIN_DIR, "com.github.copilot", "rules", "agent-skills-kit.md")
+const TEXT_RESOURCE_EXTENSIONS = new Set([".csv", ".js", ".json", ".md", ".py", ".sh"])
 
 // DeepSeek Harness renders only name + description in its skill catalog and caps
 // descriptions at catalogDescriptionMaxLength (default 500), so the dsh export
@@ -173,6 +177,13 @@ function transformBody(body, platform, skillName) {
     )
   }
 
+  if (skillName === "ask-handoff" && platform === "copilot") {
+    transformed = transformed.replace(
+      "as `~/.agents/skills/ask-<name>/SKILL.md`",
+      "using their discovered skill locations",
+    )
+  }
+
   if (skillName === "ask-design") {
     if (platform === "copilot") {
       return transformed.replace("# ASK Design", "# ASK Design\n\nReplace `<path-to-this-skill>` in commands with the absolute directory containing this loaded `SKILL.md`, and quote the complete script path when it contains spaces. Never resolve bundled scripts from the workspace.")
@@ -200,7 +211,13 @@ async function copyDirectory(sourceDir, targetDir) {
       continue
     }
 
-    await fs.copyFile(sourcePath, targetPath)
+    if (TEXT_RESOURCE_EXTENSIONS.has(path.extname(entry.name)) || entry.name === "LICENSE") {
+      const content = await fs.readFile(sourcePath, "utf8")
+      await fs.writeFile(targetPath, content.replace(/\r\n/g, "\n"), "utf8")
+      await fs.chmod(targetPath, (await fs.stat(sourcePath)).mode)
+    } else {
+      await fs.copyFile(sourcePath, targetPath)
+    }
   }
 }
 
@@ -313,6 +330,19 @@ async function exportSkills(dshDestination) {
   return skillNames.length
 }
 
+// Bundle the native Copilot export without relying on a separate personal installation.
+async function exportCopilotPlugin() {
+  await resetDirectory(COPILOT_PLUGIN_SKILLS_DIR)
+  await copyDirectory(COPILOT_SKILLS_DIR, COPILOT_PLUGIN_SKILLS_DIR)
+  const instructions = await fs.readFile(COPILOT_INSTRUCTIONS_PATH, "utf8")
+  const pluginInstructions = instructions
+    .replace("Copilot discovers project skills in `.github/skills` and personal skills in `~/.copilot/skills`.", "The plugin supplies its own skills to Copilot.")
+    .replace("Use the discovered skill location or the installed file index below", "Use the discovered skill location")
+    .replace("## Installed skills", "## Plugin skills")
+  await fs.mkdir(path.dirname(COPILOT_PLUGIN_RULE_PATH), { recursive: true })
+  await fs.writeFile(COPILOT_PLUGIN_RULE_PATH, `---\nalwaysApply: true\n---\n${pluginInstructions}`, "utf8")
+}
+
 const args = process.argv.slice(2)
 const validArgs = args.length === 0 || (args.length === 2 && args[0] === "--dsh-destination" && args[1].trim() !== "")
 const dshDestination = args.length === 2 ? path.resolve(args[1]) : null
@@ -326,6 +356,7 @@ async function main() {
     return
   }
   const commandCount = await exportCommands()
+  await exportCopilotPlugin()
   console.log(`Exported ${count} skills and ${commandCount} commands for GitHub Copilot and OpenCode; Codex uses the canonical shared skill root.`)
 }
 

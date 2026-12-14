@@ -5,6 +5,7 @@ const path = require("node:path")
 
 const REPOSITORY_ROOT = path.resolve(__dirname, "..")
 const SOURCE_ROOTS = ["core", "plugins", "scripts"]
+const GENERATED_COPILOT_SKILLS = path.join(REPOSITORY_ROOT, "plugins", "copilot-agent-plugin", "skills")
 const SOURCE_EXTENSIONS = new Set([".js", ".mjs", ".cjs", ".ts", ".tsx"])
 const CONTROL_FLOW_WORDS = new Set(["catch", "for", "if", "switch", "while", "with"])
 
@@ -15,6 +16,7 @@ async function sourceFiles(directory) {
   for (const entry of entries) {
     if (entry.name === "node_modules") continue
     const entryPath = path.join(directory, entry.name)
+    if (entryPath === GENERATED_COPILOT_SKILLS) continue
     if (entry.isDirectory()) {
       files.push(...await sourceFiles(entryPath))
       continue

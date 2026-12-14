@@ -34,6 +34,9 @@ jobs:
       - name: Validate plugin, hooks, and skills
         run: node ./scripts/validate-plugin.js
 
+      - name: Validate Copilot plugin export
+        run: node ./scripts/check-copilot-plugin.js
+
       - name: Validate skill authoring best practices
         run: node ./scripts/check-skill-best-practices.js
 
@@ -106,5 +109,5 @@ jobs:
 
       - name: Ensure generated exports are committed
         run: |
-          git diff --exit-code -- .github/skills .opencode/commands .github/prompts .github/copilot-instructions.md
-          test -z "$(git status --porcelain -- .github/skills .opencode/commands .github/prompts .github/copilot-instructions.md)"
+          git diff --exit-code -- .github/skills .opencode/commands .github/prompts .github/copilot-instructions.md plugins/copilot-agent-plugin/skills plugins/copilot-agent-plugin/com.github.copilot/rules
+          test -z "$(git status --porcelain -- .github/skills .opencode/commands .github/prompts .github/copilot-instructions.md plugins/copilot-agent-plugin/skills plugins/copilot-agent-plugin/com.github.copilot/rules)"
