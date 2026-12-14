@@ -61,7 +61,8 @@ Node.js when run. Host-specific prerequisites are in [docs/hosts.md](docs/hosts.
    ```
 
    The exports (`.github/skills`, `.github/prompts`,
-   `.github/copilot-instructions.md`, `.opencode/commands`) and
+   `.github/copilot-instructions.md`, `.opencode/commands`, and the Copilot
+   plugin's `skills/` and `com.github.copilot/rules/`) and
    `rules/claude/` are generated; never hand-edit them. CI fails when they
    drift from the sources. The installers generate dsh skills in a temporary
    staging directory instead of tracking a duplicate export.
@@ -87,6 +88,7 @@ least:
 
 ```bash
 node ./scripts/validate-plugin.js                               # plugin/hooks contract, plugin.json version, skill frontmatter
+node ./scripts/check-copilot-plugin.js                           # Copilot bundle, resources, marketplace entry
 node ./scripts/check-skill-best-practices.js                    # description, size, evals, and reference rules
 node ./scripts/check-trigger-overlap.js                         # no conflicting skill triggers
 node ./scripts/check-code-comments.js                           # intent comment above every function

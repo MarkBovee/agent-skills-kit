@@ -187,7 +187,7 @@ Claude Code first: new workflow behavior is designed and validated there. OpenCo
 | Claude Code | Plugin and marketplace: hooks, subagents, native skills, rules |
 | OpenCode | Router plugin with a TUI sidebar, managed skills, slash commands |
 | Codex | Native discovery of `~/.agents/skills/`; no config changes |
-| GitHub Copilot / VS Code | Agent plugin, generated skills, instructions, prompt files |
+| GitHub Copilot / VS Code | Copilot marketplace plugin, generated skills, instructions, prompt files; [installation and limitations](./docs/hosts.md#copilot-marketplace-plugin) |
 | DeepSeek Harness (dsh) | Generated skills, routing guidance, optional router preset |
 
 ## Safety and transparency

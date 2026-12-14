@@ -6,6 +6,12 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [3.1.0] - 2026-12-14
+
+### Added
+
+- A separate Copilot agent plugin bundles the generated Copilot skills and workflow guidance in the ASK marketplace. VS Code installation, automatic selection, and update behavior have not yet been verified in a Copilot session.
+
 ## [3.0.0] - 2026-12-12
 
 Pixel art gets a code core, and guidance is trimmed for current models. None of the behavior changes below are measured with evals.

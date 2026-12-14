@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "agent-skills-kit-copilot",
+  "version": "3.1.0",
+  "description": "Workflow skills and guidance for GitHub Copilot. Does not include Claude Code hooks or agents.",
+  "author": {
+    "name": "Mark Bovee",
+    "url": "https://github.com/MarkBovee"
+  },
+  "homepage": "https://github.com/MarkBovee/agent-skills-kit",
+  "repository": "https://github.com/MarkBovee/agent-skills-kit",
+  "license": "MIT",
+  "keywords": ["skills", "workflow", "github-copilot", "code-review", "verification"]
+}
