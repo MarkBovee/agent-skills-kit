@@ -8,6 +8,10 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## [3.1.3] - 2026-12-15
 
+### Added
+
+- Restricted-permissions installation guidance and an explicit Claude skills-mode workaround for environments that cannot access or authenticate plugin marketplaces.
+
 ### Changed
 
 - Unified Claude Code and GitHub Copilot packaging as one `agent-skills-kit` plugin with shared skills and host-neutral guidance.

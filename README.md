@@ -69,6 +69,11 @@ bootstrap, choose one Copilot installation method to avoid duplicate skills;
 the Claude Code installation can remain. See
 [host details](./docs/hosts.md#copilot-marketplace-plugin) for updates and removal.
 
+If your organization blocks private or remote marketplaces, or the Copilot
+marketplace reports a clone or credential error, use the bootstrap/manual
+personal-skill flow below instead. It installs the native ASK skills without
+downloading a marketplace plugin.
+
 <details>
 <summary><strong>Codex, OpenCode, dsh, and personal Copilot skills</strong>: bootstrap installation</summary>
 
