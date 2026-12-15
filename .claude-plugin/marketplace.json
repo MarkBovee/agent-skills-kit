@@ -18,7 +18,7 @@
     {
       "name": "agent-skills-kit-copilot",
       "source": "./plugins/copilot-agent-plugin",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "description": "Copilot-specific workflow skills and guidance; does not include Claude Code hooks or agents.",
       "category": "development",
       "keywords": ["skills", "workflow", "github-copilot", "code-review", "verification"]
