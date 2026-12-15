@@ -10,10 +10,16 @@ const SOURCE_SKILLS_DIR = path.join(REPO_ROOT, "skills")
 const SOURCE_COMMANDS_DIR = path.join(REPO_ROOT, "commands")
 const OPENCODE_COMMANDS_DIR = path.join(REPO_ROOT, ".opencode", "commands")
 const COPILOT_PROMPTS_DIR = path.join(REPO_ROOT, ".github", "prompts")
-const COPILOT_SKILLS_DIR = path.join(REPO_ROOT, ".github", "skills")
-const COPILOT_INSTRUCTIONS_PATH = path.join(REPO_ROOT, ".github", "copilot-instructions.md")
+// Copilot skills live in the plugin's com.github.copilot/ extension directory. The root
+// plugin.json points Copilot there with exclusive paths, so Copilot never reads the
+// Claude-only canonical skills/ root (which sets disable-model-invocation for the router).
 const COPILOT_PLUGIN_DIR = REPO_ROOT
+const COPILOT_SKILLS_DIR = path.join(COPILOT_PLUGIN_DIR, "com.github.copilot", "skills")
+const LEGACY_COPILOT_SKILLS_DIR = path.join(REPO_ROOT, ".github", "skills")
+const COPILOT_INSTRUCTIONS_PATH = path.join(REPO_ROOT, ".github", "copilot-instructions.md")
 const COPILOT_PLUGIN_RULE_PATH = path.join(COPILOT_PLUGIN_DIR, "com.github.copilot", "rules", "agent-skills-kit.md")
+// Sentence shared by the repo Copilot instructions and the plugin rule; the plugin export swaps it out.
+const COPILOT_SKILL_LOCATION_SENTENCE = "Copilot loads them from the plugin's `com.github.copilot/skills` or a personal `~/.copilot/skills` install."
 const TEXT_RESOURCE_EXTENSIONS = new Set([".csv", ".js", ".json", ".md", ".py", ".sh"])
 
 // DeepSeek Harness renders only name + description in its skill catalog and caps
@@ -172,7 +178,7 @@ function transformBody(body, platform, skillName) {
   if (skillName === "ask-session-review" && platform !== "copilot") {
     transformed = transformed.replace(
       /\[check-existing-issue\.sh\]\(\.\/check-existing-issue\.sh\)/g,
-      ".github/skills/ask-session-review/check-existing-issue.sh",
+      "com.github.copilot/skills/ask-session-review/check-existing-issue.sh",
     )
   }
 
@@ -182,7 +188,7 @@ function transformBody(body, platform, skillName) {
     }
     const replacement = platform === "dsh"
       ? "."
-      : ".github/skills/ask-design"
+      : "com.github.copilot/skills/ask-design"
     transformed = transformed.replace(/<path-to-this-skill>/g, replacement)
   }
 
@@ -240,7 +246,7 @@ function buildCopilotInstructions(skills) {
 
   return `# Agent Skills Kit for GitHub Copilot
 
-ASK supplies portable workflow skills. Copilot discovers project skills in \`.github/skills\` and personal skills in \`~/.copilot/skills\`.
+ASK supplies portable workflow skills. ${COPILOT_SKILL_LOCATION_SENTENCE}
 
 - Select the best matching ASK skill from the skill catalog before substantial work; load its \`SKILL.md\` and use \`ask-develop\` only as default. A separate router plugin is not required.
 - Large, exhaustive, compatibility-sensitive, or release-sensitive work: load \`intake\`, write a plan, classify must/should/could, and complete plan-check.
@@ -282,6 +288,8 @@ async function exportSkills(dshDestination) {
     if (entries.length !== 0) throw new Error(`dsh destination must be an empty directory: ${dshDestination}`)
   } else {
     await fs.mkdir(path.dirname(COPILOT_INSTRUCTIONS_PATH), { recursive: true })
+    // Drop the pre-3.1.3 .github/skills export so the repo does not carry two Copilot copies.
+    await fs.rm(LEGACY_COPILOT_SKILLS_DIR, { recursive: true, force: true })
     await resetDirectory(COPILOT_SKILLS_DIR)
   }
 
@@ -326,7 +334,7 @@ async function exportSkills(dshDestination) {
 async function exportCopilotPlugin() {
   const instructions = await fs.readFile(COPILOT_INSTRUCTIONS_PATH, "utf8")
   const pluginInstructions = instructions
-    .replace("Copilot discovers project skills in `.github/skills` and personal skills in `~/.copilot/skills`.", "The plugin supplies its own skills to Copilot.")
+    .replace(COPILOT_SKILL_LOCATION_SENTENCE, "The plugin supplies its own skills to Copilot.")
     .replace("Use the discovered skill location or the installed file index below", "Use the discovered skill location")
     .replace("## Installed skills", "## Plugin skills")
   await fs.mkdir(path.dirname(COPILOT_PLUGIN_RULE_PATH), { recursive: true })

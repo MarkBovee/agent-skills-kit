@@ -138,7 +138,7 @@ function checkReleaseValidationCadence() {
   check("scope expansion requires owner approval", deltaGuidance.includes("Scope expansion requires explicit approval recorded in a revised plan"))
 
   const generatedPaths = [
-    ["GitHub Copilot", ".github/skills/ask-agent-workflows/references/release-gates.md"],
+    ["GitHub Copilot", "com.github.copilot/skills/ask-agent-workflows/references/release-gates.md"],
     ["DeepSeek Harness", path.join(dshStage, "ask-agent-workflows/references/release-gates.md")],
   ]
   for (const [platform, exportPath] of generatedPaths) {
@@ -193,7 +193,7 @@ function checkReviewAuditGuidance() {
   check("owner stop request returns blocked status without waiving release gates", hasExactParagraph(convergenceContract, ownerStopRequirement))
 
   const generatedPaths = [
-    ["GitHub Copilot", ".github/skills/ask-code-review/SKILL.md", ".github/skills/ask-agent-workflows/SKILL.md"],
+    ["GitHub Copilot", "com.github.copilot/skills/ask-code-review/SKILL.md", "com.github.copilot/skills/ask-agent-workflows/SKILL.md"],
     ["DeepSeek Harness", path.join(dshStage, "ask-code-review/SKILL.md"), path.join(dshStage, "ask-agent-workflows/SKILL.md")],
   ]
   for (const [platform, reviewPath, auditPath] of generatedPaths) {
@@ -246,7 +246,7 @@ function checkModelRoutingGuidance() {
     routingGuidance.includes("Do not use `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`"))
 
   const generatedPaths = [
-    ["GitHub Copilot", ".github/skills/ask-agent-workflows/references/model-routing.md", ".github/skills/ask-agent-workflows/SKILL.md", ".github/skills/ask-develop/SKILL.md"],
+    ["GitHub Copilot", "com.github.copilot/skills/ask-agent-workflows/references/model-routing.md", "com.github.copilot/skills/ask-agent-workflows/SKILL.md", "com.github.copilot/skills/ask-develop/SKILL.md"],
     ["DeepSeek Harness", path.join(dshStage, "ask-agent-workflows/references/model-routing.md"), path.join(dshStage, "ask-agent-workflows/SKILL.md"), path.join(dshStage, "ask-develop/SKILL.md")],
   ]
   for (const [platform, generatedRoutingPath, generatedWorkflowPath, generatedDevelopPath] of generatedPaths) {

@@ -23,7 +23,7 @@ rules remain below so they apply across supported hosts.
 
 ## Never hand-edit
 
-- `.github/skills`, `.github/prompts`, `.github/copilot-instructions.md`, `.opencode/commands`, `plugins/copilot-agent-plugin/skills`, `plugins/copilot-agent-plugin/com.github.copilot/rules`: run `node ./scripts/export-platform-skills.js`. dsh skills are generated in installer staging, not tracked.
+- `com.github.copilot/skills`, `.github/prompts`, `.github/copilot-instructions.md`, `.opencode/commands`, `com.github.copilot/skills`, `com.github.copilot/rules`: run `node ./scripts/export-platform-skills.js`. dsh skills are generated in installer staging, not tracked.
 - `rules/claude/`: run `node ./scripts/export-claude-coding-standards.js`; the source is `rules/coding-standards.md`.
 
 Commit regenerated output together with the source change. CI fails on a diff.

@@ -1,6 +1,6 @@
 # Agent Skills Kit for GitHub Copilot
 
-ASK supplies portable workflow skills. Copilot discovers project skills in `.github/skills` and personal skills in `~/.copilot/skills`.
+ASK supplies portable workflow skills. Copilot loads them from the plugin's `com.github.copilot/skills` or a personal `~/.copilot/skills` install.
 
 - Select the best matching ASK skill from the skill catalog before substantial work; load its `SKILL.md` and use `ask-develop` only as default. A separate router plugin is not required.
 - Large, exhaustive, compatibility-sensitive, or release-sensitive work: load `intake`, write a plan, classify must/should/could, and complete plan-check.

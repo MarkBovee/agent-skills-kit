@@ -10,5 +10,13 @@
   "homepage": "https://github.com/MarkBovee/agent-skills-kit",
   "repository": "https://github.com/MarkBovee/agent-skills-kit",
   "license": "MIT",
-  "keywords": ["skills", "workflow", "github-copilot", "claude-code", "code-review", "verification"]
+  "keywords": ["skills", "workflow", "github-copilot", "claude-code", "code-review", "verification"],
+  "extensions": {
+    "com.github.copilot": {
+      "skills": {
+        "paths": ["skills"],
+        "exclusive": true
+      }
+    }
+  }
 }

@@ -60,7 +60,7 @@ Node.js when run. Host-specific prerequisites are in [docs/hosts.md](docs/hosts.
    node ./scripts/export-platform-skills.js
    ```
 
-   The exports (`.github/skills`, `.github/prompts`,
+   The exports (`com.github.copilot/skills`, `.github/prompts`,
    `.github/copilot-instructions.md`, `.opencode/commands`, and the Copilot
    plugin's `skills/` and `com.github.copilot/rules/`) and
    `rules/claude/` are generated; never hand-edit them. CI fails when they

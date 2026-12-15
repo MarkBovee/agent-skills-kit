@@ -15,6 +15,7 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 ### Changed
 
 - Unified Claude Code and GitHub Copilot packaging as one `agent-skills-kit` plugin with shared skills and host-neutral guidance.
+- Copilot skills are now generated into `com.github.copilot/skills/`, and the root `plugin.json` scopes them there exclusively. Claude's canonical `skills/` stay router-controlled (`disable-model-invocation`), and the Copilot copies keep automatic selection. The pre-3.1.3 `.github/skills/` export is removed. The `plugins/copilot-agent-plugin` references were stale and are dropped.
 
 ## [3.1.2] - 2026-12-15
 

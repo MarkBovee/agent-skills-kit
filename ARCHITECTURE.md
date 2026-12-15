@@ -15,12 +15,12 @@ How agent-skills-kit (ASK) fits together. Claude Code is the primary harness; Op
 | `hooks/hooks.json`, `scripts/agent-skills-hook.js`, `hooks/plan-status-pane.tsx`, `types/` | Claude Code hooks and the plan status mod | Yes |
 | `agents/` | Claude Code subagents: `ask-worker` (Sonnet, runs routed workflow skills from a Haiku session or for large or parallel work, and may edit), read-only `ask-reviewer`, `ask-auditor`, `ask-researcher` (Sonnet), and `ask-runner` (Haiku, runs a listed set of test, check, or deploy commands and never edits) | Yes |
 | `.claude-plugin/` | Plugin manifest and marketplace entry | Yes |
-| `plugin.json`, `com.github.copilot/rules/` | Unified Copilot-compatible plugin manifest and host-neutral guidance | Yes for `plugin.json`; guidance No: `scripts/export-platform-skills.js` |
+| `plugin.json`, `com.github.copilot/rules/` | Unified Copilot-compatible plugin manifest and host-neutral guidance; `plugin.json` scopes Copilot skills to `com.github.copilot/skills/` exclusively | Yes for `plugin.json`; guidance No: `scripts/export-platform-skills.js` |
 | `plugins/agent-skills-router/`, `plugins/agent-skills-router.dsh.mjs`, `plugins/dsh-*` | OpenCode server/TUI router and dsh router preset, widget, panel prototype | Yes |
 | `rules/workflow.md`, `rules/coding-standards.md`, `rules/agent-skills-kit.md` | Shared workflow mandate, full coding standards, OpenCode router rules | Yes |
 | `scripts/` | Installers, updater, exporters, and every check | Yes |
 | `docs/`, `assets/` | Human-facing guides and README artwork | Yes |
-| `.github/skills`, `.github/prompts`, `.github/copilot-instructions.md`, `.opencode/commands` | Copilot and OpenCode exports | No: `scripts/export-platform-skills.js` |
+| `com.github.copilot/skills`, `.github/prompts`, `.github/copilot-instructions.md`, `.opencode/commands` | Copilot and OpenCode exports | No: `scripts/export-platform-skills.js` |
 | `rules/claude/` | Path-scoped Claude coding standards | No: `scripts/export-claude-coding-standards.js` |
 
 CI regenerates both exports and fails on a diff, so commit regenerated output with the source change.
