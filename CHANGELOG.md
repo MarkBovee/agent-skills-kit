@@ -6,6 +6,18 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [3.1.3] - 2026-12-15
+
+### Changed
+
+- Unified Claude Code and GitHub Copilot packaging as one `agent-skills-kit` plugin with shared skills and host-neutral guidance.
+
+## [3.1.2] - 2026-12-15
+
+### Changed
+
+- Pixel-art scene guidance now covers reference-matched comparisons, integrated lighting and perspective, weather layers, clipping, and visual regression checks without relying on project-specific skills. Behavior changes have not been measured with evals.
+
 ## [3.1.1] - 2026-12-15
 
 ### Fixed

@@ -11,7 +11,7 @@
     {
       "name": "agent-skills-kit",
       "source": "./",
-      "version": "3.1.1",
+      "version": "3.1.3",
       "description": "One ASK plugin for Claude Code and GitHub Copilot: workflow skills, routing guidance, Claude hooks and subagents where supported, and a host-neutral review and proof lifecycle.",
       "category": "development",
       "keywords": ["skills", "workflow", "routing", "claude-code", "github-copilot", "vscode", "subagents", "vibe-coding", "agentic-workflows", "ai-agents"]
