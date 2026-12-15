@@ -809,6 +809,21 @@ main() {
     exit 1
   }
 
+  # A UTF-8 BOM keeps Windows PowerShell 5.1 from decoding Unicode installer
+  # characters as the local ANSI code page.
+  local install_ps1_header
+  install_ps1_header="$(od -An -tx1 -N3 "$REPO_ROOT/scripts/install.ps1" | tr -d '[:space:]')"
+  check "install.ps1 uses a UTF-8 BOM" "$([ "$install_ps1_header" = "efbbbf" ] && printf true || printf false)"
+
+  if command -v pwsh >/dev/null 2>&1; then
+    ASK_INSTALL_PS1="$REPO_ROOT/scripts/install.ps1" pwsh -NoLogo -NoProfile -Command '$text = [System.IO.File]::ReadAllText($env:ASK_INSTALL_PS1); $errors = $null; [System.Management.Automation.Language.Parser]::ParseInput($text, [ref]$null, [ref]$errors) | Out-Null; if ($errors.Count -gt 0) { exit 1 }' \
+      >/dev/null 2>&1 \
+      && check "install.ps1 parses in PowerShell" true \
+      || check "install.ps1 parses in PowerShell" false
+  else
+    echo "  skip  install.ps1 PowerShell parse (pwsh unavailable)"
+  fi
+
   if [ "${ASK_CHECK_ONLY_COPILOT:-0}" = "1" ]; then
     check_copilot_scenarios
     [ "$failures" -eq 0 ] || { echo "$failures check(s) failed." >&2; exit 1; }

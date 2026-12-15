@@ -6,6 +6,12 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [3.1.1] - 2026-12-15
+
+### Fixed
+
+- Windows PowerShell 5.1 now decodes `scripts/install.ps1` consistently, preventing Unicode parser failures during installation.
+
 ## [3.1.0] - 2026-12-14
 
 ### Added
