@@ -11,17 +11,10 @@
     {
       "name": "agent-skills-kit",
       "source": "./",
-      "description": "Nineteen workflow skills for coding agents (develop, debugging, code-review, verification, intake, research, and more). Hooks route each prompt to one skill, announce the workflow risk, and keep a review reminder open until review evidence arrives, while a git guard blocks destructive git commands. A Sonnet worker runs the workflow skills; read-only reviewer, auditor, and researcher subagents report back.",
-      "category": "development",
-      "keywords": ["skills", "workflow", "routing", "claude-code", "subagents", "vibe-coding", "agentic-workflows", "ai-agents"]
-    },
-    {
-      "name": "agent-skills-kit-copilot",
-      "source": "./plugins/copilot-agent-plugin",
       "version": "3.1.1",
-      "description": "Copilot-specific workflow skills and guidance; does not include Claude Code hooks or agents.",
+      "description": "One ASK plugin for Claude Code and GitHub Copilot: workflow skills, routing guidance, Claude hooks and subagents where supported, and a host-neutral review and proof lifecycle.",
       "category": "development",
-      "keywords": ["skills", "workflow", "github-copilot", "code-review", "verification"]
+      "keywords": ["skills", "workflow", "routing", "claude-code", "github-copilot", "vscode", "subagents", "vibe-coding", "agentic-workflows", "ai-agents"]
     }
   ]
 }

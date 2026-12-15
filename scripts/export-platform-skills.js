@@ -12,8 +12,7 @@ const OPENCODE_COMMANDS_DIR = path.join(REPO_ROOT, ".opencode", "commands")
 const COPILOT_PROMPTS_DIR = path.join(REPO_ROOT, ".github", "prompts")
 const COPILOT_SKILLS_DIR = path.join(REPO_ROOT, ".github", "skills")
 const COPILOT_INSTRUCTIONS_PATH = path.join(REPO_ROOT, ".github", "copilot-instructions.md")
-const COPILOT_PLUGIN_DIR = path.join(REPO_ROOT, "plugins", "copilot-agent-plugin")
-const COPILOT_PLUGIN_SKILLS_DIR = path.join(COPILOT_PLUGIN_DIR, "skills")
+const COPILOT_PLUGIN_DIR = REPO_ROOT
 const COPILOT_PLUGIN_RULE_PATH = path.join(COPILOT_PLUGIN_DIR, "com.github.copilot", "rules", "agent-skills-kit.md")
 const TEXT_RESOURCE_EXTENSIONS = new Set([".csv", ".js", ".json", ".md", ".py", ".sh"])
 
@@ -332,8 +331,6 @@ async function exportSkills(dshDestination) {
 
 // Bundle the native Copilot export without relying on a separate personal installation.
 async function exportCopilotPlugin() {
-  await resetDirectory(COPILOT_PLUGIN_SKILLS_DIR)
-  await copyDirectory(COPILOT_SKILLS_DIR, COPILOT_PLUGIN_SKILLS_DIR)
   const instructions = await fs.readFile(COPILOT_INSTRUCTIONS_PATH, "utf8")
   const pluginInstructions = instructions
     .replace("Copilot discovers project skills in `.github/skills` and personal skills in `~/.copilot/skills`.", "The plugin supplies its own skills to Copilot.")

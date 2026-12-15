@@ -114,15 +114,15 @@ User scope means the home on the machine where the agent runs. WSL, Remote SSH a
 
 ### Copilot marketplace plugin
 
-The ASK marketplace includes `agent-skills-kit-copilot`, a separate Agent
-Plugins bundle with the Copilot skill export and workflow guidance. In VS Code,
+The ASK marketplace exposes one `agent-skills-kit` plugin for Claude Code and
+VS Code Copilot. In VS Code,
 open **Chat: Open Customizations**, choose **Browse** > **Configure Marketplaces**,
 and add `MarkBovee/agent-skills-kit`. Select the ASK marketplace and install
-`agent-skills-kit-copilot`; start a fresh Copilot session. Marketplace browsing
+`agent-skills-kit`; start a fresh Copilot session. Marketplace browsing
 may be restricted by your VS Code version or organization policy. The plugin
 becomes available from the repository after its changes have been released.
 Before then, test the local bundle with **Chat: Install Plugin from Source**
-and the absolute path to this checkout's `plugins/copilot-agent-plugin` folder.
+and the absolute path to this checkout's repository root.
 That tests the package, not marketplace discovery or updates.
 
 The bundle does not provide Claude Code's hooks, git guard, plan panel, or
@@ -139,12 +139,6 @@ unrelated user assets. Disable or uninstall the plugin in **Chat: Open
 Customizations** > **Plugins**; this does not uninstall personal skills.
 Use **Check for and Apply Updates** on the Plugins page to request updates;
 verify marketplace update behavior before relying on it.
-
-### Optional Claude-format plugin bundle
-
-The repository also ships a Claude-format plugin under `.claude-plugin/`. Use **Chat: Install Plugin from Source**, choose **User** rather than **Workspace**, and enter `https://github.com/MarkBovee/agent-skills-kit`. Plugin support depends on the selected harness, version and policy; enable `chat.plugins.enabled` if appropriate. Review the supplied hooks before approving installation.
-
-The native personal-skill installation above does not depend on Claude-compatible router hooks. Do not assume every Claude lifecycle event runs in Copilot; inspect Agent Debug Logs. Plugin skills retain canonical router-driven metadata, so test the chosen installation separately and avoid redundant copies when using the plugin. See [agent plugins](https://code.visualstudio.com/docs/agent-customization/agent-plugins).
 
 ## Claude Code
 
