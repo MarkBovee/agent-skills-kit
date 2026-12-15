@@ -7,13 +7,14 @@ const path = require("node:path")
 const root = path.resolve(__dirname, "..")
 const pluginRoot = root
 
-// Verify the plugin catalog, version, skill resources, and host-neutral guidance.
+// Validate the unified plugin catalog, version, resources, and guidance.
 async function main() {
   const version = (await fs.readFile(path.join(root, "VERSION"), "utf8")).trim()
   const plugin = JSON.parse(await fs.readFile(path.join(pluginRoot, "plugin.json"), "utf8"))
   const marketplace = JSON.parse(await fs.readFile(path.join(root, ".claude-plugin", "marketplace.json"), "utf8"))
   // Locate the catalog entry for the packaged plugin.
   assert.equal(marketplace.plugins.length, 1, "Marketplace must expose one unified plugin")
+  // Match the manifest against the marketplace entry.
   const entry = marketplace.plugins.find((item) => item.name === plugin.name)
   assert.equal(plugin.$schema, "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json")
   assert.equal(plugin.version, version)

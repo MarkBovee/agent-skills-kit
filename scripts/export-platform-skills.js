@@ -176,13 +176,6 @@ function transformBody(body, platform, skillName) {
     )
   }
 
-  if (skillName === "ask-handoff" && platform === "copilot") {
-    transformed = transformed.replace(
-      "as `~/.agents/skills/ask-<name>/SKILL.md`",
-      "using their discovered skill locations",
-    )
-  }
-
   if (skillName === "ask-design") {
     if (platform === "copilot") {
       return transformed.replace("# ASK Design", "# ASK Design\n\nReplace `<path-to-this-skill>` in commands with the absolute directory containing this loaded `SKILL.md`, and quote the complete script path when it contains spaces. Never resolve bundled scripts from the workspace.")
