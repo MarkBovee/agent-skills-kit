@@ -5,7 +5,7 @@ const path = require("node:path")
 
 const REPOSITORY_ROOT = path.resolve(__dirname, "..")
 const SOURCE_ROOTS = ["core", "plugins", "scripts"]
-const GENERATED_COPILOT_SKILLS = path.join(REPOSITORY_ROOT, "plugins", "copilot-agent-plugin", "skills")
+const GENERATED_COPILOT_SKILLS = path.join(REPOSITORY_ROOT, "skills")
 const SOURCE_EXTENSIONS = new Set([".js", ".mjs", ".cjs", ".ts", ".tsx"])
 const CONTROL_FLOW_WORDS = new Set(["catch", "for", "if", "switch", "while", "with"])
 

@@ -866,7 +866,7 @@ try {
             $claudeResult = "plugin"
         }
         else {
-            if ($claudeResolvedMode -eq "plugin") { Write-Warning "Claude plugin install failed; falling back to per-skill links." }
+            if ($claudeResolvedMode -eq "plugin") { Write-Warning "Claude plugin install failed; falling back to per-skill links. To skip marketplace setup entirely, set ASK_CLAUDE_MODE=skills." }
             Link-ClaudeSkills -SkillNames $currentSkillNames
             Install-ClaudeCommands
             $claudeResult = "skills"

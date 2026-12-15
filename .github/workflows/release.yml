@@ -66,8 +66,8 @@ jobs:
           git status --short --untracked-files=all
           git diff --name-only
           git diff --cached --name-only
-          git diff --exit-code -- .github/skills .opencode/commands .github/prompts .github/copilot-instructions.md plugins/copilot-agent-plugin/skills plugins/copilot-agent-plugin/com.github.copilot/rules
-          test -z "$(git status --porcelain -- .github/skills .opencode/commands .github/prompts .github/copilot-instructions.md plugins/copilot-agent-plugin/skills plugins/copilot-agent-plugin/com.github.copilot/rules)"
+          git diff --exit-code -- com.github.copilot/skills .opencode/commands .github/prompts .github/copilot-instructions.md com.github.copilot/rules
+          test -z "$(git status --porcelain -- com.github.copilot/skills .opencode/commands .github/prompts .github/copilot-instructions.md com.github.copilot/rules)"
           git diff --cached --exit-code
           test -z "$(git status --porcelain --untracked-files=all)"
 

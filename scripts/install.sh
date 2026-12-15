@@ -784,7 +784,9 @@ if [ "$claude_mode" != "off" ]; then
     remove_claude_commands
     claude_result="plugin"
   else
-    [ "$claude_mode" = "plugin" ] && echo "Claude plugin install failed; falling back to per-skill links." >&2
+    if [ "$claude_mode" = "plugin" ]; then
+      echo "Claude plugin install failed; falling back to per-skill links. To skip marketplace setup entirely, set ASK_CLAUDE_MODE=skills." >&2
+    fi
     link_claude_skills
     install_claude_commands
     claude_result="skills"

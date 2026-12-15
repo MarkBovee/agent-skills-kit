@@ -15,13 +15,12 @@ How agent-skills-kit (ASK) fits together. Claude Code is the primary harness; Op
 | `hooks/hooks.json`, `scripts/agent-skills-hook.js`, `hooks/plan-status-pane.tsx`, `types/` | Claude Code hooks and the plan status mod | Yes |
 | `agents/` | Claude Code subagents: `ask-worker` (Sonnet, runs routed workflow skills from a Haiku session or for large or parallel work, and may edit), read-only `ask-reviewer`, `ask-auditor`, `ask-researcher` (Sonnet), and `ask-runner` (Haiku, runs a listed set of test, check, or deploy commands and never edits) | Yes |
 | `.claude-plugin/` | Plugin manifest and marketplace entry | Yes |
-| `plugins/copilot-agent-plugin/plugin.json` | Copilot agent plugin manifest | Yes; version matches `VERSION` |
-| `plugins/copilot-agent-plugin/skills/`, `plugins/copilot-agent-plugin/com.github.copilot/rules/` | Generated Copilot plugin skills, resources, and guidance | No: `scripts/export-platform-skills.js` |
+| `plugin.json`, `com.github.copilot/rules/` | Unified Copilot-compatible plugin manifest and host-neutral guidance; `plugin.json` scopes Copilot skills to `com.github.copilot/skills/` exclusively | Yes for `plugin.json`; guidance No: `scripts/export-platform-skills.js` |
 | `plugins/agent-skills-router/`, `plugins/agent-skills-router.dsh.mjs`, `plugins/dsh-*` | OpenCode server/TUI router and dsh router preset, widget, panel prototype | Yes |
 | `rules/workflow.md`, `rules/coding-standards.md`, `rules/agent-skills-kit.md` | Shared workflow mandate, full coding standards, OpenCode router rules | Yes |
 | `scripts/` | Installers, updater, exporters, and every check | Yes |
 | `docs/`, `assets/` | Human-facing guides and README artwork | Yes |
-| `.github/skills`, `.github/prompts`, `.github/copilot-instructions.md`, `.opencode/commands` | Copilot and OpenCode exports | No: `scripts/export-platform-skills.js` |
+| `com.github.copilot/skills`, `.github/prompts`, `.github/copilot-instructions.md`, `.opencode/commands` | Copilot and OpenCode exports | No: `scripts/export-platform-skills.js` |
 | `rules/claude/` | Path-scoped Claude coding standards | No: `scripts/export-claude-coding-standards.js` |
 
 CI regenerates both exports and fails on a diff, so commit regenerated output with the source change.
@@ -68,7 +67,7 @@ Other hosts reuse this core:
 - **dsh:** `plugins/agent-skills-router.dsh.mjs` is installed as an ask-kit preset row with `router-core.js` vendored beside it; helpers must stay at module scope, outside `apply()`.
 - **Codex:** native discovery of `~/.agents/skills`; no router.
 - **Copilot:** generated, automatically selectable skills in native `~/.copilot/skills`, plus modular personal instructions with an absolute-path inventory. `scripts/install-copilot.js` is the shared adapter for both installers; canonical Claude metadata remains router-driven. The `.claude-plugin/` bundle is an optional User-scope installation whose hook support must be verified per harness.
-- **Copilot marketplace plugin:** a separate Agent Plugins 1.0 bundle uses the same generated skill files and a host-neutral rule. It has no Claude hooks or agents. `scripts/check-copilot-plugin.js` checks its catalog entry, version, skill resources, and guidance; actual VS Code discovery and invocation still require a Copilot-session test.
+- **Copilot marketplace plugin:** the unified `agent-skills-kit` package also exposes an Agent Plugins 1.0 manifest, canonical skills, and a host-neutral rule at the repository root. It has no Claude hooks or agents in Copilot, while Claude installs the companion `.claude-plugin` metadata from the same package. `scripts/check-copilot-plugin.js` checks its catalog entry, version, manifest, and guidance; actual VS Code discovery and invocation still require a Copilot-session test.
 
 ## Status data flow
 

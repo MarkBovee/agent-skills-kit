@@ -148,7 +148,7 @@ const fs = require("node:fs")
 const path = require("node:path")
 const [repo, home] = process.argv.slice(2)
 const { parseFrontmatter } = require(path.join(repo, "core", "router-core.js"))
-const source = path.join(repo, ".github", "skills")
+const source = path.join(repo, "com.github.copilot", "skills")
 const root = path.join(home, "skills")
 const instructions = fs.readFileSync(path.join(home, "instructions", "agent-skills-kit.instructions.md"), "utf8")
 assert.equal(parseFrontmatter(instructions).applyTo, "**")
@@ -523,6 +523,7 @@ check_claude_plugin_scenarios() {
   make_claude_shim "$e/shim" yes
   run_claude_installer "$e" "$e/log" "$e/shim" || check "claude plugin fallback install succeeds" false "$(tail -5 "$e/log" | tr '\n' ' ')"
   check_link "claude plugin failure falls back to per-skill links" "$([ -L "$e/claude/skills/ask-develop" ] && printf true || printf false)"
+  assert_grep "claude plugin fallback explains the restricted-permissions workaround" "$e/log" "ASK_CLAUDE_MODE=skills" present
 
   # Scenario G: an ephemeral release worktree is never registered as a directory marketplace, and a dangling
   # registration left by an earlier run is replaced.

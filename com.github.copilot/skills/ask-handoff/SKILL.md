@@ -29,7 +29,7 @@ If the answer to "should we hand off?" is anything but a handoff, say so and sto
    - **Proof so far**: commands run and results, with the diff reference they apply to; gates already passed and who ran them.
    - **Open**: blockers, unanswered questions, risks.
    - **Next step**: the single next action.
-   - **Suggested skills**: the ASK skills the next agent should read, using their discovered skill locations.
+   - **Suggested skills**: the ASK skills the next agent should read, using their discovered skill location and the `ask-<name>/SKILL.md` path.
 3. Reference artifacts that already exist (specs, plans, ADRs, issues, commits, diffs) by path or URL. Do not copy their content.
 4. Redact secrets, tokens, and personal data.
 5. Save the brief outside the workspace so it is never committed: create a private directory with `mktemp -d` (PowerShell: a `New-TemporaryFile`-based directory) and write `handoff.md` there. Use a path the user names instead when given.

@@ -7,7 +7,7 @@ const REPO_ROOT = path.resolve(__dirname, "..")
 const GUIDANCE_ROOTS = [
   "skills",
   "rules",
-  ".github/skills",
+  "com.github.copilot/skills",
 ]
 const MODEL_SPECIFIC_PATTERN = /\b(?:chatgpt|grok|gemini|deepseek|anthropic|openai|gpt(?:[- ]?\d+(?:\.\d+)?)?|model-specific|provider-specific)\b/i
 

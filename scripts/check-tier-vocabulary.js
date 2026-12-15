@@ -7,7 +7,7 @@ const REPO_ROOT = path.resolve(__dirname, "..")
 const GUIDANCE_ROOTS = [
   "skills",
   "rules",
-  ".github/skills",
+  "com.github.copilot/skills",
 ]
 
 // Tier tokens that reference the removed `heavy` execution tier or the removed

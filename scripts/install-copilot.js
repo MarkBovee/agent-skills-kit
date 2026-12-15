@@ -4,7 +4,7 @@ const fs = require("node:fs/promises")
 const path = require("node:path")
 
 const REPO_ROOT = path.resolve(__dirname, "..")
-const SKILLS_SOURCE = path.join(REPO_ROOT, ".github", "skills")
+const SKILLS_SOURCE = path.join(REPO_ROOT, "com.github.copilot", "skills")
 const MANIFEST = ".ask-managed-skills.txt"
 
 // Inspect an optional entry without following a skill or root symlink.
