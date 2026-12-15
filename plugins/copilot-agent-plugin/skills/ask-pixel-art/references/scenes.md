@@ -10,6 +10,7 @@ Read this for a scene, a background, weather, or anything with more than one sub
 - Ground every object
 - Vegetation
 - Sky, water, and weather
+- Existing scene and preview checks
 - Objects that carry information
 - Scenes with the core
 - Scene check
@@ -62,7 +63,7 @@ Use cast shadows and ambient occlusion to explain volume. Shadows do not have to
 
 - Far trees are one mass with a jagged top edge, never separate trees.
 - A conifer is built from the lowest tier to the highest, so each tier overlaps and shades the one below. Tiers have ragged lower edges, light on the lit side, and a cooler dark color in shadow.
-- Broad trees and bushes are clusters of round clumps, lit per clump, with one shared dark foot.
+- Match the reference's plant structure instead of imposing round clumps: shrubs may read better as low irregular mounds of larger leaves, while tree crowns may use varied clusters. Shade connected masses as one form where separate shading leaves seams; keep interior detail quiet and flowers in a few accents.
 - Vary height, spacing, and kind, and let neighbors overlap. Equal trees at equal distances read as stamps.
 - Foliage is solid clusters with a shaped, toothed edge. One-pixel needles or lines against the sky turn into noise.
 - A near conifer is built from its parts: a trunk, branches in irregular whorls (back ones first), each a frond that sags toward its tip, toned by facing (lit side, dark side, back darker), with a two-step shadow on what lies below it. Let lit branches cross the trunk line, or a straight seam runs down the middle.
@@ -76,12 +77,23 @@ Use cast shadows and ambient occlusion to explain volume. Shadows do not have to
 - A cloud has two or three lobes of clearly different sizes and heights over a base of small puffs, never a row of equal balls. Light it in bands from the outside in (top light, lit cap, body, a dark foot whose edge arches up under each front lobe); do not outline every circle, or it reads as bubble wrap. Give each cloud its own build and size.
 - Mountains: one jagged silhouette for the range, then faces from a height per pixel (slopes toward the light lit, away from it in shadow, a crest takes the highlight). Drawn ridge lines cross and read as a wireframe. Snow lies in large flat areas on the lit faces and runs down gullies in tongues, never along one horizontal line.
 - Sun and moon follow the time the scene shows. Cloud cover hides them; storms remove them.
-- Rain, snow, and hail fall at two or three depths, in front of and behind the subject, and never inside it. They end on the surface they hit: splashes, bounces, settled snow.
+- Rain, snow, and hail fall at two or three depths, in front of and behind the subject, without landing inside sheltered spaces. They end on the surface they hit: splashes, bounces, settled snow.
+- Distinguish particles passing in front of a cutaway from particles landing inside it: clip each depth against its own occluders and place impacts only on exposed receiving surfaces. Stop a building's ground mask at its actual footprint rather than hiding the entire foreground. Check background and foreground layers separately.
 - Weather changes the surfaces too: snow on roofs, branches, and vehicles at about a third of the visible area, ice on edges, puddles on flat ground.
+- For wet paving, use the scene's light and sky colors in broken, perspective-aligned reflections and puddles. Compare wet and dry renders at the target size in relevant lighting states; verify the affected ground pixels actually change and remain legible without altering dry or snow states. Add a focused regression test for new or corrected weather behavior.
 - Fog lies low in see-through bands behind the subject, thicker with distance.
 - A repeating checker or dot pattern meant as light on the ground reads as an error. Use a smooth tint or leave it out.
 
 **Done when** each weather type is recognizable in a still frame without its label.
+
+## Existing scene and preview checks
+
+- When a reference is available, compare it with the current scene using matching visible crop, scale, light and weather. If an exact match is unavailable, state the difference; do not judge art direction from mismatched conditions.
+- Keep far clouds behind nearer mountain silhouettes when their intended depths demand it. Check overlaps as well as color and contour; ordering is not fixed by layer names alone.
+- For copied pixel buffers, intersect source and destination rectangles before copying each row. Exercise fully off-screen, partly clipped and visible positions with the actual scene offset; verify no pixels wrap into unrelated regions.
+- For new or moved objects, inspect a nearest-neighbor crop beside neighboring scene elements at each applicable light state. Check attachment, shared light, cast and contact shadows, depth and local weather; preserve existing scene features and state mappings.
+
+**Done when** comparison conditions are recorded, affected overlaps and clipping are tested, and changed objects belong to the same scene in each checked state.
 
 ## Objects that carry information
 

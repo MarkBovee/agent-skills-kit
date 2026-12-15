@@ -36,6 +36,8 @@ Use one unit system per scene. Store floor levels, wall thickness, window recess
 
 Record camera angle, logical pixel scale and cutaway list. Project every vertex only after the native grid is known. Use whole pixel coordinates for final points and masks. For integer native resolution, choose one logical-pixel scale and do not mix scales for objects or textures.
 
+For one-point perspective, put the shared vanishing point on the horizon. Edges parallel to the camera's depth axis, including aligned roofs, paving and props, point toward it; edges parallel to the picture plane remain horizontal or vertical. Rotated objects may need their own direction's vanishing point on the same horizon. The horizon determines which tops or undersides are visible. Overlay construction lines through representative edges at an enlarged scale and fix geometry, not the guide; use the reference's projection instead when it is different.
+
 ## Volumetric rendering
 
 Draw in four passes:
@@ -66,6 +68,8 @@ Ambient occlusion belongs where faces, feet and joints meet. Windows and emissiv
 | Emissive | Saturated core, narrow stepped tint falloff | Core 1 to 2 px, 2 to 4 stepped glow bands; never blur beyond native grid |
 
 For a material used in several places, reuse the same named ramp and pattern orientation. For weakly lit surfaces, use shadow steps rather than merely adding the scene tint over every pixel.
+
+Build visible roof tiles, brick courses and paving from recognizable material units, not random squares. Align their joints and shading with the supporting plane and camera; let projected course spacing change with depth where perspective makes it visible. Keep texture subordinate to the form at native size.
 
 ## Architectural cutaways
 

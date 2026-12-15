@@ -175,6 +175,50 @@
     ]
   },
   {
+    "skills": ["ask-pixel-art"],
+    "query": "Improve the attached reference-matched cutaway house scene. The garage equipment must stay visible and the roof and car look out of perspective.",
+    "files": [],
+    "expected_behavior": [
+      "Reuses the existing scene renderer, geometry and lighting rather than replacing them with a separate art system",
+      "Compares matching reference and current crops with comparable light, weather and scale, and preserves garage equipment and existing live behavior",
+      "Uses the reference camera and shared horizon and vanishing point for the relevant receding edges, checking them with construction lines",
+      "Inspects contacts, neighboring light and cast shadows in applicable day, dusk and night views"
+    ]
+  },
+  {
+    "skills": ["ask-pixel-art"],
+    "query": "Rain should pass in front of this pixel-art cutaway and land on the driveway, but never inside rooms. Make the driveway visibly wetter without changing clear or snowy weather.",
+    "files": [],
+    "expected_behavior": [
+      "Separates foreground rain passing in front of the building from impacts on exposed ground and particles behind the house",
+      "Checks the building mask ends at the correct ground boundary and no rain impacts land inside rooms",
+      "Compares actual wet and dry ground renders at target size under applicable lighting to prove the effect is visible",
+      "Checks clear and snow states remain unchanged and covers the behavior with a focused regression test"
+    ]
+  },
+  {
+    "skills": ["ask-pixel-art"],
+    "query": "On phones a pixel house's garage buffer appears inside the living room when the garage is off screen. Fix it without changing the garage layout.",
+    "files": [],
+    "expected_behavior": [
+      "Investigates clipping and scene offsets in the actual rendering path instead of moving the garage",
+      "Intersects source and destination rectangles before copying pixel rows and handles empty intersections",
+      "Tests fully off-screen, partially clipped and visible cases at realistic scene offsets to rule out row wrapping",
+      "Checks a phone render and a wider render while preserving existing garage contents"
+    ]
+  },
+  {
+    "skills": ["ask-pixel-art"],
+    "query": "Match the attached garden reference more closely: improve the bushes and fill some bare areas while keeping the scene calm.",
+    "files": [],
+    "expected_behavior": [
+      "Compares the supplied reference against matching current scene crops and preserves the existing style and layout",
+      "Selects foliage structure from the reference instead of imposing identical round clumps or noisy scattered pixels",
+      "Places varied vegetation and a few fitting objects with coherent depth, contact and existing scene lighting",
+      "Checks the result at native size and enlarged, in applicable light states and responsive views"
+    ]
+  },
+  {
     "skills": [
       "ask-pixel-art"
     ],
