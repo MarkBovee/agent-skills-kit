@@ -6,6 +6,10 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+### Added
+
+- Restricted-permissions installation guidance and an explicit Claude skills-mode workaround for environments that cannot access or authenticate plugin marketplaces.
+
 ## [3.1.1] - 2026-12-15
 
 ### Fixed

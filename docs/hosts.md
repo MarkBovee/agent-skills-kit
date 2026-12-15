@@ -140,6 +140,57 @@ Customizations** > **Plugins**; this does not uninstall personal skills.
 Use **Check for and Apply Updates** on the Plugins page to request updates;
 verify marketplace update behavior before relying on it.
 
+### Restricted or non-interactive environments
+
+If VS Code Copilot or Claude Code cannot authenticate to a Git marketplace,
+such as an organization-private Azure DevOps URL, an organization policy may
+leave ASK available through the personal/native installation instead of a
+marketplace plugin. The marketplace and bootstrap flows are separate: the
+marketplace requires Git access, while the native skill installer copies ASK
+from the local checkout or downloaded release and does not clone a plugin
+marketplace.
+
+For a least-permission install, run the normal bootstrap command and set
+`ASK_CLAUDE_MODE=skills` so the Claude Code path skips all marketplace CLI
+commands. This still installs the shared skills, Copilot personal skills,
+instructions, prompt files, and host-native rules:
+
+**Linux / macOS — Bash:**
+
+```bash
+export ASK_CLAUDE_MODE=skills
+curl -fsSL https://raw.githubusercontent.com/MarkBovee/agent-skills-kit/main/scripts/bootstrap.sh | bash
+```
+
+**Windows — PowerShell:**
+
+```powershell
+$env:ASK_CLAUDE_MODE = "skills"
+irm https://raw.githubusercontent.com/MarkBovee/agent-skills-kit/main/scripts/bootstrap.ps1 | iex
+```
+
+For a local checkout, use `ASK_CLAUDE_MODE=skills bash ./scripts/install.sh`
+or set `$env:ASK_CLAUDE_MODE = "skills"` before running
+`pwsh -NoLogo -NoProfile -File .\scripts\install.ps1`.
+
+To set up Copilot manually without the marketplace UI:
+
+1. Download this repository or clone it over a Git transport you are allowed to
+   use.
+2. Run `bash ./scripts/install.sh` (or the PowerShell installer) with the
+   `ASK_CLAUDE_MODE=skills` setting above.
+3. Start a new Copilot session and open **Chat: Open Customizations**. The ASK
+   native skills should appear in `~/.copilot/skills/` and instructions in
+   `~/.copilot/instructions/`.
+4. If the plugin/marketplace UI is blocked, do not install
+   `agent-skills-kit-copilot` as a plugin; choose the personal/native
+   installation instead.
+
+The Claude plugin's hooks and subagents remain unavailable in skills mode.
+This fallback also does not affect or remove a separately required organization
+plugin. Review organization policy and avoid storing credentials in examples or
+installer environment variables.
+
 ### Optional Claude-format plugin bundle
 
 The repository also ships a Claude-format plugin under `.claude-plugin/`. Use **Chat: Install Plugin from Source**, choose **User** rather than **Workspace**, and enter `https://github.com/MarkBovee/agent-skills-kit`. Plugin support depends on the selected harness, version and policy; enable `chat.plugins.enabled` if appropriate. Review the supplied hooks before approving installation.
