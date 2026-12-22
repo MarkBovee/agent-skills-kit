@@ -191,14 +191,32 @@ function readPlanFile(cwd, name) {
   }
 }
 
-// Find repo paths the plan names in backticks that no longer exist under cwd; at most MAX_MISSING_REFS, in document order.
-function missingRefs(cwd, body) {
+// Whether a named path still exists: at the root, or as the tail of a deeper file (plans often write `modules/a.py` for `src/pkg/modules/a.py`).
+function refExists(cwd, ref, listFiles) {
+  if (fs.existsSync(path.join(cwd, ref))) return true
+  const needle = `/${ref}`
+  // A trailing slash names a folder, so it may sit anywhere in the path; a file must end it. A listed but deleted file does not count.
+  return listFiles().some((file) => {
+    const rooted = `/${file}`
+    return (ref.endsWith("/") ? rooted.includes(needle) : rooted.endsWith(needle)) && fs.existsSync(path.join(cwd, file))
+  })
+}
+
+// List the repository's tracked and untracked files on first use only; empty when cwd is not a git repository.
+function repoFileLister(cwd) {
+  let files
+  // Run git once per overview and reuse the list for every plan.
+  return () => (files ??= git(cwd, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"]).split("\0").filter(Boolean))
+}
+
+// Find repo paths the plan names in backticks that exist nowhere in the repository; at most MAX_MISSING_REFS, in document order.
+function missingRefs(cwd, body, listFiles) {
   const missing = []
   for (const match of body.matchAll(/`([^`\n]+)`/g)) {
     // Drop a trailing :line or :line:col, as in `src/a.js:12`.
     const ref = match[1].trim().replace(/:\d+(:\d+)?$/, "")
     if (!looksLikeRepoPath(ref) || missing.includes(ref)) continue
-    if (!fs.existsSync(path.join(cwd, ref))) missing.push(ref)
+    if (!refExists(cwd, ref, listFiles)) missing.push(ref)
     if (missing.length >= MAX_MISSING_REFS) break
   }
   return missing
@@ -215,6 +233,7 @@ function looksLikeRepoPath(ref) {
 function listPlans(cwd) {
   // A file matched by two globs is listed once.
   const names = [...new Set(readPlanGlobs(cwd).flatMap((glob) => matchGlob(cwd, glob)))]
+  const listFiles = repoFileLister(cwd)
   return names
     // An unreadable entry drops out alone instead of emptying the list.
     .map((name) => readPlanFile(cwd, name))
@@ -223,7 +242,7 @@ function listPlans(cwd) {
     // Newest first.
     .sort((a, b) => b.mtimeMs - a.mtimeMs)
     // Parse each plan, keep its repo-relative path, and list the paths it names that are gone.
-    .map(({ name, text }) => ({ path: name, ...parsePlan(text), missingRefs: missingRefs(cwd, splitFrontmatter(text).body) }))
+    .map(({ name, text }) => ({ path: name, ...parsePlan(text), missingRefs: missingRefs(cwd, splitFrontmatter(text).body, listFiles) }))
 }
 
 // Explain an empty result: where the overview looked and how to point it elsewhere.
@@ -256,7 +275,7 @@ function activePlanLine(plan) {
 // Run git in cwd and return trimmed stdout, or "" when git fails.
 function git(cwd, args) {
   try {
-    const result = spawnSync("git", args, { cwd, encoding: "utf8", timeout: 3000 })
+    const result = spawnSync("git", args, { cwd, encoding: "utf8", timeout: 3000, maxBuffer: 32 * 1024 * 1024 })
     return result.status === 0 ? result.stdout.trim() : ""
   } catch {
     return ""

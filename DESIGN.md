@@ -20,10 +20,11 @@ theme, rather than a fixed palette. The sidebar combines the router snapshot
 with native session history for display; it does not select routes.
 
 The Claude Code plan mod has a status line and a pane for the focused plan. It
-uses counts, a progress bar, expandable slices, a next item, and the last
-recorded gate. Slice glyphs distinguish done (`✓`), current (`◐`), and
-unfinished (`○`) independently of color. It can open a plan in a Markdown
-viewer and archive eligible inactive plans; `/ask-status` opens the pane.
+uses framed cards with counts, a progress ring, expandable slices, a next item,
+and the last recorded gate. SVG icons (glyphs in the terminal) tell done,
+current, and unfinished apart by shape, not only color. It can open a plan in a
+Markdown viewer, archive eligible inactive plans, and delete a listed plan after
+a confirming press; `/ask-status` opens the pane.
 Without mod support, use the `/status` text command. See
 [host details](docs/hosts.md#claude-code) for the conditions and controls.
 

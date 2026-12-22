@@ -95,8 +95,10 @@ test('the pane lists slices, next item, gate, and other plans on every surface',
     const ui = await $.ui.mount({ ...PANE, surface })
     expect((await ui.find({ type: 'Text', text: /^Status mod$/ }))?.text).toBe('Status mod')
     expect(await ui.find({ key: 'slice:plans/mod.md#Slice 1' })).not.toBe(undefined)
-    expect((await ui.find({ type: 'Text', text: /^✓$/ }))?.text).toBe('✓')
-    expect((await ui.find({ type: 'Text', text: /^◐$/ }))?.text).toBe('◐')
+    expect(await ui.find({ key: 'delete:plans/mod.md' })).not.toBe(undefined)
+    // The terminal shows glyphs; every other surface draws SVG icons.
+    const drawn = surface === 'terminal' ? await ui.find({ text: /◐/ }) : await ui.find({ type: 'Svg' })
+    expect(`${surface}:${drawn !== undefined}`).toBe(`${surface}:true`)
     expect((await ui.find({ type: 'Text', text: /^Statusregel\.$/ }))?.text).toBe('Statusregel.')
     expect((await ui.find({ type: 'Text', text: /^PLAN_CHECK/ }))?.text).toContain('PASS')
     await ui.unmount()
@@ -175,7 +177,7 @@ test('a slice opens to show its items and closes again', async ($, on) => {
     const ui = await $.ui.mount({ ...PANE, surface })
     expect(await ui.find({ type: 'Text', text: /parser/ })).toBe(undefined)
     await ui.press({ key: 'slice:plans/mod.md#Slice 1' })
-    expect((await ui.find({ type: 'Text', text: /parser/ }))?.text).toBe('✓ parser')
+    expect((await ui.find({ type: 'Text', text: /parser/ }))?.text).toBe('parser')
     await ui.press({ key: 'slice:plans/mod.md#Slice 1' })
     expect(await ui.find({ type: 'Text', text: /parser/ })).toBe(undefined)
     await ui.unmount()
@@ -186,7 +188,7 @@ test('the pane lists files the plan names that are gone', async ($, on) => {
   engine(on, JSON.stringify(PLANS))
   await $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
-  expect((await ui.find({ type: 'Text', text: /scripts\/gone\.js/ }))?.text).toBe('! scripts/gone.js')
+  expect((await ui.find({ type: 'Text', text: /scripts\/gone\.js/ }))?.text).toBe('scripts/gone.js')
   await ui.unmount()
 })
 
@@ -220,4 +222,31 @@ test('the pane stays closed without an active plan', async ($, on) => {
   const { opened } = engine(on, JSON.stringify({ plans: [PLANS.plans[1]] }))
   await $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
   expect(opened.length).toBe(0)
+})
+
+test('delete asks first and only the confirming press removes the file', async ($, on) => {
+  const { toasts } = engine(on, JSON.stringify(PLANS))
+  const removed: string[] = []
+  let isRefused = false
+  // Stand in for the engine's remove: record the path, or refuse.
+  on('fs.remove', (_: unknown, e: { path: string }) => {
+    if (isRefused) throw new Error('locked')
+    removed.push(e.path)
+    return { value: undefined }
+  })
+  await $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'delete:plans/mod.md' })
+  expect(removed.length).toBe(0)
+  await ui.press({ key: 'keep:plans/mod.md' })
+  expect(await ui.find({ key: 'confirm-delete:plans/mod.md' })).toBe(undefined)
+  await ui.press({ key: 'delete:plans/mod.md' })
+  await ui.press({ key: 'confirm-delete:plans/mod.md' })
+  expect(removed.join()).toBe('/repo/plans/mod.md')
+  expect(toasts[toasts.length - 1]).toBe('Deleted plans/mod.md.')
+  isRefused = true
+  await ui.press({ key: 'delete:plans/mod.md' })
+  await ui.press({ key: 'confirm-delete:plans/mod.md' })
+  expect(toasts[toasts.length - 1]).toContain('Not deleted:')
+  await ui.unmount()
 })

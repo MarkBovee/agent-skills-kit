@@ -88,6 +88,14 @@ try {
   const yPlan = refsJson.plans.find((one) => one.path === "plans/y.md")
   expect(JSON.stringify(yPlan.missingRefs) === JSON.stringify(["scripts/gone.js"]), "missing refs list only repo paths that are gone, ignoring code, home, and placeholders")
   expect(runCli([fixtureDir]).includes("  missing refs: scripts/gone.js\n"), "the text overview names missing refs")
+  // A path written from a subfolder resolves against the deeper file; git is what lists the repository.
+  spawnSync("git", ["init", "-q"], { cwd: fixtureDir })
+  fs.mkdirSync(path.join(fixtureDir, "src", "pkg", "modules"), { recursive: true })
+  fs.writeFileSync(path.join(fixtureDir, "src", "pkg", "modules", "deep.py"), "")
+  fs.writeFileSync(path.join(fixtureDir, "plans", "z.md"), "- [ ] `modules/deep.py`, `pkg/modules/`, `modules/absent.py`, `kg/modules/deep.py`\n")
+  // Pick the plan with the subfolder cases.
+  const zPlan = JSON.parse(runCli(["--json", fixtureDir])).plans.find((one) => one.path === "plans/z.md")
+  expect(JSON.stringify(zPlan.missingRefs) === JSON.stringify(["modules/absent.py", "kg/modules/deep.py"]), "a path written relative to a subfolder is not reported as gone")
 } finally {
   fs.rmSync(fixtureDir, { recursive: true, force: true })
 }

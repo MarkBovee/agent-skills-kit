@@ -1,8 +1,10 @@
 // Plan status mod (Claude Code only): runs scripts/plan-status.js --json and shows the focused plan as a status line,
 // a pane with collapsible slices that opens by itself once a plan is active (or on /ask-status), and a Markdown viewer pane. Other hosts use the /status text command.
 import { atom, read, update } from 'claude-code'
-import type { Color, EngineInterface, Register } from 'claude-code'
+import type { Color, EngineInterface, Register, RenderChildren } from 'claude-code'
 
+import { barSvg, heroSvg, iconSvg } from './plan-status-art'
+import type { IconName, Tone } from './plan-status-art'
 import type { PlanGate, PlanGroup, PlanItem, PlanSnapshot, PlanSummary, PlanViewer } from '../types'
 
 const PANE = 'ask-plan-status'
@@ -23,6 +25,8 @@ const isShowingAll = atom({ plugin: 'agent-skills-kit', key: 'isShowingAll' } as
 const expandedSlices = atom({ plugin: 'agent-skills-kit', key: 'expandedSlices' } as const, [] as string[])
 // Whether the pane already opened by itself in this session; kept across reloads, so a pane the person closed stays closed.
 const hasAutoOpened = atom({ plugin: 'agent-skills-kit', key: 'hasAutoOpened' } as const, false)
+// The plan whose Delete was pressed and still waits for a confirmation; '' when none.
+const pendingDelete = atom({ plugin: 'agent-skills-kit', key: 'pendingDelete' } as const, '')
 // The plan file the viewer pane shows; empty until a plan is selected.
 const viewer = atom({ plugin: 'agent-skills-kit', key: 'viewer' } as const, { path: '', text: '' })
 // Only files directly under plans/ may be archived; the path comes from the script, but a move must never leave that folder.
@@ -37,11 +41,16 @@ let isPending = false
 type SliceState = 'done' | 'current' | 'todo'
 type SliceRow = { title: string; label: string; name: string; done: number; total: number; state: SliceState; items: PlanItem[] }
 
-// Glyph and theme color per slice state; the glyph carries the state, so color is never the only signal.
-const SLICE_LOOK: Record<SliceState, { glyph: string; color: Color }> = {
-  done: { glyph: '✓', color: 'success' },
-  current: { glyph: '◐', color: 'claude' },
-  todo: { glyph: '○', color: 'inactive' },
+// Icon and tone per slice state; the icon's shape carries the state, so color is never the only signal.
+const SLICE_LOOK: Record<SliceState, { icon: IconName; tone: Tone }> = {
+  done: { icon: 'check', tone: 'done' },
+  current: { icon: 'progress', tone: 'accent' },
+  todo: { icon: 'todo', tone: 'muted' },
+}
+
+// What an icon looks like where no SVG can be drawn (the terminal).
+const GLYPHS: Record<IconName, string> = {
+  check: '✓', progress: '◐', todo: '○', next: '→', trash: '✗', archive: '▣', eye: '◉', refresh: '↻', file: '≡', warning: '!', open: '▾', closed: '▸',
 }
 
 // Shorten an item to one line: keep a bold title when there is one, drop markdown markers, cap the length.
@@ -185,6 +194,19 @@ async function archivePlan($: EngineInterface, plan: PlanSummary): Promise<strin
   return exitCode === 0 ? `Archived ${plan.path}.` : `Not archived: ${clip(stderr, 80)}`
 }
 
+// Delete one listed plan file for good; returns what to tell the person.
+async function deletePlan($: EngineInterface, plan: PlanSummary): Promise<string> {
+  if (!VIEWABLE_PLAN_PATH.test(plan.path)) return `Not deleted: ${plan.path} is not a plan path.`
+  const cwd = await $.session.cwd()
+  // The engine's own remove works on every platform; `rm` is missing on native Windows. A link is removed, not its target.
+  try {
+    await $.fs.remove(`${cwd}/${plan.path}`)
+    return `Deleted ${plan.path}.`
+  } catch (failure) {
+    return `Not deleted: ${clip(String(failure), 80)}`
+  }
+}
+
 // Act on a pane press by its element key: focus a plan, archive one, or toggle the full list.
 async function handlePress($: EngineInterface, element: string): Promise<void> {
   const [action, ...rest] = element.split(':')
@@ -192,6 +214,23 @@ async function handlePress($: EngineInterface, element: string): Promise<void> {
   const { plans } = await read($, snapshot)
   const plan = plans.find(one => one.path === path)
   switch (action) {
+    case 'delete':
+      // First press only asks; the file goes on the confirming press.
+      await update($, pendingDelete, () => path)
+      return
+    case 'keep':
+      await update($, pendingDelete, () => '')
+      return
+    case 'confirm-delete':
+      // Only the plan that was asked about, and still listed, can be deleted.
+      if (!plan || (await read($, pendingDelete)) !== plan.path) return
+      await update($, pendingDelete, () => '')
+      $.ui.toast(await deletePlan($, plan))
+      await update($, focusPath, current => (current === plan.path ? '' : current))
+      await update($, viewer, shown => (shown.path === plan.path ? { path: '', text: '' } : shown))
+      break
+    case 'refresh':
+      break
     case 'focus':
       if (!plan) return
       await update($, focusPath, () => plan.path)
@@ -280,116 +319,172 @@ export const register: Register = on => {
     return next(e)
   })
 
-  // Draw the pane: the focused plan in detail, then a selectable plan list with archive buttons and a show-all toggle.
+  // Draw the pane: a hero with the progress ring, the next item, the slices, and the plan list with its actions.
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text, Button } = $.ui.resolve(e)
+    const table = $.ui.resolve(e)
+    const { Box, Text, Button } = table
+    // Only the terminal draws no Svg; there every drawing falls back to a glyph or a text bar. Asked by surface, since the table may still name it.
+    const Svg = e.surface !== 'terminal' && 'Svg' in table ? table.Svg : undefined
     const { plans, error } = await read($, snapshot)
     const focus = focusedPlan(plans, await read($, focusPath))
     const showAll = await read($, isShowingAll)
     const openSlices = await read($, expandedSlices)
+    const deleting = await read($, pendingDelete)
     // The short list holds active plans and the focused one; the full list adds everything else.
     const listed = showAll ? plans : plans.filter(plan => plan.status === 'active' || plan === focus)
     const hiddenCount = plans.length - listed.length
     // A Button's own press runs nothing: the ui.press hook above it does the awaited work.
     const noop = () => {}
-    // Leave room for the counts beside the bar; never fewer than ten cells.
-    const barWidth = Math.max(10, Math.min(40, (e.props.bodyColumns ?? 40) - 8))
+    // Names are cut to the pane's width, so a wide pane shows them in full.
+    const columns = e.props.bodyColumns ?? 40
+    const nameWidth = Math.max(18, columns - 26)
 
-    // One label row above a section: sentence case in the quiet caption style, so tone and size carry the hierarchy, not capitals.
-    const sectionLabel = (text: string) => (
-      <Text size="caption" weight="medium" color="subtle">{text}</Text>
+    // An icon as a drawing, or as its glyph where SVG cannot be drawn.
+    const icon = (name: IconName, tone: Tone, size = 16) =>
+      Svg ? <Svg source={iconSvg(name, tone, size)} alt={GLYPHS[name]} width={size} height={size} /> : <Text color={tone === 'muted' ? 'inactive' : tone === 'done' ? 'success' : 'claude'}>{GLYPHS[name]}</Text>
+
+    // A slim progress bar; the terminal reads the counts beside it instead.
+    const bar = (done: number, total: number) => Svg && total > 0 && <Svg source={barSvg(done, total)} alt="" width={72} height={6} />
+
+    // A button that is just an icon; its label names it for screen readers and surfaces that draw text only.
+    const iconButton = (key: string, label: string, name: IconName, tone: Tone) => (
+      <Button key={key} label={label} plain onPress={noop}>
+        {Svg ? <Box paddingX={1}>{icon(name, tone)}</Box> : `[${label}]`}
+      </Button>
     )
 
-    // The header, bar, slices, next item, and gate of the focused plan.
-    const planBlock = (plan: PlanSummary) => {
-      const { filled, empty } = barCells(plan.done, plan.total, barWidth)
+    // One framed block with an optional caption title.
+    const card = (title: string, children: RenderChildren, border: Color = 'promptBorder') => (
+      <Box flexDirection="column" borderStyle="round" borderColor={border} paddingX={1}>
+        {title && <Text size="caption" weight="medium" color="subtle">{title}</Text>}
+        {children}
+      </Box>
+    )
+
+    // Title, location, the ring with its figures, and the last gate of the focused plan.
+    const hero = (plan: PlanSummary, rows: SliceRow[]) => {
       const gate = lastGate(plan)
-      return (
-        <Box flexDirection="column" marginBottom={1}>
-          <Box flexDirection="row" justifyContent="space-between">
-            <Text size="heading" weight="semibold">{clip(plan.title || plan.path, 48)}</Text>
-            <Text tabular color="subtle">{plan.done}/{plan.total}</Text>
-          </Box>
-          <Text color="subtle">{plan.path}{plan.branch ? ` · ${plan.branch}` : ''}</Text>
-          <Text>
-            <Text color="success">{'━'.repeat(filled)}</Text>
-            <Text color="inactive">{'─'.repeat(empty)}</Text>
+      const slicesDone = rows.filter(row => row.state === 'done').length
+      return card('', [
+        <Box flexDirection="row" justifyContent="space-between" gap={1}>
+          <Text size="heading" weight="semibold" wrap="wrap">{plan.title || plan.path}</Text>
+          {iconButton('refresh', 'Refresh', 'refresh', 'muted')}
+        </Box>,
+        <Text size="caption" color="subtle" wrap="wrap">{plan.path}{plan.branch ? ` · ${plan.branch}` : ''}</Text>,
+        <Box marginTop={1}>
+          {Svg
+            ? <Svg source={heroSvg(plan.done, plan.total, slicesDone, rows.length)} alt={`${plan.done} of ${plan.total} done`} width={340} height={112} />
+            : <Text>{'▰'.repeat(barCells(plan.done, plan.total, STATUS_BAR_CELLS).filled)}{'▱'.repeat(barCells(plan.done, plan.total, STATUS_BAR_CELLS).empty)} {plan.done} of {plan.total}</Text>}
+        </Box>,
+        gate && (
+          <Text size="caption" color="subtle">
+            {gate.gate} <Text color={gateColor(gate.result)}>{clip(gate.result, 48)}</Text>
+            {plan.drift ? ` · ${plan.drift}` : ''}
           </Text>
-          <Box flexDirection="column" marginTop={1}>
-            {sliceRows(plan.groups).map(row => {
-              const sliceKey = `${plan.path}#${row.title}`
-              const isOpen = openSlices.includes(sliceKey)
-              return (
-                <Box flexDirection="column">
-                  <Box flexDirection="row" justifyContent="space-between">
-                    <Button key={`slice:${sliceKey}`} plain onPress={noop}>
-                      <Text color="subtle">{isOpen ? '▾' : '▸'}</Text> <Text color={SLICE_LOOK[row.state].color}>{SLICE_LOOK[row.state].glyph}</Text> <Text color={row.state === 'todo' ? 'inactive' : 'text'} weight={row.state === 'current' ? 'semibold' : 'regular'}>{row.label ? `${row.label}  ` : ''}{clip(row.name, 34)}</Text>
-                    </Button>
-                    <Text tabular color="subtle">{row.done}/{row.total}</Text>
-                  </Box>
-                  {isOpen && row.items.map(item => (
-                    <Box paddingLeft={4}>
-                      <Text color={item.done ? 'subtle' : 'text'}>
-                        <Text color={item.done ? 'success' : 'inactive'}>{item.done ? '✓' : '○'}</Text> {clip(item.text, 70)}
-                      </Text>
-                    </Box>
-                  ))}
-                </Box>
-              )
-            })}
-          </Box>
-          <Box flexDirection="column" marginTop={1}>
-            {sectionLabel('Next')}
-            <Text>{plan.nextItem ? clip(plan.nextItem, 90) : 'Nothing open: ready to close the plan.'}</Text>
-          </Box>
-          {gate && (
-            <Box flexDirection="column" marginTop={1}>
-              {sectionLabel('Last gate')}
-              <Text>
-                {gate.gate} <Text color={gateColor(gate.result)}>{clip(gate.result, 48)}</Text>
-              </Text>
-              {plan.drift && <Text color="subtle">{plan.drift}</Text>}
+        ),
+      ], plan.done === plan.total && plan.total > 0 ? 'success' : 'claude')
+    }
+
+    // One slice: a clickable row with its state icon, name, bar and count, and its items when open.
+    const sliceRow = (plan: PlanSummary, row: SliceRow) => {
+      const sliceKey = `${plan.path}#${row.title}`
+      const isOpen = openSlices.includes(sliceKey)
+      const look = SLICE_LOOK[row.state]
+      return (
+        <Box flexDirection="column">
+          <Box flexDirection="row" justifyContent="space-between" alignItems="center" gap={1}>
+            <Button key={`slice:${sliceKey}`} label={`${row.title} ${row.done}/${row.total}`} plain onPress={noop}>
+              <Box flexDirection="row" alignItems="center" gap={1}>
+                {icon(isOpen ? 'open' : 'closed', 'muted', 12)}
+                {icon(look.icon, look.tone)}
+                <Text color={row.state === 'todo' ? 'subtle' : 'text'} weight={row.state === 'current' ? 'semibold' : 'regular'}>{row.label ? `${row.label}  ` : ''}{clip(row.name, nameWidth)}</Text>
+              </Box>
+            </Button>
+            <Box flexDirection="row" alignItems="center" gap={1}>
+              {bar(row.done, row.total)}
+              <Text tabular color={row.state === 'done' ? 'success' : 'subtle'}>{row.done}/{row.total}</Text>
             </Box>
-          )}
-          {(plan.missingRefs ?? []).length > 0 && (
-            <Box flexDirection="column" marginTop={1}>
-              {sectionLabel('Files the plan names that are gone')}
-              {(plan.missingRefs ?? []).map(ref => (
-                <Text>
-                  <Text color="warning">!</Text> {ref}
-                </Text>
-              ))}
+          </Box>
+          {isOpen && row.items.map(item => (
+            <Box flexDirection="row" gap={1} paddingLeft={3}>
+              {icon(item.done ? 'check' : 'todo', item.done ? 'done' : 'muted', 14)}
+              <Text color={item.done ? 'subtle' : 'text'} wrap="wrap">{clip(item.text, 140)}</Text>
             </Box>
-          )}
+          ))}
+        </Box>
+      )
+    }
+
+    // The focused plan: hero, the next open item, the slices, and any files it names that are gone.
+    const planBlock = (plan: PlanSummary) => {
+      const rows = sliceRows(plan.groups)
+      const gone = plan.missingRefs ?? []
+      return (
+        <Box flexDirection="column" gap={1}>
+          {hero(plan, rows)}
+          {card('Next up', (
+            <Box flexDirection="row" alignItems="center" gap={1}>
+              {icon(plan.nextItem ? 'next' : 'check', plan.nextItem ? 'accent' : 'done', 22)}
+              <Text weight="semibold" wrap="wrap">{plan.nextItem ? clip(plan.nextItem, 200) : 'Nothing open: ready to close the plan.'}</Text>
+            </Box>
+          ), plan.nextItem ? 'claude' : 'success')}
+          {rows.length > 0 && card('Slices', rows.map(row => sliceRow(plan, row)))}
+          {gone.length > 0 && card('Files the plan names that are gone', gone.map(ref => (
+            <Box flexDirection="row" alignItems="center" gap={1}>
+              {icon('warning', 'warn', 14)}
+              <Text wrap="wrap">{ref}</Text>
+            </Box>
+          )), 'warning')}
+        </Box>
+      )
+    }
+
+    // One plan in the list: select it, see its progress, open, archive or delete it; deleting asks first.
+    const listRow = (plan: PlanSummary) => {
+      const isFocus = plan === focus
+      const isComplete = plan.total > 0 && plan.done === plan.total
+      if (deleting === plan.path) {
+        return (
+          <Box flexDirection="column" borderStyle="round" borderColor="error" paddingX={1}>
+            <Text wrap="wrap">Delete <Text weight="semibold">{plan.path}</Text>? This cannot be undone here.</Text>
+            <Box flexDirection="row" gap={2}>
+              <Button key={`confirm-delete:${plan.path}`} variant="primary" onPress={noop}>Delete</Button>
+              <Button key={`keep:${plan.path}`} variant="secondary" onPress={noop}>Keep</Button>
+            </Box>
+          </Box>
+        )
+      }
+      return (
+        <Box flexDirection="row" justifyContent="space-between" alignItems="center" gap={1}>
+          <Button key={`focus:${plan.path}`} label={plan.title || plan.path} plain onPress={noop}>
+            <Box flexDirection="row" alignItems="center" gap={1}>
+              {icon('file', isFocus ? 'accent' : 'muted')}
+              <Text weight={isFocus ? 'semibold' : 'regular'}>{clip(plan.title || plan.path, nameWidth)}</Text>
+            </Box>
+          </Button>
+          <Box flexDirection="row" alignItems="center" gap={1}>
+            {bar(plan.done, plan.total)}
+            <Text tabular size="caption" color={isComplete ? 'success' : 'subtle'}>{plan.status === 'active' && isComplete ? 'ready to close' : plan.status} {plan.done}/{plan.total}</Text>
+            {plan.status !== 'active' && PLAN_PATH.test(plan.path) && iconButton(`archive:${plan.path}`, 'Archive', 'archive', 'info')}
+            {iconButton(`delete:${plan.path}`, 'Delete', 'trash', 'danger')}
+          </Box>
         </Box>
       )
     }
 
     return (
-      <Box flexDirection="column">
+      <Box flexDirection="column" gap={1}>
         {error && <Text color="error">Plan status unavailable: {error}. Run /status for the text overview.</Text>}
         {!error && !focus && <Text color="subtle">No active plan. Plans with status: active in plans/ (or the .ask.json locations) show here.</Text>}
         {focus && planBlock(focus)}
-        {plans.length > 1 && (
-          <Box flexDirection="column" marginTop={1}>
-            {sectionLabel('Plans')}
-            {listed.map(plan => (
-              <Box flexDirection="row" justifyContent="space-between">
-                <Button key={`focus:${plan.path}`} plain onPress={noop}>
-                  <Text color={plan === focus ? 'claude' : 'subtle'}>{plan === focus ? '●' : '○'}</Text> {clip(plan.title || plan.path, 36)} <Text color="subtle">{plan.status} {plan.done}/{plan.total}</Text>
-                </Button>
-                {plan.status !== 'active' && PLAN_PATH.test(plan.path) && (
-                  <Button key={`archive:${plan.path}`} plain dimColor onPress={noop}>Archive</Button>
-                )}
-              </Box>
-            ))}
-            {(hiddenCount > 0 || showAll) && (
-              <Button key="show-all" plain dimColor onPress={noop}>
-                {showAll ? 'Show active only' : `Show all plans (${hiddenCount} more)`}
-              </Button>
-            )}
-          </Box>
-        )}
+        {plans.length > 0 && card('Plans', [
+          ...listed.map(listRow),
+          (hiddenCount > 0 || showAll) && (
+            <Button key="show-all" plain dimColor onPress={noop}>
+              {showAll ? 'Show active only' : `Show all plans (${hiddenCount} more)`}
+            </Button>
+          ),
+        ])}
       </Box>
     )
   })

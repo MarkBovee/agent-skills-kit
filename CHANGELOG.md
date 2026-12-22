@@ -6,6 +6,16 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [3.2.0] - 2026-12-22
+
+### Changed
+
+- Plan status pane: SVG icons, an animated progress ring, slim slice bars, and per-plan buttons to delete (asks first) or archive. The focused plan is drawn as framed cards (header with the last gate, next item, slices, missing files, plan list), long titles wrap instead of being cut, and a finished active plan reads "ready to close".
+
+### Fixed
+
+- Missing-file check: a path written relative to a subfolder (`modules/a.py` for `src/pkg/modules/a.py`) is no longer reported as gone.
+
 ## [3.1.3] - 2026-12-15
 
 ### Added
