@@ -29,6 +29,7 @@ declare module 'claude-code' {
       isShowingAll: boolean
       hasAutoOpened: boolean
       viewer: PlanViewer
+      pendingDelete: string
       expandedSlices: string[]
     }
   }
