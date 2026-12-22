@@ -198,8 +198,13 @@ async function archivePlan($: EngineInterface, plan: PlanSummary): Promise<strin
 async function deletePlan($: EngineInterface, plan: PlanSummary): Promise<string> {
   if (!VIEWABLE_PLAN_PATH.test(plan.path)) return `Not deleted: ${plan.path} is not a plan path.`
   const cwd = await $.session.cwd()
-  const { exitCode, stderr } = await $.process.run(['rm', '--', `${cwd}/${plan.path}`])
-  return exitCode === 0 ? `Deleted ${plan.path}.` : `Not deleted: ${clip(stderr, 80)}`
+  // The engine's own remove works on every platform; `rm` is missing on native Windows. A link is removed, not its target.
+  try {
+    await $.fs.remove(`${cwd}/${plan.path}`)
+    return `Deleted ${plan.path}.`
+  } catch (failure) {
+    return `Not deleted: ${clip(String(failure), 80)}`
+  }
 }
 
 // Act on a pane press by its element key: focus a plan, archive one, or toggle the full list.

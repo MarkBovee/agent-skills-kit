@@ -225,16 +225,28 @@ test('the pane stays closed without an active plan', async ($, on) => {
 })
 
 test('delete asks first and only the confirming press removes the file', async ($, on) => {
-  const { moves, toasts } = engine(on, JSON.stringify(PLANS))
+  const { toasts } = engine(on, JSON.stringify(PLANS))
+  const removed: string[] = []
+  let isRefused = false
+  // Stand in for the engine's remove: record the path, or refuse.
+  on('fs.remove', (_: unknown, e: { path: string }) => {
+    if (isRefused) throw new Error('locked')
+    removed.push(e.path)
+    return { value: undefined }
+  })
   await $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   await ui.press({ key: 'delete:plans/mod.md' })
-  expect(moves.length).toBe(0)
+  expect(removed.length).toBe(0)
   await ui.press({ key: 'keep:plans/mod.md' })
   expect(await ui.find({ key: 'confirm-delete:plans/mod.md' })).toBe(undefined)
   await ui.press({ key: 'delete:plans/mod.md' })
   await ui.press({ key: 'confirm-delete:plans/mod.md' })
-  expect(JSON.stringify(moves)).toBe(JSON.stringify([['rm', '--', '/repo/plans/mod.md']]))
+  expect(removed.join()).toBe('/repo/plans/mod.md')
   expect(toasts[toasts.length - 1]).toBe('Deleted plans/mod.md.')
+  isRefused = true
+  await ui.press({ key: 'delete:plans/mod.md' })
+  await ui.press({ key: 'confirm-delete:plans/mod.md' })
+  expect(toasts[toasts.length - 1]).toContain('Not deleted:')
   await ui.unmount()
 })
