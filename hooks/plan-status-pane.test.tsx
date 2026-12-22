@@ -95,6 +95,8 @@ test('the pane lists slices, next item, gate, and other plans on every surface',
     const ui = await $.ui.mount({ ...PANE, surface })
     expect((await ui.find({ type: 'Text', text: /^Status mod$/ }))?.text).toBe('Status mod')
     expect(await ui.find({ key: 'slice:plans/mod.md#Slice 1' })).not.toBe(undefined)
+    // The terminal draws Progress as text blocks, so assert on the figure it shows.
+    expect(await ui.find({ text: /2 of 10/ })).not.toBe(undefined)
     expect((await ui.find({ type: 'Text', text: /^✓$/ }))?.text).toBe('✓')
     expect((await ui.find({ type: 'Text', text: /^◐$/ }))?.text).toBe('◐')
     expect((await ui.find({ type: 'Text', text: /^Statusregel\.$/ }))?.text).toBe('Statusregel.')
