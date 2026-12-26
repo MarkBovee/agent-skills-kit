@@ -229,5 +229,16 @@
       "Makes the loop seamless and checks the last frame against the first",
       "Shows a preview GIF and frame sheet before any game files"
     ]
+  },
+  {
+    "skills": ["ask-pixel-art"],
+    "query": "Give our pixel-art house scene bloom, reflections on the wet driveway and a color grade per hour. It is a plain 2D canvas and runs on phones.",
+    "files": [],
+    "expected_behavior": [
+      "Lists every asset, including people, animals and props, and marks per technique whether it applies",
+      "Builds each technique once in shared code with stepped bands on the native grid, without blur filters or WebGL",
+      "Keeps live readings and labels outside the grade and checks them in light and dark themes",
+      "Measures paint time before and after at the width the phone really renders"
+    ]
   }
 ]

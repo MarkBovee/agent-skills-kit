@@ -6,6 +6,12 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [3.3.0] - 2026-12-26
+
+### Added
+
+- Pixel art: `references/rendering.md`, the pixel form of bloom, color grading, planar reflections, material response, light in the air and seeded repeated units, with the asset inventory, the cost check and one behavior scenario.
+
 ## [3.2.0] - 2026-12-22
 
 ### Changed
