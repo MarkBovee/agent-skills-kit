@@ -102,7 +102,7 @@ Light makes a scene look inhabited; flat light across everything looks dead.
 - Metal gets 1 px highlights on the lit edge; pipes and cables cast a 1 px shadow away from the key light.
 - Darken one step where planes meet (floor and wall, object and ground) for ambient occlusion.
 - Outside at night: a moon or sky rim light on the top edges facing it (roof ridges, cloud tops), and windows spill a short, weak pool onto the ground or wall below.
-- For bloom, color grading, reflections, wet or snowy materials, light beams, fog, or many repeated units in a scene, read `references/rendering.md`: it gives the pixel form of each, the order to add them, and what they cost.
+- For bloom, color grading, reflections, wet or snowy materials, light beams, fog, or many repeated units in a scene, read `references/rendering.md`: it gives the pixel form of each, the rules they share, and how to check their cost.
 - When a light's color or strength comes from data, quantize it (for example 5 strength levels, color rounded) before mixing it in as a tint, so cached layers stay few and the art keeps its ramps.
 
 **Done when** each source has a visible effect, its strength and tint match its source, and key-light shadows agree on one direction.

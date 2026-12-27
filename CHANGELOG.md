@@ -6,6 +6,12 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [3.3.1] - 2026-12-27
+
+### Fixed
+
+- Pixel art: `references/rendering.md` names the `screen` blend mode for bloom and separates upright window glass from level mirroring surfaces; the pointer in the skill no longer promises an order and costs the reference does not give.
+
 ## [3.3.0] - 2026-12-26
 
 ### Added
