@@ -6,6 +6,14 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [3.4.0] - 2026-12-31
+
+### Added
+
+- Design: a step that settles the shared interaction controls (dialog, menu, toast, busy state, side panel, empty and error state) and one confirmation pattern before pages are built. It compares standard UI frameworks, also for server-rendered and Rust apps, before anything is built by hand. Also a ban on native `alert()`, `confirm()` and `prompt()` in a product UI, and a delete walkthrough in the delivery checklist (#212).
+- Develop: a gate that sends row actions and pages with actions to that step, also when the request never mentions design (#212).
+- GitHub inbox: every command, parameter, limit and version in a reply is checked against the source before the draft is shown or posted (#211).
+
 ## [3.3.0] - 2026-12-26
 
 ### Added

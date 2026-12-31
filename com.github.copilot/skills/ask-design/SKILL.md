@@ -39,13 +39,25 @@ Follow priority 1→10 to decide which category to focus on first. Use `--domain
 
 ### Step 1: Analyze requirements
 
-Extract product type, target audience, style keywords, and stack (check `package.json`, `pubspec.yaml`, `*.xcodeproj`, etc.). Never assume a stack — a hardcoded default silently misroutes every recommendation.
+Extract product type, target audience, style keywords, and stack (check `package.json`, `Cargo.toml`, `pubspec.yaml`, `*.xcodeproj`, etc.). Never assume a stack — a hardcoded default silently misroutes every recommendation.
 
 ### Step 1b: Look at what exists
 
 For a new screen, flow, or component, check the project's own components first, then the stack's component library, then the web for components and comparable products. Skip it for polish or a fix inside the existing system, a user who said not to search, or an answer already recorded for this task. Read `references/prior-art.md` before searching the web or adopting an outside component; it holds the search budget and the accessibility, license, and performance checks. Done when use / adapt / build and its reason are stated in two or three lines.
 
-### Step 1c: Quick preview tools
+### Step 1c: Settle the interaction controls
+
+For a new multi-page UI, and for any UI, new or existing, that gets a destructive or row action or a page with actions that submit or report, decide the shared controls before building, also when the request is only "add a page". When the app already settled them, reuse those and state it in one line. Pages that each look fine on their own can still confirm and report in four different ways.
+
+1. List each control: dialog, menu or flyout, toast or status message, busy and disabled state, side panel, empty and error state. State use / adapt / build for each, or "not needed". Prefer the project's own controls, then the UI framework it already has.
+2. When the project has no UI framework and its own controls leave gaps, compare standard UI frameworks before building any by hand, also for server-rendered, plain HTML, and Rust apps. When it has one that lacks a control, build that control on the framework's primitives or a companion made for it; do not add a second framework. Read "Standard UI frameworks" in `references/prior-art.md`, check two or three that fit the stack, and recommend one, or say why none fits. Ask before adding it. Build by hand only when none fits, the user declines, or nobody can answer; on the web, start from native `<dialog>` and `popover`. Skip the comparison for a fix that needs one small control inside an existing system, for a disposable or mock page, when the user said not to search, or when this task already recorded the answer. Without web access, say the check was not done.
+3. Give each control one shared implementation that every page calls.
+4. Pick one confirmation pattern for the whole app: undo for what can be restored, the shared dialog for what cannot, a typed name only for rare high-impact deletes. The dialog names the item and labels its button with the action.
+5. Row actions finish in place: the list updates, scroll and filters stay, and the result is announced.
+
+**Done when** every control has a decision, any newly hand-built control states why no framework was used (compared and rejected, not approved, or the comparison was skipped and why), and each destructive or row action in scope uses the shared ones.
+
+### Step 1d: Quick preview tools
 
 When the same screen, state, or variant is checked by hand a third time, or options are easier to judge side by side, reuse the project's existing preview or comparison tool first (for example the scripts in this skill's `scripts/` folder, a dev server, or a story page). Build a small preview, scenario switcher, or comparison view only when it saves more than it costs, and never by default. Name it disposable or kept, label mock data as mock, and prove once that it renders the real component. It aids the review below; it does not replace it.
 
@@ -110,7 +122,7 @@ Before presenting the design, run it through the `design-review` skill's anti-de
 python3 <path-to-this-skill>/scripts/search.py "<keyword>" --stack <stack>
 ```
 
-Stacks: `react`, `nextjs`, `vue`, `svelte`, `astro`, `nuxtjs`, `nuxt-ui`, `angular`, `laravel`, `swiftui`, `react-native`, `flutter`, `jetpack-compose`, `html-tailwind`, `shadcn`, `threejs`, `javafx`, `wpf`, `winui`, `avalonia`, `uno`, `uwp`.
+Stacks: `react`, `nextjs`, `vue`, `svelte`, `astro`, `nuxtjs`, `nuxt-ui`, `angular`, `laravel`, `swiftui`, `react-native`, `flutter`, `jetpack-compose`, `html-tailwind`, `shadcn`, `threejs`, `javafx`, `wpf`, `winui`, `avalonia`, `uno`, `uwp`. There is no Rust stack file: use the Rust rows in `references/prior-art.md` and the framework's own docs, and `html-tailwind` for Rust that renders HTML with Tailwind.
 
 ## Never do this
 
@@ -124,6 +136,8 @@ Stacks: `react`, `nextjs`, `vue`, `svelte`, `astro`, `nuxtjs`, `nuxt-ui`, `angul
 - choosing a visual direction before checking what already exists in the repo
 - defaulting to Tailwind's stock palette without a reason tied to the product
 - treating desktop UI as if it will just "shrink" to mobile
+- native `alert()`, `confirm()`, or `prompt()` in a product UI
+- a full page change only to confirm or report a row action
 
 Reference anchors for intentional direction when no existing system exists:
 - Linear: tight spacing, monochrome, purposeful motion
@@ -138,6 +152,7 @@ Reference anchors for intentional direction when no existing system exists:
 - deliberate typography choices
 - components that feel consistent with each other
 - obvious interactive states
+- one shared control and one confirmation pattern per kind of action
 - responsive behavior on mobile and desktop
 - accessible contrast, focus states, labels, and keyboard behavior
 
@@ -155,6 +170,7 @@ Reference anchors for intentional direction when no existing system exists:
 
 - test key screens at narrow mobile and common desktop widths
 - check empty, loading, error, hover, focus, disabled, and active states when relevant
+- when the UI has a delete, do one from start to finish: the user keeps their place, success is announced, and focus lands somewhere sensible. With a dialog: focus starts on the safe choice, a failure shows in the dialog, and Escape closes only the top layer. With undo: undo restores the item, and a failure is reported in place
 - verify there is no horizontal scroll unless intentional
 - keep icons, radii, shadows, borders, and spacing visually consistent
 - respect `prefers-reduced-motion` when animation is meaningful
