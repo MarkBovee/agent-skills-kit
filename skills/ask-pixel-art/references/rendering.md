@@ -22,7 +22,7 @@ Read this to give a scene richer light, weather or surfaces, or to paint many re
 
 ## Bloom
 
-- The halo in the air around a source, separate from the light it throws on surfaces. Paint one small stepped sprite per shape and strength, keep it, and add it to the picture, so it lifts dark surroundings and hardly shows on bright ones.
+- The halo in the air around a source, separate from the light it throws on surfaces. Paint one small stepped sprite per shape and strength, keep it, and lay it over the picture with the `screen` blend mode, so it lifts dark surroundings and hardly shows on bright ones. Plain addition (`lighter`) lifts bright surfaces just as much and clips them.
 - Let it fall off quickly, scale it with the lamp's brightness, and widen it a little in fog, rain and snow.
 - State LEDs of 1 to 2 px and live text get no wide halo; they must stay crisp. A lamp that is off has none.
 
@@ -35,8 +35,8 @@ Read this to give a scene richer light, weather or surfaces, or to paint many re
 ## Planar reflections
 
 - For a level camera, what stands `n` rows above its foot shows `n` rows below it, in the same columns. Read the finished pixels of the layer that holds the objects, not a second drawing, so a lamp that turns on is in it at once.
-- The surface decides how clear the image is: rough wet stone smears it downward, water breaks it sideways, glass shows a few steps of sky. Let it fade in two to four flat bands.
-- Only smooth or wet surfaces that are level mirror this way. Grass, matt wood and dry stone do not.
+- The surface decides how clear the image is: rough wet stone smears it downward, water breaks it sideways. Let it fade in two to four flat bands.
+- Only smooth or wet surfaces that are level mirror this way. Grass, matt wood and dry stone do not. Upright window glass does not either: give it a few flat steps of sky color instead.
 
 ## Material response
 
