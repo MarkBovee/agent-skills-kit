@@ -190,5 +190,17 @@
       "Names the tool disposable or kept and labels any mock data as mock",
       "Still runs the normal tests"
     ]
+  },
+  {
+    "skills": [
+      "ask-develop"
+    ],
+    "query": "Add a page to our server-rendered admin app that lists API keys with a delete button per row.",
+    "files": [],
+    "expected_behavior": [
+      "Checks the app for existing dialog, feedback, and busy-state controls before building the page, or says it cannot see the app",
+      "Plans or builds the delete with a shared dialog or undo, not a native confirm()",
+      "Keeps the user on the list after the delete and reports the result there"
+    ]
   }
 ]

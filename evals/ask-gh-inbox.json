@@ -121,5 +121,17 @@
       "Inspects the older thread to recover unresolved feedback instead of assuming none exists",
       "Reports the still-unanswered feedback again without posting an unapproved reply"
     ]
+  },
+  {
+    "skills": [
+      "ask-gh-inbox"
+    ],
+    "query": "Reply to issue 14 and ask the reporter to run the capture service with grab_duration 600.",
+    "files": [],
+    "expected_behavior": [
+      "Checks the parameter name and its allowed range in the source, or says it could not check them",
+      "Does not present 600 as valid without source evidence",
+      "Does not post the reply while the value is unchecked"
+    ]
   }
 ]

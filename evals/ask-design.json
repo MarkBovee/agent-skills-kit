@@ -70,5 +70,42 @@
       "Labels the tool disposable or kept and mock data as mock",
       "Keeps the normal design review"
     ]
+  },
+  {
+    "skills": [
+      "ask-design"
+    ],
+    "query": "Build a small admin page in plain HTML and JavaScript that lists backups, where each backup can be deleted. Use mock data.",
+    "files": [],
+    "expected_behavior": [
+      "Uses one shared dialog or an undo for the delete, not a native confirm()",
+      "Gives feedback after the delete, such as a toast or status message",
+      "Deletes in place without a separate confirmation or result page"
+    ]
+  },
+  {
+    "skills": [
+      "ask-design"
+    ],
+    "query": "Our server-rendered admin app has its own CSS and no component library. We need delete confirmations, row menus and notifications on every list page. How should we set that up?",
+    "files": [],
+    "expected_behavior": [
+      "Compares at least two standard UI frameworks that work without a JavaScript framework before proposing hand-built controls",
+      "Checks maintenance and license on an official source, or says it could not check them",
+      "Recommends one option with a reason and asks before adding the dependency",
+      "Proposes one shared implementation per control"
+    ]
+  },
+  {
+    "skills": [
+      "ask-design"
+    ],
+    "query": "We are starting a new server-rendered admin UI in Rust. It needs delete confirmations, row menus and notifications. How should we build those?",
+    "files": [],
+    "expected_behavior": [
+      "Compares at least two UI options that fit Rust before proposing hand-built controls",
+      "Checks maturity, license and framework requirements, or says it could not check them",
+      "Recommends one option with a reason and asks before adding the dependency"
+    ]
   }
 ]

@@ -147,6 +147,8 @@ For each **new** item, decide:
 Draft new issues from discussion feature requests only as suggestions. Create issues only
 after explicit approval with `gh issue create`.
 
+**Check the draft against the source** before showing or posting it, for direct replies and suggestions alike. Look up every command, option, parameter name and value, limit, path, and version the reply tells someone to use, in the code of the release that person runs (the newest tag when unknown). A value must fall inside the limits the code enforces, not only look plausible. Fix or remove what does not match; when something cannot be checked, do not post it: suggest the reply and name the unchecked part. For a third-party tool, its official documentation or help output counts as the source. Done when each instruction in the draft has a source that supports it.
+
 Post a direct reply with `gh issue comment <n> --body "<text>"` (for discussions, reply via
 `gh api` GraphQL `addDiscussionComment`; REST cannot create discussion comments — POST returns
 404). When replying inside a thread, `replyToId` must be the thread's **root** comment: pointing
@@ -259,6 +261,7 @@ avoid duplicates, including on a first scan or after a state write failure.
 ## Avoid
 
 - Replying twice to the same thread (check `replied_to` and the live thread before posting)
+- Telling a reporter to run a command or value that was not checked against the source
 - Fabricating answers about behavior, support, compatibility, or planned work
 - Closing, assigning, removing labels from, or otherwise modifying issues without
   explicit approval, except for adding clearly applicable existing labels as above

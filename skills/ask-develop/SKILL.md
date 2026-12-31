@@ -72,6 +72,12 @@ Applies to a substantial new capability (a parser, a protocol or format, a UI co
 
 **Done when**, before the first write, you have stated use / adapt / build, the reason, and source links in two or three lines, or said the web check was not possible. Repeat that decision in the final report. Ask before adding a new runtime dependency; when nobody can answer, do not add it.
 
+## Interaction controls gate
+
+Applies when UI work adds a delete or other row action, or a page with actions that confirm, submit, or report, even when the request never mentions design. Load `design` and complete its interaction controls step before building, and its delete walkthrough before handoff when there is a delete. A page without such actions skips it.
+
+**Done when** each added action uses the app's shared confirmation (undo or dialog), feedback, and busy state where it needs them, and no native `alert()`, `confirm()`, or `prompt()` was added.
+
 ## Focused tool gate
 
 Applies when the same manual check, command, or inspection is about to run a third time in one task, when a visual or behavioral result is hard to judge from code and test output alone, or before delegating a subtask that repeats across items. A one-off check skips it.
