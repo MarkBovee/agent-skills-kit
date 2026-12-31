@@ -62,6 +62,43 @@ expect(JSON.stringify(sliced.groups) === JSON.stringify([
 const fenced = parsePlan("## Real\n- [ ] one\n```md\n## Not a slice\n- [ ] not an item\n```\n- [x] two\n")
 expect(fenced.total === 2 && fenced.groups.length === 1 && fenced.groups[0].title === "Real", "headings and checkboxes inside code fences are ignored")
 
+// Parse the linked issues of a plan whose frontmatter holds the given `issues:` value.
+function issuesOf(value) {
+  return parsePlan(`---\nstatus: active\nissues: ${value}\n---\n- [ ] a\n`).issues
+}
+
+const issueUrl = "https://github.com/acme/app/issues/7"
+const issueCases = [
+  ["207", ["207"]],
+  ["#211, #212   # both reported today", ["211", "212"]],
+  ["211, 212 #note", ["211", "212"]],
+  ['"#207"', ["207"]],
+  ["[211, 212]", ["211", "212"]],
+  [`207, ${issueUrl}#issuecomment-1`, ["207", issueUrl]],
+  ["211, not an issue, 212", ["211", "212"]],
+  ["211, #211", ["211"]],
+  ["1,2,3,4,5,6,7,8,9,10,11", ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]],
+  ["http://a.example/1, https://user:secret@a.example/1, https://a.example/\u001b[2J", []],
+  [`https://a.example/${"x".repeat(300)}`, []],
+  ["", []],
+  ["# none yet", []],
+]
+for (const [value, expected] of issueCases) {
+  expect(JSON.stringify(issuesOf(value)) === JSON.stringify(expected), `issues: ${JSON.stringify(value.slice(0, 60))} reads as ${JSON.stringify(expected)}`)
+}
+expect(plan.issues.length === 0 && bare.issues.length === 0, "a plan without issues has an empty list")
+
+// Render the active plan line for a one-item plan with the given `issues:` value.
+function lineWithIssues(value) {
+  return activePlanLine({ path: "plans/x.md", ...parsePlan(`---\nissues: ${value}\n---\n- [ ] a\n`) })
+}
+
+const plainLine = "Active plan: plans/x.md — 0/1 done, next: a"
+expect(lineWithIssues("") === plainLine, "the active plan line is unchanged without issues")
+expect(lineWithIssues("211") === `${plainLine} (issue 211: read its current status before continuing)`, "one issue is named with the instruction to read it")
+expect(lineWithIssues("211, 212") === `${plainLine} (issue 211, issue 212: read their current status before continuing)`, "two issues are both named")
+expect(lineWithIssues("1, 2, 3, 4") === `${plainLine} (issue 1, issue 2, issue 3 +1 more: read their current status before continuing)`, "a fourth issue is counted, not named")
+
 // Run the CLI on a fixture directory and return its stdout.
 function runCli(args) {
   return spawnSync(process.execPath, [path.join(__dirname, "plan-status.js"), ...args], { encoding: "utf8" }).stdout
@@ -78,6 +115,11 @@ try {
   expect(jsonPlan.path === "plans/x.md" && jsonPlan.done === 1 && jsonPlan.total === 2, "--json carries path and counts")
   expect(jsonPlan.nextItem === "**Title.** long text" && jsonPlan.drift === "base unknown", "--json keeps the raw next item and adds drift")
   expect(jsonPlan.groups.length === 1 && jsonPlan.groups[0].title === "Slice 1", "--json carries the slice groups")
+  const linkedDir = path.join(fixtureDir, "linked")
+  fs.mkdirSync(path.join(linkedDir, "plans"), { recursive: true })
+  fs.writeFileSync(path.join(linkedDir, "plans", "x.md"), "---\nstatus: active\nissues: 211, 212\n---\n- [ ] a\n")
+  expect(runCli([linkedDir]) === "plans/x.md [active] 0/1 done\n  issues: issue 211, issue 212\n  next: a\n  last gate: none recorded\n  drift: base unknown\n", "the text overview lists the linked issues")
+  expect(JSON.stringify(JSON.parse(runCli(["--json", linkedDir])).plans[0].issues) === '["211","212"]', "--json carries the linked issues")
   fs.mkdirSync(path.join(fixtureDir, "plans", "folder.md"))
   fs.mkdirSync(path.join(fixtureDir, "scripts"))
   fs.writeFileSync(path.join(fixtureDir, "scripts", "here.js"), "")

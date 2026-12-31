@@ -9,6 +9,9 @@ const { spawnSync } = require("node:child_process")
 const GATE_COLUMNS = ["gate", "result", "by", "diff"]
 const MAX_ITEM_LENGTH = 100
 const MAX_MISSING_REFS = 10
+const MAX_ISSUES = 10
+const MAX_ISSUE_URL_LENGTH = 300
+const MAX_LINE_ISSUES = 3
 
 // Split optional `---` frontmatter from the body and read its flat `key: value` pairs (comments stripped).
 function splitFrontmatter(text) {
@@ -18,8 +21,36 @@ function splitFrontmatter(text) {
   for (const line of match[1].split("\n")) {
     const pair = line.match(/^([A-Za-z_-]+):\s*(.*?)\s*(?:#.*)?$/)
     if (pair) meta[pair[1].toLowerCase()] = pair[2].replace(/^["']|["']$/g, "")
+    // `issues: #211` is a value, not a comment, so this one field keeps its raw text for parseIssues.
+    const issues = line.match(/^issues:(.*)$/i)
+    if (issues) meta.issues = issues[1]
   }
   return { meta, body: match[2] }
+}
+
+// Read the linked issues of the `issues:` field as unique numbers ("211") and https URLs, at most MAX_ISSUES; invalid entries drop out alone.
+function parseIssues(raw) {
+  const text = ` ${raw || ""}`
+  // A `#` after a space starts a comment, unless a digit follows: `#211` is a reference. A YAML-style [list] is accepted too.
+  const commentStart = text.search(/\s#(?!\d)/)
+  const value = (commentStart < 0 ? text : text.slice(0, commentStart)).trim().replace(/^\[|\]$/g, "")
+  // Normalize each entry, then drop the invalid and repeated ones.
+  const references = value.split(",").map((entry) => normalizeIssue(entry.trim().replace(/^["']|["']$/g, ""))).filter(Boolean)
+  return [...new Set(references)].slice(0, MAX_ISSUES)
+}
+
+// Normalize one issue reference to its number or its https URL without fragment; "" when it is neither.
+function normalizeIssue(entry) {
+  const number = entry.match(/^#?([1-9]\d{0,9})$/)
+  if (number) return number[1]
+  const url = entry.replace(/#.*$/, "")
+  // The URL is printed into the session context, so only plain URL characters pass; no `@`, which could carry credentials.
+  return url.length <= MAX_ISSUE_URL_LENGTH && /^https:\/\/[\w.-]+(:\d+)?\/[\w.~:/?!$&*+;=%-]+$/.test(url) ? url : ""
+}
+
+// Name an issue for display: `issue 211` for a number, the URL itself otherwise.
+function issueLabel(reference) {
+  return /^\d+$/.test(reference) ? `issue ${reference}` : reference
 }
 
 // Collect the Markdown checkbox items at any depth, in document order, each tagged with the nearest `##`/`###` heading above it.
@@ -100,6 +131,7 @@ function parsePlan(text) {
     status: ["active", "done", "parked"].includes(meta.status) ? meta.status : "unknown",
     branch: meta.branch || "",
     base: meta.base || "",
+    issues: parseIssues(meta.issues),
     done: doneCount,
     total: items.length,
     nextItem: next ? next.text : "",
@@ -266,10 +298,18 @@ function clip(text) {
   return plain.length > MAX_ITEM_LENGTH ? `${plain.slice(0, MAX_ITEM_LENGTH - 3)}...` : plain
 }
 
+// Render the instruction that makes a fresh session read the linked issues; "" for a plan without any. This script never reads them itself.
+function linkedIssuesHint(issues) {
+  if (issues.length === 0) return ""
+  const hidden = issues.length - MAX_LINE_ISSUES
+  const names = issues.slice(0, MAX_LINE_ISSUES).map(issueLabel).join(", ") + (hidden > 0 ? ` +${hidden} more` : "")
+  return ` (${names}: read ${issues.length === 1 ? "its" : "their"} current status before continuing)`
+}
+
 // Render the one-line session summary of an active plan.
 function activePlanLine(plan) {
   const next = plan.nextItem ? `, next: ${clip(plan.nextItem)}` : ""
-  return `Active plan: ${stripControls(plan.path)} — ${plan.done}/${plan.total} done${next}`
+  return `Active plan: ${stripControls(plan.path)} — ${plan.done}/${plan.total} done${next}${linkedIssuesHint(plan.issues)}`
 }
 
 // Run git in cwd and return trimmed stdout, or "" when git fails.
@@ -306,6 +346,7 @@ function renderOverview(cwd, plans) {
     }
     const lastGate = plan.gates[plan.gates.length - 1]
     lines.push(`${plan.path} [${plan.status}] ${counts}`)
+    if (plan.issues.length > 0) lines.push(`  issues: ${plan.issues.map(issueLabel).join(", ")}`)
     lines.push(`  next: ${plan.nextItem ? clip(plan.nextItem) : "none open"}`)
     lines.push(`  last gate: ${lastGate ? `${lastGate.gate} ${lastGate.result} (${lastGate.by || "?"}, ${lastGate.diff || "?"})` : "none recorded"}`)
     lines.push(`  drift: ${driftText(cwd, plan.base)}`)
