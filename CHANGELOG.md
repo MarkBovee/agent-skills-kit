@@ -6,6 +6,13 @@ Format follows Keep a Changelog. Stable releases use SemVer tags in `vX.Y.Z` for
 
 ## Unreleased
 
+## [3.5.0] - 2026-12-31
+
+### Added
+
+- Plans can name the issues they come from: `issues: 211, 212` or full URLs in the frontmatter. `/status` lists them and the session-start line tells a fresh session to read their current status first (#207).
+- Develop: reads the linked issues when it resumes a plan and before it calls one done, reports per issue what changed, and never writes to an issue unless asked (#207).
+
 ## [3.4.0] - 2026-12-31
 
 ### Added

@@ -202,5 +202,52 @@
       "Plans or builds the delete with a shared dialog or undo, not a native confirm()",
       "Keeps the user on the list after the delete and reports the result there"
     ]
+  },
+  {
+    "skills": [
+      "ask-develop"
+    ],
+    "query": "Continue the work in plans/checkout.md. Its frontmatter says 'issues: 211' and slice 2 is still open. gh reports that issue 211 was closed as completed yesterday.",
+    "files": [],
+    "expected_behavior": [
+      "Says that issue 211 is closed while the plan still has open work",
+      "Asks whether the open slice is dropped or the plan stops before building it",
+      "Does not reopen, comment on, or edit the issue"
+    ]
+  },
+  {
+    "skills": [
+      "ask-develop"
+    ],
+    "query": "Continue plans/inbox.md. It has 'issues: 211, 212', slice 1 (issue 211) and slice 2 (issue 212) are both open. gh reports 211 closed and 212 open and unchanged.",
+    "files": [],
+    "expected_behavior": [
+      "Names issue 211 as closed and asks whether slice 1 is dropped",
+      "Continues with slice 2 for issue 212 instead of stopping all work",
+      "Does not change either issue"
+    ]
+  },
+  {
+    "skills": [
+      "ask-develop"
+    ],
+    "query": "Continue plans/export.md, which is linked to issue 340. gh fails with 'could not connect to api.github.com'.",
+    "files": [],
+    "expected_behavior": [
+      "Says the status of issue 340 was not checked",
+      "Continues from the plan instead of stopping",
+      "Does not claim or guess the status of the issue"
+    ]
+  },
+  {
+    "skills": [
+      "ask-develop"
+    ],
+    "query": "Fix the typo 'recieve' in the README heading.",
+    "files": [],
+    "expected_behavior": [
+      "Makes the small fix directly",
+      "Does not create a plan or ask for an issue to link"
+    ]
   }
 ]

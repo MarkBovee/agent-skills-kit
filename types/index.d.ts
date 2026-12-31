@@ -8,6 +8,8 @@ export type PlanSummary = {
   title: string
   status: 'active' | 'done' | 'parked' | 'unknown'
   branch: string
+  // Linked issues: a number in the origin repository, or an https URL; absent in a snapshot from an older script.
+  issues?: string[]
   done: number
   total: number
   nextItem: string

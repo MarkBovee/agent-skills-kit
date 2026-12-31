@@ -186,4 +186,17 @@ Currency rates are served from a cache; checkout never calls the provider direct
 - A shared cache across instances. Revisit when a second instance exists.
 ```
 
+A plan that comes from one or more issues names them in its frontmatter, and each slice says which issue it serves:
+
+```markdown
+---
+status: active
+issues: 211, 212
+---
+### Slice 1: check replies (issue 211)
+### Slice 2: shared controls (issue 212)
+```
+
+A fresh session reads the current status of those issues before it continues and reports what changed. If 211 was closed in the meantime, it asks whether that slice is dropped and goes on with 212. It only reads; it changes an issue only when you ask.
+
 Sharp questions queue under Open questions until a round has room for them. A question you cannot phrase precisely yet waits under Not yet specified, and moves to Open questions once an answer sharpens it. Terms that settle go to `GLOSSARY.md` and expensive decisions to a decision record, in the same moment.
