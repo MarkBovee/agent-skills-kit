@@ -30,8 +30,10 @@ function splitFrontmatter(text) {
 
 // Read the linked issues of the `issues:` field as unique numbers ("211") and https URLs, at most MAX_ISSUES; invalid entries drop out alone.
 function parseIssues(raw) {
-  // A `#` followed by a space starts a comment; `#211` is a reference. A YAML-style [list] is accepted too.
-  const value = ` ${raw || ""}`.replace(/\s#(?:\s.*)?$/, "").trim().replace(/^\[|\]$/g, "")
+  const text = ` ${raw || ""}`
+  // A `#` after a space starts a comment, unless a digit follows: `#211` is a reference. A YAML-style [list] is accepted too.
+  const commentStart = text.search(/\s#(?!\d)/)
+  const value = (commentStart < 0 ? text : text.slice(0, commentStart)).trim().replace(/^\[|\]$/g, "")
   // Normalize each entry, then drop the invalid and repeated ones.
   const references = value.split(",").map((entry) => normalizeIssue(entry.trim().replace(/^["']|["']$/g, ""))).filter(Boolean)
   return [...new Set(references)].slice(0, MAX_ISSUES)

@@ -71,6 +71,7 @@ const issueUrl = "https://github.com/acme/app/issues/7"
 const issueCases = [
   ["207", ["207"]],
   ["#211, #212   # both reported today", ["211", "212"]],
+  ["211, 212 #note", ["211", "212"]],
   ['"#207"', ["207"]],
   ["[211, 212]", ["211", "212"]],
   [`207, ${issueUrl}#issuecomment-1`, ["207", issueUrl]],

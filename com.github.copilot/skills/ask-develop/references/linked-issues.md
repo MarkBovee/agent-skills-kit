@@ -8,12 +8,14 @@ For a plan whose frontmatter names `issues`. The issue owns the request, status,
 2. Note the current UTC time, then load the status fields of every linked issue, not the text:
 
    ```bash
-   gh issue view <number or URL> --json number,title,state,stateReason,updatedAt,labels,blockedBy,subIssuesSummary
+   gh issue view <number> -R "$(git remote get-url origin)" --json number,title,state,stateReason,updatedAt,labels,blockedBy,subIssuesSummary
    ```
+
+   Keep `-R` for a number: in a fork `gh` may otherwise pick the upstream repository. For a URL, pass the URL and leave `-R` out.
 
    An older `gh` may reject a field. Drop that field and keep at least `title,state,updatedAt`.
 3. Read the body and the new comments only for an issue whose `updatedAt` is later than `issues_seen`, or for every issue when the plan has no `issues_seen`. Compare them with the Destination and with the slices of that issue. Never load the whole backlog.
-4. When every issue was read and compared, set `issues_seen` to the time from step 2. When one was unreachable, leave it as it was.
+4. Set `issues_seen` to the time from step 2 only when every issue was read and every changed request is settled: the plan was updated, or the user declined the change. While an issue is unreachable or a question about a change is open, leave it as it was, so the next session finds the change again.
 
 ## Act on the difference
 
@@ -21,10 +23,11 @@ Issues are independent: a difference touches only the slices of that issue, and 
 
 | Found | Do |
 |---|---|
-| No difference, or only a comment, label, or assignee changed | Continue without a question |
-| Issue closed while its slices are open | Say so and ask whether those slices are dropped; meanwhile continue with a slice of another issue |
-| Every linked issue closed while the plan is open | Say so and ask whether the plan stops |
-| Request, scope, or acceptance changed | Show the difference and ask before changing the checklist |
+| No difference, or only a label, an assignee, or a comment that leaves the request as it was | Continue without a question |
+| Request, scope, or acceptance changed, in the text or in a comment | Show the difference and ask before changing the checklist |
+| Issue closed while a slice of it is open | Say so and ask whether that slice is dropped; meanwhile continue with a slice of another open issue, and with none left ask whether the plan stops |
+| Issue closed and its slices are all done | Continue; nothing to ask |
+| Issue reopened while its slices are done | Read why and ask whether the plan needs a new slice |
 | Issue blocked | Name the blocker and continue with a slice of another issue; with none left, report the plan as blocked |
 | Issue unreachable | Say which issue was not checked and continue from the plan |
 

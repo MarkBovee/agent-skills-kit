@@ -106,7 +106,7 @@ issues_seen: <UTC time, ISO>     # optional
 ---
 ```
 
-When the work comes from an issue, link it in `issues`: a number for an issue in the `origin` repository, a full `https://` URL for any other repository or tracker, separated by commas. Link ten at most; for more, link their parent issue. The issue owns the request, status, priority, and owner; the plan owns the approach, checklist, and gates, and never copies the issue's status. `issues_seen` is the time just before you last read the issues and compared the plan with them. With more than one issue, name the issue in each slice heading (`### Slice 1: check replies (issue 211)`); a slice without one belongs to the whole plan. Small work needs no plan and no link.
+When the work comes from an issue, link it in `issues`: a number for an issue in the `origin` repository, a full `https://` URL for any other repository or tracker, separated by commas. Link ten at most; for more, link their parent issue. The issue owns the request, status, priority, and owner; the plan owns the approach, checklist, and gates, and never copies the issue's status. `issues_seen` is the time just before you last read the issues; set it only once the plan matches them, never while a change is still an open question. With more than one issue, name the issue in each slice heading (`### Slice 1: check replies (issue 211)`); a slice without one belongs to the whole plan. Small work needs no plan and no link.
 
 Write work items as Markdown checkboxes (`- [ ]` / `- [x]`, any depth). An optional `## Gate ledger` table with columns `Gate | Result | By | Diff` records each gate once. A plan without frontmatter still works; its status is unknown, so it is listed but not shown as active.
 
